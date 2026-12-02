@@ -9,7 +9,7 @@ raw(16)      >>> bytes [16] initialized with zero
 raw(16, 65)  >>> bytes [16] initialized with 'A'
 raw("Hello") >>> bytes [5] initialized with sequence 'H' 'e' 'l' 'l' 'o'
 
-Use the $$count( x )$$ member to retrieve the size of bytes, as shown below.
+Use member $$count()$$ to retrieve the size of bytes, as shown below.
 
 raw(16).count() >>> integer 16
 

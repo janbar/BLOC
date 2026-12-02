@@ -10,8 +10,8 @@ embed double quotes as part of a string then it must be escaped or duplicated.
 Embed control sequences can be among \a, \b, \f, \n, \r, \t. The character '\'
 escape itself, e.g "\\".
 
-Use the $$strlen( x )$$ function, or the $$count()$$ member to retrieve the
-length of a string, as shown below.
+Use function $$strlen( x )$$, or member $$count()$$ to retrieve the length of
+a string, as shown below.
 
 strlen("Hello")   >>> integer 5
 "Hello".count()   >>> integer 5

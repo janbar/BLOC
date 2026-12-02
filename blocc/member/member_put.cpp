@@ -166,6 +166,63 @@ Value& MemberPUTExpression::value(Context& ctx) const
     rv->at(p) = (char)c;
     return val;
   }
+    /* rowtype */
+  case Type::ROWTYPE:
+  {
+    Tuple * rv = val.tuple();
+    Integer p = *a0.integer();
+    // item number start from 1
+    if (p < 1 || size_t(p) > rv->size())
+      throw RuntimeError(EXC_RT_INDEX_RANGE_S, a0.toString().c_str());
+    --p;
+    if (a1.type().level() == 0)
+    {
+      if (rv->tuple_decl()[p] == a1.type())
+      {
+        if (a1.lvalue())
+          rv->at(p).swap(a1.clone());
+        else
+          rv->at(p).swap(std::move(a1));
+        return val;
+      }
+      /* type mixing */
+      switch (rv->tuple_decl()[p].major())
+      {
+      case Type::INTEGER:
+        if (a1.type() == Type::NUMERIC)
+        {
+          rv->at(p).swap(Value(Integer(*a1.numeric())));
+          return val;
+        }
+        else if (a1.type() == Type::NO_TYPE)
+        {
+          rv->at(p).swap(Value(Value::type_integer));
+          return val;
+        }
+        break;
+      case Type::NUMERIC:
+        if (a1.type() == Type::INTEGER)
+        {
+          rv->at(p).swap(Value(Numeric(*a1.integer())));
+          return val;
+        }
+        else if (a1.type() == Type::NO_TYPE)
+        {
+          rv->at(p).swap(Value(Value::type_numeric));
+          return val;
+        }
+        break;
+      default:
+        if (a1.type() == Type::NO_TYPE)
+        {
+          rv->at(p).swap(Value(rv->at(p).type()));
+          return val;
+        }
+        break;
+      }
+    }
+    throw RuntimeError(EXC_RT_TYPE_MISMATCH_S, rv->tuple_decl()[p].typeName().c_str());
+  }
   default:
     break;
   }
@@ -196,6 +253,7 @@ MemberPUTExpression * MemberPUTExpression::parse(Parser& p, Context& ctx, Expres
       case Type::NO_TYPE: /* opaque */
       case Type::LITERAL:
       case Type::TABCHAR:
+      case Type::ROWTYPE:
         break;
       default:
         throw ParseError(EXC_PARSE_MEMB_NOT_IMPL_S, KEYWORDS[BTM_PUT], t);
@@ -221,6 +279,13 @@ MemberPUTExpression * MemberPUTExpression::parse(Parser& p, Context& ctx, Expres
         if (!ParseExpression::typeChecking(args.back(), Type::INTEGER, p, ctx))
           throw ParseError(EXC_PARSE_MEMB_ARG_TYPE_S, KEYWORDS[BTM_PUT], t);
         break;
+      case Type::ROWTYPE:
+      {
+        /* not a collection */
+        if (args.back()->type(ctx).level())
+          throw ParseError(EXC_PARSE_TYPE_MISMATCH_S, exp->typeName(ctx).c_str(), t);
+        break;
+      }
       default:
         throw ParseError(EXC_PARSE_MEMB_NOT_IMPL_S, KEYWORDS[BTM_PUT], t);
       }

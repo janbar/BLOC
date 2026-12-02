@@ -90,6 +90,15 @@ Value& MemberATExpression::value(Context& ctx) const
       return ctx.allocate(Value(Integer((unsigned char)rv->at((unsigned) p))));
     throw RuntimeError(EXC_RT_INDEX_RANGE_S, a0.toString().c_str());
   }
+  case Type::ROWTYPE:
+  {
+    Tuple * rv = val.tuple();
+    Integer p = *a0.integer();
+    // item number start from 1
+    if (p > 0 && size_t(p) <= rv->size())
+      return rv->at((unsigned)(--p)).to_lvalue(val.lvalue());
+    throw RuntimeError(EXC_RT_INDEX_RANGE_S, a0.toString().c_str());
+  }
   default:
     break;
   }
@@ -115,7 +124,7 @@ MemberATExpression * MemberATExpression::parse(Parser& p, Context& ctx, Expressi
       throw ParseError(EXC_PARSE_MEMB_ARG_TYPE_S, KEYWORDS[BTM_AT], t);
 
     const Type& exp_type = exp->type(ctx);
-    /* supported type: collection, literal, tabchar */
+    /* supported type: collection, literal, tabchar, rowtype */
     if (exp_type.level() == 0)
     {
       switch (exp_type.major())
@@ -123,6 +132,7 @@ MemberATExpression * MemberATExpression::parse(Parser& p, Context& ctx, Expressi
       case Type::NO_TYPE: /* opaque */
       case Type::LITERAL:
       case Type::TABCHAR:
+      case Type::ROWTYPE:
         break;
       default:
         throw ParseError(EXC_PARSE_MEMB_NOT_IMPL_S, KEYWORDS[BTM_AT], t);
