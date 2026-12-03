@@ -21,7 +21,6 @@
 
 #include "intrinsic_type.h"
 #include "value.h"
-#include "tuple_decl.h"
 
 #include <vector>
 
@@ -39,19 +38,14 @@ public:
 
   virtual ~Collection() { this->clear(); }
   explicit Collection(const Type& type) : v(), _type(type) { }
-  explicit Collection(const TupleDecl::Decl& decl, Type::TypeLevel level)
-  : v(), _decl(decl) { _type = _decl.make_type(level); }
   Collection(const Type& type, container_t&& c) noexcept
   : v(std::move(c)), _type(type) { }
-  Collection(const TupleDecl::Decl& decl, Type::TypeLevel level, container_t&& c) noexcept
-  : v(std::move(c)), _decl(decl) { _type = _decl.make_type(level); }
 
   Collection(const Collection& t) noexcept;
   Collection(Collection&& t) noexcept
-  : v(std::move(t.v)), _decl(std::move(t._decl)), _type(t._type) { }
+  : v(std::move(t.v)), _type(t._type) { }
 
   const Type& table_type() const { return _type; }
-  const TupleDecl::Decl& table_decl() const { return _decl; }
 
   void swap(Collection& t) noexcept;
   void copy(Collection& t) noexcept;
@@ -72,7 +66,6 @@ public:
 
 private:
   container_t v;
-  TupleDecl::Decl _decl;
   Type _type;
 };
 

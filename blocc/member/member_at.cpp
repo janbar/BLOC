@@ -105,11 +105,6 @@ Value& MemberATExpression::value(Context& ctx) const
   throw RuntimeError(EXC_RT_MEMB_ARG_TYPE_S, KEYWORDS[_builtin]);
 }
 
-const TupleDecl::Decl& MemberATExpression::tuple_decl(Context& ctx) const
-{
-  return _exp->tuple_decl(ctx);
-}
-
 MemberATExpression * MemberATExpression::parse(Parser& p, Context& ctx, Expression * exp)
 {
   std::vector<Expression*> args;

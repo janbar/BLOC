@@ -35,62 +35,76 @@ Value& MemberSETExpression::value(Context& ctx) const
 {
   Value& val = _exp->value(ctx);
   if (val.isNull())
-    throw RuntimeError(EXC_RT_INDEX_RANGE_S, std::to_string(_index).c_str());
+    throw RuntimeError(EXC_RT_INDEX_RANGE_S, std::to_string(_index + 1).c_str());
   Value& a0 = _args[0]->value(ctx);
 
-  if (val.type() == Type::ROWTYPE
-          && val.type().level() == 0 && a0.type().level() == 0)
+  if (val.type() == Type::ROWTYPE)
   {
     /* tuple */
     Tuple * rv = val.tuple();
-    if (_index < rv->tuple_decl().size())
+    if (_index < rv->size())
     {
-      if (rv->tuple_decl()[_index] == a0.type())
+      const Type& a0_type = a0.type();
+      if (a0_type.level() > 0)
       {
-        if (a0.lvalue())
-          rv->at(_index).swap(a0.clone());
-        else
-          rv->at(_index).swap(std::move(a0));
-        return val;
+        if (a0_type == rv->at(_index).type())
+        {
+          if (a0.lvalue())
+            rv->at(_index).deref_value().swap(a0.clone());
+          else
+            rv->at(_index).deref_value().swap(std::move(a0));
+          return val;
+        }
       }
-      /* type mixing */
-      switch (rv->tuple_decl()[_index].major())
+      else if (a0_type.level() == 0)
       {
-      case Type::INTEGER:
-        if (a0.type() == Type::NUMERIC)
+        if (rv->at(_index).type() == a0_type)
         {
-          rv->at(_index).swap(Value(Integer(*a0.numeric())));
+          if (a0.lvalue())
+            rv->at(_index).swap(a0.clone());
+          else
+            rv->at(_index).swap(std::move(a0));
           return val;
         }
-        else if (a0.type() == Type::NO_TYPE)
+        /* type mixing */
+        switch (rv->at(_index).type().major())
         {
-          rv->at(_index).swap(Value(Value::type_integer));
-          return val;
+        case Type::INTEGER:
+          if (a0_type == Type::NUMERIC)
+          {
+            rv->at(_index).swap(Value(Integer(*a0.numeric())));
+            return val;
+          }
+          else if (a0_type == Type::NO_TYPE)
+          {
+            rv->at(_index).swap(Value(Value::type_integer));
+            return val;
+          }
+          break;
+        case Type::NUMERIC:
+          if (a0_type == Type::INTEGER)
+          {
+            rv->at(_index).swap(Value(Numeric(*a0.integer())));
+            return val;
+          }
+          else if (a0_type == Type::NO_TYPE)
+          {
+            rv->at(_index).swap(Value(Value::type_numeric));
+            return val;
+          }
+          break;
+        default:
+          if (a0_type == Type::NO_TYPE)
+          {
+            rv->at(_index).swap(Value(rv->at(_index).type()));
+            return val;
+          }
+          break;
         }
-        break;
-      case Type::NUMERIC:
-        if (a0.type() == Type::INTEGER)
-        {
-          rv->at(_index).swap(Value(Numeric(*a0.integer())));
-          return val;
-        }
-        else if (a0.type() == Type::NO_TYPE)
-        {
-          rv->at(_index).swap(Value(Value::type_numeric));
-          return val;
-        }
-        break;
-      default:
-        if (a0.type() == Type::NO_TYPE)
-        {
-          rv->at(_index).swap(Value(rv->at(_index).type()));
-          return val;
-        }
-        break;
       }
-      throw RuntimeError(EXC_RT_TYPE_MISMATCH_S, rv->tuple_decl()[_index].typeName().c_str());
+      throw RuntimeError(EXC_RT_TYPE_MISMATCH_S, rv->at(_index).typeName().c_str());
     }
-    throw RuntimeError(EXC_RT_INDEX_RANGE_S, std::to_string(_index).c_str());
+    throw RuntimeError(EXC_RT_INDEX_RANGE_S, std::to_string(_index + 1).c_str());
   }
   throw RuntimeError(EXC_RT_MEMB_NOT_IMPL_S, KEYWORDS[BTM_SET]);
 }
@@ -145,16 +159,6 @@ MemberSETExpression * MemberSETExpression::parse(Parser& p, Context& ctx, Expres
     if (t->code != '(')
       throw ParseError(EXC_PARSE_BAD_MEMB_CALL_S, KEYWORDS[BTM_SET], t);
     args.push_back(ParseExpression::expression(p, ctx));
-
-    if (exp_type.minor() != 0) /* not opaque */
-    {
-      /* test item range */
-      if (item_no < 1 || item_no > exp->tuple_decl(ctx).size())
-        throw ParseError(EXC_PARSE_OUT_OF_INDICE, std::to_string(item_no).c_str(), t);
-      /* test known types are compatible */
-      if (!ParseExpression::typeChecking(args.back(), exp->tuple_decl(ctx)[item_no - 1], p, ctx))
-        throw ParseError(EXC_PARSE_MEMB_ARG_TYPE_S, KEYWORDS[BTM_SET], t);
-    }
 
     assertClosedMember(p, ctx, KEYWORDS[BTM_SET]);
     return new MemberSETExpression(exp, std::move(args), item_no - 1);

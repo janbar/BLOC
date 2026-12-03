@@ -61,20 +61,7 @@ Value& MemberPUTExpression::value(Context& ctx) const
     }
     else if (a1_type == rv_type.major())
     {
-      /* tuple */
-      if (a1_type == Type::ROWTYPE)
-      {
-        if (!a1.isNull() && a1.tuple()->tuple_type() == rv_type.levelDown())
-        {
-          if (a1.lvalue())
-            rv->at(p).deref_value().swap(a1.clone());
-          else
-            rv->at(p).deref_value().swap(std::move(a1));
-          return val;
-        }
-      }
-      /* others */
-      else if (a1_type == rv_type.levelDown())
+      if (a1_type == rv_type.levelDown())
       {
         if (a1.lvalue())
           rv->at(p).deref_value().swap(a1.clone());
@@ -112,9 +99,8 @@ Value& MemberPUTExpression::value(Context& ctx) const
           return val;
         }
         break;
-      case Type::ROWTYPE:
-        break;
       default:
+        /* put null */
         if (a1.type() == Type::NO_TYPE)
         {
           rv->at(p).deref_value().swap(Value(rv->at(p).deref_value().type()));
@@ -123,8 +109,6 @@ Value& MemberPUTExpression::value(Context& ctx) const
         break;
       }
     }
-    if (val.type() == Type::ROWTYPE)
-      throw RuntimeError(EXC_RT_TYPE_MISMATCH_S, val.type().levelDown().typeName(rv->table_decl().tupleName()).c_str());
     throw RuntimeError(EXC_RT_TYPE_MISMATCH_S, val.type().levelDown().typeName().c_str());
   }
 
@@ -175,9 +159,21 @@ Value& MemberPUTExpression::value(Context& ctx) const
     if (p < 1 || size_t(p) > rv->size())
       throw RuntimeError(EXC_RT_INDEX_RANGE_S, a0.toString().c_str());
     --p;
-    if (a1.type().level() == 0)
+    const Type& a1_type = a1.type();
+    if (a1_type.level() > 0)
     {
-      if (rv->tuple_decl()[p] == a1.type())
+      if (a1_type == rv->at(p).type())
+      {
+        if (a1.lvalue())
+          rv->at(p).deref_value().swap(a1.clone());
+        else
+          rv->at(p).deref_value().swap(std::move(a1));
+        return val;
+      }
+    }
+    else if (a1_type.level() == 0)
+    {
+      if (rv->at(p).type() == a1_type)
       {
         if (a1.lvalue())
           rv->at(p).swap(a1.clone());
@@ -186,34 +182,34 @@ Value& MemberPUTExpression::value(Context& ctx) const
         return val;
       }
       /* type mixing */
-      switch (rv->tuple_decl()[p].major())
+      switch (rv->at(p).type().major())
       {
       case Type::INTEGER:
-        if (a1.type() == Type::NUMERIC)
+        if (a1_type == Type::NUMERIC)
         {
           rv->at(p).swap(Value(Integer(*a1.numeric())));
           return val;
         }
-        else if (a1.type() == Type::NO_TYPE)
+        else if (a1_type == Type::NO_TYPE)
         {
           rv->at(p).swap(Value(Value::type_integer));
           return val;
         }
         break;
       case Type::NUMERIC:
-        if (a1.type() == Type::INTEGER)
+        if (a1_type == Type::INTEGER)
         {
           rv->at(p).swap(Value(Numeric(*a1.integer())));
           return val;
         }
-        else if (a1.type() == Type::NO_TYPE)
+        else if (a1_type == Type::NO_TYPE)
         {
           rv->at(p).swap(Value(Value::type_numeric));
           return val;
         }
         break;
       default:
-        if (a1.type() == Type::NO_TYPE)
+        if (a1_type == Type::NO_TYPE)
         {
           rv->at(p).swap(Value(rv->at(p).type()));
           return val;
@@ -221,7 +217,7 @@ Value& MemberPUTExpression::value(Context& ctx) const
         break;
       }
     }
-    throw RuntimeError(EXC_RT_TYPE_MISMATCH_S, rv->tuple_decl()[p].typeName().c_str());
+    throw RuntimeError(EXC_RT_TYPE_MISMATCH_S, rv->at(p).typeName().c_str());
   }
   default:
     break;
@@ -295,8 +291,8 @@ MemberPUTExpression * MemberPUTExpression::parse(Parser& p, Context& ctx, Expres
     {
       const Type& arg_type = args.back()->type(ctx);
       /* type opaque or tuple opaque */
-      bool exp_opaque = (exp_type == Type::NO_TYPE || (exp_type == Type::ROWTYPE && exp_type.minor() == 0));
-      bool arg_opaque = (arg_type == Type::NO_TYPE || (arg_type == Type::ROWTYPE && arg_type.minor() == 0));
+      bool exp_opaque = (exp_type == Type::NO_TYPE);
+      bool arg_opaque = (arg_type == Type::NO_TYPE);
 
       /* test known types are compatible */
       if (!exp_opaque && !arg_opaque)

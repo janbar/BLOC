@@ -27,13 +27,6 @@
 namespace bloc
 {
 
-TUPExpression::TUPExpression(std::vector<Expression*>&& args, Context& ctx) : BuiltinExpression(FUNC_TUP, std::move(args))
-{
-  for (const Expression * e : _args)
-    _decl.push_back(e->type(ctx));
-  _type = _decl.make_type(0);
-}
-
 Value& TUPExpression::value(Context & ctx) const
 {
   if (_args.empty())
@@ -44,8 +37,11 @@ Value& TUPExpression::value(Context & ctx) const
   for (const Expression * a : _args)
   {
     Value& val = a->value(ctx); /* execute expression */
-    if (val.type() == Type::NO_TYPE)
+    const Type& val_type = val.type();
+    if (val_type == Type::NO_TYPE)
       throw RuntimeError(EXC_RT_COMPOUND_OPAQUE);
+    if (val_type == Type::ROWTYPE && val_type.level() == 0)
+      throw RuntimeError(EXC_RT_FUNC_ARG_TYPE_S, KEYWORDS[FUNC_TUP]);
     if (val.lvalue())
       items.push_back(val.clone());
     else
@@ -69,8 +65,6 @@ TUPExpression * TUPExpression::parse(Parser& p, Context& ctx)
       {
         args.push_back(ParseExpression::expression(p, ctx));
         const Type& arg_type = args.back()->type(ctx);
-        if (arg_type.level() > 0)
-          throw ParseError(EXC_PARSE_FUNC_ARG_TYPE_S, KEYWORDS[FUNC_TUP], t);
         switch (arg_type.major())
         {
         case Type::NO_TYPE: /* opaque */
@@ -83,7 +77,9 @@ TUPExpression * TUPExpression::parse(Parser& p, Context& ctx)
         case Type::TABCHAR:
           break;
         default:
-          throw ParseError(EXC_PARSE_FUNC_ARG_TYPE_S, KEYWORDS[FUNC_TUP], t);
+          /* forbid a tuple */
+          if (arg_type.level() == 0)
+            throw ParseError(EXC_PARSE_FUNC_ARG_TYPE_S, KEYWORDS[FUNC_TUP], t);
         }
         t = p.pop();
         if (t->code == Parser::Chain)
@@ -92,10 +88,9 @@ TUPExpression * TUPExpression::parse(Parser& p, Context& ctx)
         break;
       }
     }
-    //if (args.size() < 1)
-    //  throw ParseError(EXC_PARSE_FUNC_ARG_NUM_S, KEYWORDS[FUNC_TUP]);
+
     assertClosedFunction(p, ctx, FUNC_TUP);
-    return new TUPExpression(std::move(args), ctx);
+    return new TUPExpression(std::move(args));
   }
   catch (ParseError& pe)
   {

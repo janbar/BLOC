@@ -20,7 +20,6 @@
 #define EXPRESSION_H_
 
 #include "intrinsic_type.h"
-#include "tuple_decl.h"
 #include "value.h"
 #include "exception_runtime.h"
 
@@ -80,11 +79,6 @@ public:
    * an expression, else the constant nid.
    */
   virtual unsigned symbolId() const { return nid; }
-
-  virtual const TupleDecl::Decl& tuple_decl(Context& ctx) const
-  {
-    return TupleDecl::no_decl;
-  }
 
   virtual std::string toString(Context& ctx) const { return "undefined"; }
 

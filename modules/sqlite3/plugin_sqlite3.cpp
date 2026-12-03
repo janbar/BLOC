@@ -375,7 +375,6 @@ int SQLITE3::Handle::fetchall(struct sqlite3_stmt * stmt, bloc::Collection ** rs
   int r = sqlite3_step(stmt);
   if (r == SQLITE_ROW)
   {
-    bloc::TupleDecl::Decl decl(sqlite3_column_count(stmt), bloc::Type::NO_TYPE);
     bloc::Collection::container_t c;
     do
     {
@@ -386,38 +385,32 @@ int SQLITE3::Handle::fetchall(struct sqlite3_stmt * stmt, bloc::Collection ** rs
         {
         case SQLITE_INTEGER:
           t.push_back(bloc::Value(bloc::Integer(sqlite3_column_int64(stmt, i))));
-          decl[i] = bloc::Type::INTEGER;
           break;
         case SQLITE_FLOAT:
           t.push_back(bloc::Value(bloc::Numeric(sqlite3_column_double(stmt, i))));
-          decl[i] = bloc::Type::NUMERIC;
           break;
         case SQLITE_TEXT:
           t.push_back(bloc::Value(new bloc::Literal((const char*) sqlite3_column_text(stmt, i))));
-          decl[i] = bloc::Type::LITERAL;
           break;
         case SQLITE_BLOB:
         {
           int sz = sqlite3_column_bytes(stmt, i);
           const char * blob = (const char*) sqlite3_column_blob(stmt, i);
           t.push_back(bloc::Value(new bloc::TabChar(blob, blob + sz)));
-          decl[i] = bloc::Type::TABCHAR;
           break;
         }
         case SQLITE_NULL:
           t.push_back(bloc::Value(bloc::Value::type_no_type));
-          /* do not upgrade existing type */
           break;
         default:
           t.push_back(bloc::Value(bloc::Value::type_complex));
-          decl[i] = bloc::Type::COMPLEX;
           break;
         }
       }
       c.push_back(bloc::Value(new bloc::Tuple(std::move(t))));
       r = sqlite3_step(stmt);
     } while (r == SQLITE_ROW);
-    *rs = new bloc::Collection(decl, 1, std::move(c));
+    *rs = new bloc::Collection(bloc::Value::type_rowtype.levelUp(), std::move(c));
   }
   if (r == SQLITE_DONE)
     return 1;
@@ -680,7 +673,7 @@ int SQLITE3::Handle::header(bloc::Collection ** hd)
     else
     {
       bloc::Tuple tuple(std::move(t));
-      *hd = new bloc::Collection(tuple.tuple_decl(), 1);
+      *hd = new bloc::Collection(bloc::Value::type_rowtype.levelUp());
       (*hd)->push_back(bloc::Value(new bloc::Tuple(std::move(tuple))));
     }
   }

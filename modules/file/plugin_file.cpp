@@ -304,7 +304,7 @@ static int _dir(const std::string& path, bloc::Collection ** out)
   if ((dirp = ::opendir(path.c_str())) == nullptr)
     return (-1);
 
-  *out = new bloc::Collection(bloc::plugin::make_decl("IILI", 0), 1);
+  *out = new bloc::Collection(bloc::Value::type_rowtype.levelUp());
   while ((dp = ::readdir(dirp)) != nullptr)
   {
     int fmode = 0;

@@ -33,7 +33,6 @@ class Parser;
 
 class MemberMETHODExpression : public MemberExpression
 {
-  TupleDecl::Decl _decl_method;
   Type _type_method;
 
   const PLUGIN_METHOD * _method = nullptr;
@@ -55,14 +54,9 @@ public:
 
   Value& value(Context& ctx) const override;
 
-  const TupleDecl::Decl& tuple_decl(Context& ctx) const override { return _decl_method; }
+  std::string typeName(Context& ctx) const override { return _type_method.typeName(); }
 
-  std::string typeName(Context& ctx) const override;
-
-  std::string toString(Context& ctx) const override
-  {
-    return _method->name;
-  }
+  std::string toString(Context& ctx) const override { return _method->name; }
 
   std::string unparse(Context& ctx) const override;
 

@@ -20,12 +20,11 @@
 #define SYMBOL_H_
 
 #include "intrinsic_type.h"
-#include "tuple_decl.h"
 
 namespace bloc
 {
 
-class Symbol : public Type, public TupleDecl
+class Symbol : public Type
 {
   unsigned _id;
   std::string _name;
@@ -37,9 +36,6 @@ public:
   Symbol(unsigned id, const std::string& name, const Type& type)
   : Type(type), _id(id), _name(name) { }
 
-  Symbol(unsigned id, const std::string& name, const Decl& decl, Type::TypeLevel level)
-  : Type(decl.make_type(level)), _id(id), _name(name), _decl(decl) { }
-
   Symbol(const Symbol&) = default;
   Symbol& operator=(const Symbol&) = default;
 
@@ -47,7 +43,6 @@ public:
   : Type(s._major, s._minor, s._level)
   , _id(s._id)
   , _name(std::move(s._name))
-  , _decl(std::move(s._decl))
   , _safety(s._safety)
   , _locked(s._locked)
   { }
@@ -61,7 +56,6 @@ public:
     Type::_level = s._level;
     _id = s._id;
     _name = std::move(s._name);
-    _decl = std::move(s._decl);
     _safety = s._safety;
     _locked = s._locked;
     return *this;
@@ -101,10 +95,6 @@ public:
 
   void upgrade(const Type& to_type);
 
-  void upgrade(const Decl& to_decl, Type::TypeLevel level);
-
-  const Decl& tuple_decl() const override { return _decl; }
-
   /**
    * The safety check result returned by check_safety().
    */
@@ -120,7 +110,6 @@ public:
   SafetyCheck check_safety(const Type& type) const noexcept;
 
 private:
-  Decl _decl;
   mutable bool _safety = false;
   mutable bool _locked = false;
 };

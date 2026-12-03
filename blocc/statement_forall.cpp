@@ -299,12 +299,7 @@ FORALLStatement * FORALLStatement::parse(Parser& p, Context& ctx)
       if (exp_type.level() == 0)
         throw ParseError(EXC_PARSE_OTHER_S, "Table expression required for FORALL.", t);
       /* define the variable to store fetched element */
-      if (exp_type.major() == Type::ROWTYPE)
-        /* register symbol of tuple */
-        s->_var = new VariableExpression(ctx.registerSymbol(vname, s->_exp->tuple_decl(ctx), exp_type.level()-1));
-      else
-        /* register symbol of intrinsic type */
-        s->_var = new VariableExpression(ctx.registerSymbol(vname, exp_type.levelDown()));
+      s->_var = new VariableExpression(ctx.registerSymbol(vname, exp_type.levelDown()));
     }
     if (t->code == TOKEN_KEYWORD)
     {

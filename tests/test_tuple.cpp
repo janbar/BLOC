@@ -55,23 +55,23 @@ TEST_CASE("tuple item@")
   Expression * e;
   ctx.reset("tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)@1");
   e = ctx.parseExpression();
-  REQUIRE( (e->type(ctx) == Type::LITERAL && *(e->value(ctx).literal()) == "abcd") );
+  REQUIRE( (e->type(ctx) == Type::NO_TYPE && *(e->value(ctx).literal()) == "abcd") );
   delete e;
   ctx.reset("tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)@2");
   e = ctx.parseExpression();
-  REQUIRE( (e->type(ctx) == Type::INTEGER && *(e->value(ctx).integer()) == 1234) );
+  REQUIRE( (e->type(ctx) == Type::NO_TYPE && *(e->value(ctx).integer()) == 1234) );
   delete e;
   ctx.reset("tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)@3");
   e = ctx.parseExpression();
-  REQUIRE( (e->type(ctx) == Type::NUMERIC && *(e->value(ctx).numeric()) == 0.123) );
+  REQUIRE( (e->type(ctx) == Type::NO_TYPE && *(e->value(ctx).numeric()) == 0.123) );
   delete e;
   ctx.reset("tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)@4");
   e = ctx.parseExpression();
-  REQUIRE( (e->type(ctx) == Type::TABCHAR && e->value(ctx).tabchar()->size() == 16) );
+  REQUIRE( (e->type(ctx) == Type::NO_TYPE && e->value(ctx).tabchar()->size() == 16) );
   delete e;
   ctx.reset("tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)@5");
   e = ctx.parseExpression();
-  REQUIRE( (e->type(ctx) == Type::BOOLEAN && *(e->value(ctx).boolean()) == true) );
+  REQUIRE( (e->type(ctx) == Type::NO_TYPE && *(e->value(ctx).boolean()) == true) );
   delete e;
 }
 
@@ -104,24 +104,29 @@ TEST_CASE("tuple item.set@ bad type")
 {
   Expression * e;
   ctx.reset("tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true).set@1(0)");
-  try { e = ctx.parseExpression(); delete e; FAIL("No throw"); }
-  catch(ParseError& pe) { SUCCEED(pe.what()); }
+  e = ctx.parseExpression();
+  try { (void)e->value(ctx); delete e; FAIL("No throw"); }
+  catch(RuntimeError& re) { SUCCEED(re.what()); }
 
   ctx.reset("tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true).set@2(true)");
-  try { e = ctx.parseExpression(); delete e; FAIL("No throw"); }
-  catch(ParseError& pe) { SUCCEED(pe.what()); }
+  e = ctx.parseExpression();
+  try { (void)e->value(ctx); delete e; FAIL("No throw"); }
+  catch(RuntimeError& re) { SUCCEED(re.what()); }
 
   ctx.reset("tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true).set@3(raw(4,0x40))");
-  try { e = ctx.parseExpression(); delete e; FAIL("No throw"); }
-  catch(ParseError& pe) { SUCCEED(pe.what()); }
+  e = ctx.parseExpression();
+  try { (void)e->value(ctx); delete e; FAIL("No throw"); }
+  catch(RuntimeError& re) { SUCCEED(re.what()); }
 
   ctx.reset("tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true).set@4(0.456)");
-  try { e = ctx.parseExpression(); delete e; FAIL("No throw"); }
-  catch(ParseError& pe) { SUCCEED(pe.what()); }
+  e = ctx.parseExpression(); 
+  try { (void)e->value(ctx); delete e; FAIL("No throw"); }
+  catch(RuntimeError& re) { SUCCEED(re.what()); }
 
   ctx.reset("tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true).set@5(1234)");
-  try { e = ctx.parseExpression(); delete e; FAIL("No throw"); }
-  catch(ParseError& pe) { SUCCEED(pe.what()); }
+  e = ctx.parseExpression(); 
+  try { (void)e->value(ctx); delete e; FAIL("No throw"); }
+  catch(RuntimeError& re) { SUCCEED(re.what()); }
 }
 
 TEST_CASE("tuple item.set@ type mixing")

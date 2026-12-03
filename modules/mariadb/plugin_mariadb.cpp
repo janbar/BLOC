@@ -206,7 +206,6 @@ struct Handle {
 
   bool _stmt_async = false;
   Bindings _stmt_rs;
-  bloc::TupleDecl::Decl _stmt_decl;
 
   static void bind_args(Bindings& bindings, bloc::Tuple& args);
   static void unbind_args(Bindings& bindings);
@@ -649,10 +648,8 @@ int MariaDB::Handle::fetchall(MYSQL_STMT * stmt, bloc::Collection ** rs)
   unsigned column_count = mysql_num_fields(prepare_meta_result);
   /* initialize bindinds */
   Bindings bindings(column_count);
-  bloc::TupleDecl::Decl decl(column_count, bloc::Type::NO_TYPE);
 
   /* fetch metadata of the result set */
-  int i = 0;
   for (MYSQL_BIND& bind : bindings())
   {
     MYSQL_FIELD * field = mysql_fetch_field(prepare_meta_result);
@@ -661,41 +658,33 @@ int MariaDB::Handle::fetchall(MYSQL_STMT * stmt, bloc::Collection ** rs)
     {
     case MYSQL_TYPE_TINY:
       Bindings::alloc_buffer(bind, 1);
-      decl[i] = bloc::Type::INTEGER;
       break;
     case MYSQL_TYPE_SHORT:
     case MYSQL_TYPE_YEAR:
       Bindings::alloc_buffer(bind, 2);
-      decl[i] = bloc::Type::INTEGER;
       break;
     case MYSQL_TYPE_INT24:
     case MYSQL_TYPE_LONG:
       Bindings::alloc_buffer(bind, 4);
-      decl[i] = bloc::Type::INTEGER;
       break;
     case MYSQL_TYPE_FLOAT:
       Bindings::alloc_buffer(bind, 4);
-      decl[i] = bloc::Type::NUMERIC;
       break;
     case MYSQL_TYPE_LONGLONG:
       Bindings::alloc_buffer(bind, 8);
-      decl[i] = bloc::Type::INTEGER;
       break;
     case MYSQL_TYPE_DOUBLE:
       Bindings::alloc_buffer(bind, 8);
-      decl[i] = bloc::Type::NUMERIC;
       break;
     case MYSQL_TYPE_TIMESTAMP:
     case MYSQL_TYPE_TIME:
     case MYSQL_TYPE_DATE:
     case MYSQL_TYPE_DATETIME:
       Bindings::alloc_buffer(bind, sizeof(MYSQL_TIME));
-      decl[i] = bloc::Type::LITERAL;
       break;
     case MYSQL_TYPE_DECIMAL:
     case MYSQL_TYPE_NEWDECIMAL:
       Bindings::alloc_buffer(bind, field->length);
-      decl[i] = bloc::Type::NUMERIC;
       break;
     case MYSQL_TYPE_VAR_STRING:
     case MYSQL_TYPE_STRING:
@@ -703,7 +692,6 @@ int MariaDB::Handle::fetchall(MYSQL_STMT * stmt, bloc::Collection ** rs)
         Bindings::alloc_buffer(bind, PLUGIN_TEXT_INILEN);
       else
         Bindings::alloc_buffer(bind, field->length);
-      decl[i] = bloc::Type::LITERAL;
       break;
     case MYSQL_TYPE_BIT:
     case MYSQL_TYPE_BLOB:
@@ -714,13 +702,10 @@ int MariaDB::Handle::fetchall(MYSQL_STMT * stmt, bloc::Collection ** rs)
         Bindings::alloc_buffer(bind, PLUGIN_BLOB_INILEN);
       else
         Bindings::alloc_buffer(bind, field->length);
-      decl[i] = bloc::Type::TABCHAR;
       break;
     default:
-      /* use complex for unsupported datatype */
-      decl[i] = bloc::Type::COMPLEX;
+      break;
     }
-    ++i;
   }
 
   /* free metedata */
@@ -909,7 +894,7 @@ int MariaDB::Handle::fetchall(MYSQL_STMT * stmt, bloc::Collection ** rs)
       }
       c.push_back(bloc::Value(new bloc::Tuple(std::move(t))));
     }
-    *rs = new bloc::Collection(decl, 1, std::move(c));
+    *rs = new bloc::Collection(bloc::Value::type_rowtype.levelUp(), std::move(c));
   }
 
   mysql_stmt_free_result(stmt);
@@ -1162,7 +1147,7 @@ int MariaDB::Handle::header(bloc::Collection ** hd)
     else
     {
       bloc::Tuple tuple(std::move(t));
-      *hd = new bloc::Collection(tuple.tuple_decl(), 1);
+      *hd = new bloc::Collection(bloc::Value::type_rowtype.levelUp());
       (*hd)->push_back(bloc::Value(new bloc::Tuple(std::move(tuple))));
     }
   }
@@ -1188,10 +1173,8 @@ int MariaDB::Handle::fetch(bloc::Tuple ** row)
     /* Get total columns in the query */
     unsigned column_count = mysql_num_fields(prepare_meta_result);
     _stmt_rs.reset(column_count);
-    _stmt_decl.resize(column_count);
 
     /* fetch metadata of the result set */
-    unsigned i = 0;
     for (MYSQL_BIND& bind : _stmt_rs())
     {
       MYSQL_FIELD * field = mysql_fetch_field(prepare_meta_result);
@@ -1200,41 +1183,33 @@ int MariaDB::Handle::fetch(bloc::Tuple ** row)
       {
       case MYSQL_TYPE_TINY:
         Bindings::alloc_buffer(bind, 1);
-        _stmt_decl[i] = bloc::Type::INTEGER;
         break;
       case MYSQL_TYPE_SHORT:
       case MYSQL_TYPE_YEAR:
         Bindings::alloc_buffer(bind, 2);
-        _stmt_decl[i] = bloc::Type::INTEGER;
         break;
       case MYSQL_TYPE_INT24:
       case MYSQL_TYPE_LONG:
         Bindings::alloc_buffer(bind, 4);
-        _stmt_decl[i] = bloc::Type::INTEGER;
         break;
       case MYSQL_TYPE_FLOAT:
         Bindings::alloc_buffer(bind, 4);
-        _stmt_decl[i] = bloc::Type::NUMERIC;
         break;
       case MYSQL_TYPE_LONGLONG:
         Bindings::alloc_buffer(bind, 8);
-        _stmt_decl[i] = bloc::Type::INTEGER;
         break;
       case MYSQL_TYPE_DOUBLE:
         Bindings::alloc_buffer(bind, 8);
-        _stmt_decl[i] = bloc::Type::NUMERIC;
         break;
       case MYSQL_TYPE_TIMESTAMP:
       case MYSQL_TYPE_TIME:
       case MYSQL_TYPE_DATE:
       case MYSQL_TYPE_DATETIME:
         Bindings::alloc_buffer(bind, sizeof(MYSQL_TIME));
-        _stmt_decl[i] = bloc::Type::LITERAL;
         break;
       case MYSQL_TYPE_DECIMAL:
       case MYSQL_TYPE_NEWDECIMAL:
         Bindings::alloc_buffer(bind, field->length);
-        _stmt_decl[i] = bloc::Type::NUMERIC;
         break;
       case MYSQL_TYPE_VAR_STRING:
       case MYSQL_TYPE_STRING:
@@ -1242,7 +1217,6 @@ int MariaDB::Handle::fetch(bloc::Tuple ** row)
           Bindings::alloc_buffer(bind, PLUGIN_TEXT_INILEN);
         else
           Bindings::alloc_buffer(bind, field->length);
-        _stmt_decl[i] = bloc::Type::LITERAL;
         break;
       case MYSQL_TYPE_BIT:
       case MYSQL_TYPE_BLOB:
@@ -1253,13 +1227,10 @@ int MariaDB::Handle::fetch(bloc::Tuple ** row)
           Bindings::alloc_buffer(bind, PLUGIN_BLOB_INILEN);
         else
           Bindings::alloc_buffer(bind, field->length);
-        _stmt_decl[i] = bloc::Type::TABCHAR;
         break;
       default:
-        /* use complex for unsupported datatype */
-        _stmt_decl[i] = bloc::Type::COMPLEX;
+        break;
       }
-      ++i;
     }
     /* free metedata */
     mysql_free_result(prepare_meta_result);

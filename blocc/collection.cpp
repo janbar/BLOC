@@ -24,7 +24,7 @@ namespace bloc
 {
 
 Collection::Collection(const Collection& t) noexcept
-: v(), _decl(t._decl), _type(t._type)
+: v(), _type(t._type)
 {
   /* clone elements */
   v.reserve(t.size());
@@ -35,12 +35,9 @@ Collection::Collection(const Collection& t) noexcept
 void Collection::swap(Collection& t) noexcept
 {
   Type tmp_t = _type;
-  TupleDecl::Decl tmp_d = _decl;
   _type = t._type;
-  _decl = t._decl;
   v.swap(t.v);
   t._type = tmp_t;
-  t._decl = tmp_d;
 }
 
 void Collection::copy(Collection& t) noexcept
@@ -49,7 +46,6 @@ void Collection::copy(Collection& t) noexcept
   /* clone elements */
   v.reserve(t.size());
   _type = t._type;
-  _decl = t._decl;
   for (const Value& e : t)
     v.push_back(e.clone());
 }

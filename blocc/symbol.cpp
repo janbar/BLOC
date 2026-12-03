@@ -32,19 +32,6 @@ void Symbol::upgrade(const Type& to_type)
   _minor = to_type.minor();
   _level = to_type.level();
   _major = to_type.major();
-  _decl.clear();
-}
-
-void Symbol::upgrade(const Decl& to_decl, Type::TypeLevel level)
-{
-#ifdef DEBUG_SYMBOL
-  DBG(DBG_DEBUG, "%s line %d\n", __PRETTY_FUNCTION__, __LINE__);
-#endif
-  Type to_type = to_decl.make_type(level);
-  _minor = to_type.minor();
-  _level = to_type.level();
-  _major = to_type.major();
-  _decl = to_decl;
 }
 
 Symbol::SafetyCheck Symbol::check_safety(const Type& type) const noexcept

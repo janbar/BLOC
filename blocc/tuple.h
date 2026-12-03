@@ -20,7 +20,6 @@
 #define TUPLE_H_
 
 #include "intrinsic_type.h"
-#include "tuple_decl.h"
 #include "value.h"
 
 #include <vector>
@@ -28,7 +27,7 @@
 namespace bloc
 {
 
-class Tuple : public TupleDecl
+class Tuple
 {
 public:
   typedef std::vector<Value> container_t;
@@ -41,10 +40,7 @@ public:
   explicit Tuple(container_t&& items);
 
   Tuple(const Tuple& t) noexcept;
-  Tuple(Tuple&& t) noexcept : v(std::move(t.v)), _decl(std::move(t._decl)), _type(t._type) { }
-
-  const Type& tuple_type() const { return _type; }
-  const Decl& tuple_decl() const override { return _decl; }
+  Tuple(Tuple&& t) noexcept : v(std::move(t.v)) { }
 
   void swap(Tuple& t) noexcept;
   void copy(const Tuple& t) noexcept;
@@ -59,8 +55,6 @@ public:
 
 private:
   container_t v;
-  Decl _decl;
-  Type _type;
 };
 
 }

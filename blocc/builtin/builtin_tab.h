@@ -29,7 +29,6 @@ class Parser;
 
 class TABExpression : public BuiltinExpression {
 
-  TupleDecl::Decl _decl;
   mutable Type _type_volatile;
 
 public:
@@ -46,11 +45,6 @@ public:
   }
 
   Value& value(Context& ctx) const override;
-
-  const TupleDecl::Decl& tuple_decl(Context& ctx) const override
-  {
-    return (_args.empty() ? TupleDecl::no_decl : _args[1]->tuple_decl(ctx));
-  }
 
   std::string typeName(Context& ctx) const override;
 

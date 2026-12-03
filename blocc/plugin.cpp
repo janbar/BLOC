@@ -55,38 +55,18 @@ static const Type::TypeMajor __match_type_code__[] = {
 };
 #undef NA
 
-TupleDecl::Decl
-make_decl(PLUGIN_DECL decl_def, Type::TypeMinor type_id)
-{
-  TupleDecl::Decl decl;
-  unsigned len = ::strlen(decl_def);
-  unsigned cnt = 1;
-  for (unsigned i = 0; i < len && cnt < TUPLE_MAX_ITEMS; ++i)
-  {
-    Type::TypeMajor m = __match_type_code__[(unsigned char) decl_def[i]];
-    /* assumptions:
-     * 1. a tuple cannot be nested
-     * 2. opaque tuple has an empty declaration */
-    if (m == Type::ROWTYPE)
-    {
-      assert(i == 0);
-      break;
-    }
-    if (m == Type::NO_TYPE)
-      continue;
-    cnt++;
-    decl.push_back(Type(m, (m == Type::COMPLEX ? type_id : 0), 0));
-  }
-  return decl;
-}
-
 Type
 make_type(PLUGIN_TYPE type_def, Type::TypeMinor type_id)
 {
-  TupleDecl::Decl decl = make_decl(type_def.decl, type_id);
-  if (decl.size() == 1)
-    return Type(decl[0].major(), decl[0].minor(), type_def.ndim);
-  return decl.make_type(type_def.ndim);
+  unsigned len = ::strlen(type_def.decl);
+  if (len == 0)
+    return Type(Type::NO_TYPE, 0, type_def.ndim);
+  if (len == 1)
+  {
+    Type::TypeMajor t = __match_type_code__[(unsigned char) type_def.decl[0]];
+    return Type(t, (t == Type::COMPLEX ? type_id : 0), type_def.ndim);
+  }
+  return Type(Type::ROWTYPE, 0, type_def.ndim);
 }
 
 } /* namespace import */

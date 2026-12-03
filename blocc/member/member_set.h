@@ -47,8 +47,6 @@ public:
 
   unsigned symbolId() const override { return _exp->symbolId(); }
 
-  const TupleDecl::Decl& tuple_decl(Context& ctx) const override { return _exp->tuple_decl(ctx); }
-
   std::string typeName(Context& ctx) const override { return _exp->typeName(ctx); }
 
   std::string unparse(Context& ctx) const override;

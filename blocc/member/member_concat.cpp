@@ -67,18 +67,9 @@ Value& MemberCONCATExpression::value(Context& ctx) const
       }
       /* initialize new collection */
       Collection * rv;
-      if (a0.type() == Type::ROWTYPE)
-      {
-        if (a0.isNull()) /* null + tuple null */
-          return val;
-        rv = new Collection(a0.tuple()->tuple_decl(), 1);
-      }
-      else
-      {
-        if (a0.type() == Type::NO_TYPE)
-          return val;
-        rv = new Collection(a0.type().levelUp());
-      }
+      if (a0.type() == Type::NO_TYPE)
+        return val;
+      rv = new Collection(a0.type().levelUp());
       /* push item */
       if (a0.lvalue())
         rv->push_back(a0.clone());
@@ -142,22 +133,7 @@ Value& MemberCONCATExpression::value(Context& ctx) const
     }
     else if (a0_type == rv_type.major())
     {
-      /* tuple */
-      if (a0_type == Type::ROWTYPE)
-      {
-        if (a0.isNull()) /* + tuple null */
-          return val;
-        if (a0.tuple()->tuple_type() == rv_type.levelDown())
-        {
-          if (a0.lvalue())
-            rv->push_back(a0.clone());
-          else
-            rv->push_back(std::move(a0));
-          return val;
-        }
-      }
-      /* others */
-      else if (a0_type == rv_type.levelDown())
+      if (a0_type == rv_type.levelDown())
       {
         if (a0.lvalue())
           rv->push_back(a0.clone());
@@ -195,9 +171,8 @@ Value& MemberCONCATExpression::value(Context& ctx) const
           return val;
         }
         break;
-      case Type::ROWTYPE:
-        break;
       default:
+        /* append null */
         if (a0.type() == Type::NO_TYPE)
         {
           rv->push_back(Value(rv_type.levelDown()));
@@ -206,8 +181,6 @@ Value& MemberCONCATExpression::value(Context& ctx) const
         break;
       }
     }
-    if (val.type() == Type::ROWTYPE)
-      throw RuntimeError(EXC_RT_TYPE_MISMATCH_S, val.type().levelDown().typeName(rv->table_decl().tupleName()).c_str());
     throw RuntimeError(EXC_RT_TYPE_MISMATCH_S, val.type().levelDown().typeName().c_str());
   }
 
@@ -390,6 +363,7 @@ MemberCONCATExpression * MemberCONCATExpression::parse(Parser& p, Context& ctx, 
       {
       case Type::LITERAL:
       case Type::TABCHAR:
+      case Type::ROWTYPE:
       case Type::NO_TYPE: /* opaque */
         break;
       default:
@@ -415,6 +389,7 @@ MemberCONCATExpression * MemberCONCATExpression::parse(Parser& p, Context& ctx, 
                 !ParseExpression::typeChecking(args.back(), Type::INTEGER, p, ctx))
           throw ParseError(EXC_PARSE_MEMB_ARG_TYPE_S, KEYWORDS[BTM_CONCAT], t);
         break;
+      case Type::ROWTYPE:
       case Type::NO_TYPE: /* opaque */
         break;
       default:
@@ -426,11 +401,11 @@ MemberCONCATExpression * MemberCONCATExpression::parse(Parser& p, Context& ctx, 
     {
       const Type& arg_type = args.back()->type(ctx);
       /* type opaque or tuple opaque */
-      bool exp_opaque = (exp_type == Type::NO_TYPE || (exp_type == Type::ROWTYPE && exp_type.minor() == 0));
-      bool arg_opaque = (arg_type == Type::NO_TYPE || (arg_type == Type::ROWTYPE && arg_type.minor() == 0));
+      bool exp_opaque = (exp_type == Type::NO_TYPE);
+      bool arg_opaque = (arg_type == Type::NO_TYPE);
 
       /* test levels of known type or tuple opaque */
-      if ((!exp_opaque || exp_type == Type::ROWTYPE) && (!arg_opaque || arg_type == Type::ROWTYPE))
+      if (!exp_opaque && !arg_opaque)
       {
         if (arg_type.level() != exp_type.level() &&
               arg_type.level() != exp_type.levelDown().level())
@@ -439,7 +414,10 @@ MemberCONCATExpression * MemberCONCATExpression::parse(Parser& p, Context& ctx, 
         /* test known types are compatible */
         if (!exp_opaque && !arg_opaque &&
                 arg_type != exp_type && arg_type != exp_type.levelDown())
+        {
+          printf("%u,%u  == %u,%u , lv=%u\n", arg_type.major(), arg_type.minor(), exp_type.major(), exp_type.minor(), exp_type.levelDown().level());
           throw ParseError(EXC_PARSE_TYPE_MISMATCH_S, exp->typeName(ctx).c_str(), t);
+        }
       }
     }
     assertClosedMember(p, ctx, KEYWORDS[BTM_CONCAT]);

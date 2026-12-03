@@ -238,7 +238,7 @@ struct Handle {
   };
 
   std::vector<bloc::Literal> _stmt_columns;
-  bloc::TupleDecl::Decl _stmt_decl;
+  std::vector<bloc::Type> _stmt_decl;
 
   int bind_args(Bindings& bindings, bloc::Tuple& args);
   int read_blob(dpiLob * lob, bloc::TabChar ** raw);
@@ -752,7 +752,7 @@ int Oracle::Handle::fetchall(bloc::Collection ** rs)
     else
       break;
   }
-  *rs = new bloc::Collection(_stmt_decl, 1, std::move(c));
+  *rs = new bloc::Collection(bloc::Value::type_rowtype.levelUp(), std::move(c));
   return 1;
 }
 
@@ -983,7 +983,7 @@ int Oracle::Handle::header(bloc::Collection ** hd)
     else
     {
       bloc::Tuple tuple(std::move(t));
-      *hd = new bloc::Collection(tuple.tuple_decl(), 1);
+      *hd = new bloc::Collection(bloc::Value::type_rowtype.levelUp());
       (*hd)->push_back(bloc::Value(new bloc::Tuple(std::move(tuple))));
     }
   }

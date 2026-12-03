@@ -33,16 +33,9 @@ namespace bloc
 MemberMETHODExpression::MemberMETHODExpression(const PLUGIN_METHOD& method, unsigned type_id, Expression * e)
 : MemberExpression(BTM_undefined, e), _method(&method), _method_type_id(type_id)
 {
-  /* the type/decl returned by complex member are defined by the static interface,
-   * so it is static */
+  /* the type returned by complex member are defined by the static interface */
   if (_method)
-  {
-    _decl_method = plugin::make_decl(_method->ret.decl, _method_type_id);
-    if (_decl_method.size() == 1)
-      _type_method = Type(_decl_method[0].major(), _decl_method[0].minor(), _method->ret.ndim);
-    else
-      _type_method = _decl_method.make_type(_method->ret.ndim);
-  }
+    _type_method = plugin::make_type(_method->ret, type_id);
   else
     _type_method = Type::NO_TYPE;
 }
@@ -80,13 +73,6 @@ Value& MemberMETHODExpression::value(Context& ctx) const
     delete ret;
     return v;
   }
-}
-
-std::string MemberMETHODExpression::typeName(Context& ctx) const
-{
-  if (_type_method.major() == Type::ROWTYPE)
-    return _type_method.typeName(tuple_decl(ctx).tupleName());
-  return _type_method.typeName();
 }
 
 std::string MemberMETHODExpression::unparse(Context& ctx) const

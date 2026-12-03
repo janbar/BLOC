@@ -3,12 +3,12 @@ $$tup$$ returns a new tuple of items, or the null tuple.
 
 tup( [ x [, ...] ] )
 
-Item can be boolean, integer, decimal, complex, string, object, or bytes.
-Nesting and table are not allowed. Tuple is unchangeable, meaning that we
-cannot change type, add or remove items after the tuple has been created.
-The operator '@#' accesses the item at position # [1..n], as shown below.
-Expression {TUPLE}@1 returns the value of item at position 1.
-Tuple has the method set@#(x) to assign the value x to the item of rank #.
-Item type must be qualified. Therefore to assign null you have to use one
-of builtin function providing the null type qualified, i.e bool(), int(),
-num(), str() or raw().
+Items can be of any type except tuple (nesting is not permitted). Tuples
+are extensible records: items can be appended using 'concat'. The operator
+'@#' or the method 'at(#)' accesses the item at position [1..n]. An item
+can be modified using the method 'set@#(x)' or 'put(#,x)'.
+For example, {TUPLE}@1 or TUPLE.at(1) returns the value of the item at
+position 1.
+Item types must be qualified. Therefore, to assign a null value, you must
+use a built-in initializer providing a qualified null type, e.g. bool(),
+int(), num(), str(), raw(), tab(), or an object constructor.

@@ -48,7 +48,7 @@ Value& TABExpression::value(Context & ctx) const
     if (tab == nullptr)
     {
       /* cannot be opaque */
-      if (a1.type() == Type::NO_TYPE || a1.type() == Value::type_rowtype)
+      if (a1.type() == Type::NO_TYPE)
         throw RuntimeError(EXC_RT_COMPOUND_OPAQUE);
       /* initialize the collection */
       if (a1.type().level() == TYPE_LEVEL_MAX - 1)
@@ -56,13 +56,6 @@ Value& TABExpression::value(Context & ctx) const
       /* initialize with the type of value */
       if (a1.isNull())
         tab = new Collection(a1.type().levelUp());
-      else if (a1.type() == Type::ROWTYPE)
-      {
-        if (a1.type().level() > 0)
-          tab = new Collection(a1.collection()->table_decl(), a1.type().level()+1);
-        else
-          tab = new Collection(a1.tuple()->tuple_decl(), a1.type().level()+1);
-      }
       else if (a1.type().level() > 0)
         tab = new Collection(a1.collection()->table_type().levelUp());
       else
@@ -93,8 +86,6 @@ std::string TABExpression::typeName(Context& ctx) const
   {
   case Type::COMPLEX:
     return type(ctx).typeName(PluginManager::instance().plugged(type(ctx).minor()).interface.name);
-  case Type::ROWTYPE:
-    return type(ctx).typeName(tuple_decl(ctx).tupleName());
   default:
     return type(ctx).typeName();
   }

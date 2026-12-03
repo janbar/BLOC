@@ -95,12 +95,6 @@ public:
   Symbol& registerSymbol(const std::string& name, const Type& type);
 
   /**
-   * Register symbol of tuple type
-   */
-  Symbol& registerSymbol(const std::string& name, const TupleDecl::Decl& decl,
-                         Type::TypeLevel level);
-
-  /**
    * Returns the pointer to the value bound to the given name, or null.
    * Note that the symbol name must be in UPPERCASE.
    * @param name        the name

@@ -56,7 +56,7 @@ TEST_CASE("tab put")
 TEST_CASE("tab put bad type")
 {
   Expression * e;
-  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).put(2, tup(1234, 0.123, raw(16, 0x20), true,\"abcd\"))");
+  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).put(2, raw(16, 0x20))");
   try { e = ctx.parseExpression(); delete e; FAIL("No throw"); }
   catch(ParseError& pe) { SUCCEED(pe.what()); }
 }
@@ -75,7 +75,7 @@ TEST_CASE("tab insert row")
 TEST_CASE("tab insert bad type")
 {
   Expression * e;
-  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).insert(2, tup(1234, 0.123, raw(16, 0x20), true,\"abcd\"))");
+  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).insert(2, 0.123)");
   try { e = ctx.parseExpression(); delete e; FAIL("No throw"); }
   catch(ParseError& pe) { SUCCEED(pe.what()); }
 }
@@ -94,7 +94,7 @@ TEST_CASE("tab insert tab")
 TEST_CASE("tab insert bad tab")
 {
   Expression * e;
-  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).insert(2, tab(5, tup(1234, \"xxxx\", 0.123, raw(16, 0x20), true)))");
+  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).insert(2, tab(5, raw(16, 0x20)))");
   try { e = ctx.parseExpression(); delete e; FAIL("No throw"); }
   catch(ParseError& pe) { SUCCEED(pe.what()); }
 }
@@ -113,7 +113,7 @@ TEST_CASE("tab concat row")
 TEST_CASE("tab concat bad type")
 {
   Expression * e;
-  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).concat(tup(1234, 0.123, raw(16, 0x20), true,\"abcd\"))");
+  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).concat(1234)");
   try { e = ctx.parseExpression(); delete e; FAIL("No throw"); }
   catch(ParseError& pe) { SUCCEED(pe.what()); }
 }

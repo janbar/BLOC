@@ -26,14 +26,10 @@ namespace bloc
 
 Tuple::Tuple(container_t&& items)
 {
-  _decl.reserve(items.size());
-  for (const Value& e : items)
-    _decl.push_back(e.type());
-  _type = _decl.make_type(0);
   v.swap(items);
 }
 
-Tuple::Tuple(const Tuple& t) noexcept : v(), _decl(t._decl), _type(t._type)
+Tuple::Tuple(const Tuple& t) noexcept : v()
 {
   /* clone elements */
   v.reserve(t.size());
@@ -43,7 +39,6 @@ Tuple::Tuple(const Tuple& t) noexcept : v(), _decl(t._decl), _type(t._type)
 
 void Tuple::swap(Tuple& t) noexcept
 {
-  assert(_type == t._type);
   v.swap(t.v);
 }
 
@@ -52,8 +47,6 @@ void Tuple::copy(const Tuple& t) noexcept
   v.clear();
   /* clone elements */
   v.reserve(t.size());
-  _type = t._type;
-  _decl = t._decl;
   for (const Value& e : t.v)
     v.push_back(e.clone());
 }

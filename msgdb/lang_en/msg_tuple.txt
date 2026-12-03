@@ -1,11 +1,12 @@
 
 $$TUPLE$$
 
-In BLOC, tuples are ordered group of values from any scalar types, or object
-type. Nesting isn't supported. The constructor function is the $$tup(...)$$
-function. The structure of tuple cannot be changed, thus adding, removing, or
-changing the type of element is not allowed. Each element has a rank number
-starting from 1.
+In BLOC, tuple represents extensible records. The constructor function is
+the $$tup(...)$$ function. Tuples can contain elements of any type, except
+tuple (nesting is not permitted). Elements can be null, but they must be
+typed. A non-null tuple has a structure (the aggregate of the types of its
+elements), that can be dynamically extended. A tuple element is accessed
+by its rank, starting from 1.
 
 tup("Hello", 123, 3.14, true, raw(16), file(), 2+3*ii)
 tup("Hello", tup(1, 3.14))                          >>> ERROR
@@ -28,6 +29,8 @@ as shown below.
 
 tup("Hello", 123, 0.456) . set@ 2 (789)             >>> { "Hello", 789, 0.456 }
 tup("Hello", 123, 0.456) . put(2, 789)              >>> { "Hello", 789, 0.456 }
+
+Use member $$concat$$ to append an element or an other tuple.
 
 The empty tuple tup() initializes a tuple variable, which can be referenced as
 OUT parameter of a method.

@@ -24,15 +24,14 @@ extern "C"
 {
 #endif
 
-#define PLUGIN_VERSION  260428
+#define PLUGIN_VERSION  261203
 
   typedef void* PLUGIN_HANDLE;
 
   /**
    * The string declares the scalar type (one letter) or a tuple as a
    * sequence of letters that represent the types of each element.
-   * Note that R declares an opaque tuple and cannot be used in a tuple
-   * declaration.
+   * Note that R declares an opaque tuple.
    *
    *    B   -->   Boolean
    *    I   -->   Integer

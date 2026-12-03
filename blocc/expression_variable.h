@@ -46,8 +46,6 @@ public:
 
   const Type& type(Context& ctx) const override;
 
-  const TupleDecl::Decl& tuple_decl(Context& ctx) const override;
-
   Value& value(Context& ctx) const override
   {
     Value& val = ctx.loadVariable(_id);

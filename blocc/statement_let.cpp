@@ -89,12 +89,8 @@ LETStatement * LETStatement::parse(Parser& p, Context& ctx)
       {
         exp = ParseExpression::expression(p, ctx);
         const Type& exp_type = exp->type(ctx);
-        if (exp_type.major() == Type::ROWTYPE)
-          /* register symbol of tuple */
-          return new LETStatement(VariableExpression(ctx.registerSymbol(name, exp->tuple_decl(ctx), exp->type(ctx).level())), exp);
-        else
-          /* register symbol of intrinsic type */
-          return new LETStatement(VariableExpression(ctx.registerSymbol(name, exp->type(ctx))), exp);
+        /* register symbol of intrinsic type */
+        return new LETStatement(VariableExpression(ctx.registerSymbol(name, exp->type(ctx))), exp);
       }
     }
     throw ParseError(EXC_PARSE_NOT_A_STATEMENT, t);

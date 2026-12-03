@@ -27,20 +27,10 @@
 
 #include <vector>
 
-#define TUPLE_MAX_ITEMS   0x20
-
 namespace bloc
 {
 namespace plugin
 {
-
-/**
- * Helper function to build a tuple declaration from a PLUGIN_DECL.
- * @param decl_def the declaration definition
- * @param type_id the identifier of the this module
- */
-TupleDecl::Decl
-make_decl(PLUGIN_DECL decl_def, Type::TypeMinor type_id);
 
 /**
  * Helper function to build a type from a PLUGIN_TYPE.

@@ -1,7 +1,7 @@
-BLOC 2.9 Reference Manual
+BLOC 3.0 Reference Manual
 =========================
 
-2026-07
+2026-12
 
 ## Table of contents
 
@@ -109,9 +109,9 @@ b = a;            // B and A point to the same date instance
 c = date(b);      // C point to a new date instance
 ```
 
-The type **tuple** represents records. Tuples contain elements of any non-composite type, that is *boolean*, *integer*, *decimal*, *string*, *bytes*, *complex* and *object*. Nesting is not allowed. Element can be null, but they must be typed. A not null tuple has a super-type (or structure), which is the aggregate of the types of its elements; a null tuple has no structure. The structure of tuple is immutable. A tuple element is accessed by its rank, starting from **1**.
+The type **tuple** represents extensible records. Tuples can contain elements of any type, except tuple (nesting is not permitted). Elements can be null, but they must be typed. A non-null tuple has a structure (the aggregate of the types of its elements), that can be dynamically extended. A tuple element is accessed by its rank, starting from **1**.
 
-The type **table** implements n-dimensional uniform arrays. The tables can contain elements of all types, but they cannot be heterogeneous; in other words, they cannot contain values of different types. An element is accessed by index, starting from **0**.
+The type **table** implements n-dimensional uniform arrays. Tables cannot contain values of different base types; however, a table of tuple can hold tuples with different structures (heterogeneous records). An element is accessed by index, starting from **0**.
 
 ---
 
@@ -154,7 +154,10 @@ Some types have methods to manipulate values in place. They help improve code re
   - **at**( pos )
   - **count**()
 - **tuple**
+  - **concat**( element | tuple )
   - **set@** {rank} ( typeof )
+  - **put**( rank , typeof )
+  - **at**( rank )
   - **count**()
 
 These methods can all be called using syntactic sugar, i.e :
@@ -163,9 +166,11 @@ These methods can all be called using syntactic sugar, i.e :
 
 Most methods return the resulting value after manipulation allowing calls to be chained, otherwise a property or an element.
 
-**\* Tuple Accessor and Mutator**
+**\* Tuple Accessors and Mutators**
 
-To manipulate the elements of a tuple, a specific syntax is used in BLOC to distinguish it from that used for the table type, which could be confused. Accessing an element of the tuple is written as *{tuple}*  **\@** *{rank}*. Modifying an element of the tuple is done by calling the method *{tuple}* . **set@** *{rank}* ( *{new value}* ). The *set* method returns the tuple itself, allowing calls to be chained within the same statement.
+To manipulate the elements of a tuple, two forms of syntax can be used in BLOC:
+
+1. Using a rank evaluated at compile time:
 
 Syntax of the tuple item accessor:
 
@@ -173,9 +178,19 @@ Syntax of the tuple item accessor:
 
 Syntax of the tuple item mutator:
 
-**expr:tuple ::= expr:tuple '.' method:set @ rank '(' expr ')'**
+**expr:tuple ::= expr:tuple '.' method:set @ rank '(' expr::value ')'**
 
-Note that *rank* is not an expression, but a coded value. It is evaluated at compile time. This constraint is imposed to the programmer, because conceptually a *tuple* has a fixed structure. 
+Note that *rank* is not an expression, but a literal constant.
+
+2. Using a rank evaluated at run time:
+
+Syntax of the tuple item accessor:
+
+**expr ::= expr:tuple '.' method:at '(' expr::rank ')'**
+
+Syntax of the tuple item mutator:
+
+**expr:tuple ::= expr:tuple '.' method:put '(' expr::rank , expr::value ')'**
 
 ---
 
@@ -591,15 +606,15 @@ Binary operators comprise [Arithmetic Operators](#arithmetic-operators), [Bitwis
 
 BLOC supports the following arithmetic operators:
 
-| Symbol             | Operation      |
-|:------------------:|:-------------- |
-| `+`                | addition       |
-| `-`                | subtraction    |
-| `*`                | multiplication |
-| `/`                | division       |
-| `**` , `power`     | exponentiation |
-| `%`                | modulo         |
-| `-`                | unary minus    |
+| Symbol         | Operation      |
+|:--------------:|:-------------- |
+| `+`            | addition       |
+| `-`            | subtraction    |
+| `*`            | multiplication |
+| `/`            | division       |
+| `**` , `power` | exponentiation |
+| `%`            | modulo         |
+| `-`            | unary minus    |
 
 The arithmetic operators work as follows: If both operands are integers, the operation is performed over integers and the result is an integer. Otherwise, if one operands is float, then other is converted to float, the operation is performed following the machine's rules for floating-point arithmetic (usually the IEEE 754 standard), and the result is a decimal.
 
@@ -675,12 +690,12 @@ The *matches* operator is applicable only with string operands.
 
 BLOC supports the following logical operators:
 
-| Symbol         | Operation            |
-|:--------------:|:-------------------- |
-| `and` , `&&`   | logical AND          |
-| `or` , `\|\|`  | logical OR           |
-| `xor`          | logical exclusive OR |
-| `not` , `!`    | logical negation NOT |
+| Symbol        | Operation            |
+|:-------------:|:-------------------- |
+| `and` , `&&`  | logical AND          |
+| `or` , `\|\|` | logical OR           |
+| `xor`         | logical exclusive OR |
+| `not` , `!`   | logical negation NOT |
 
 **(null OR true)** is always true; **(null AND false)** is always false.
 
@@ -688,7 +703,7 @@ Apart from these cases, these operators result in false, true or null if one of 
 
 ## Concatenation
 
-The type method **concat** (see [Type Methods](#type-methods)) performs concatenation in place. It is usable with all type of sequences: string, bytes and table. The argument can be of the same type or of the sequenced subtype. For string and bytes, the subtype is a 8bits integer.
+The type method **concat** (see [Type Methods](#type-methods)) performs concatenation in place. It is usable with all sequence and record types: **string**, **bytes**, **tuple**, and **table**. For *string*, *bytes*, and *table*, the argument can be of the same type or of the sequenced subtype (for *string* and *bytes*, the subtype is an 8-bit integer). For *tuple*, the argument can be another *tuple* (to merge both records) or any single allowed element type.
 
 Furthermore, for convenience, BLOC allows string concatenation with the operator `+`. In this case, both operands must be strings.
 
@@ -807,11 +822,11 @@ Finally the bytes can be updated using the type methods (see [Type Methods](#typ
 
 ## Tuple Constructor
 
-Tuple constructor is the built-in function **tuple** that create tuples. Every time a constructor is evaluated, a new tuple is created. The constructor can be used to create a null tuple or to create a tuple and initialize its elements. The general syntax for constructors is the function call syntax.
+Tuple constructor is the built-in function **tup** that create tuples. Every time a constructor is evaluated, a new tuple is created. The constructor can be used to create a null tuple or to create a tuple and initialize its elements. The general syntax for constructors is the function call syntax.
 
 **tup()** returns the null tuple without structure. The element count is null.
 
-**tup( expr {, expr} )** returns the tuple for the given expressions. The expressions can be null, but they must be typed. The built-in function *bool()*, *str()*, *int()*, *num()*, and *raw()* provide a null typed value. The returned tuple is not null, therefore the element count is 1 or more.
+**tup( expr {, expr} )** returns the tuple for the given expressions. Expressions can be of any type except *tuple*. They can be null, provided they are typed (using built-in functions such as *bool()*, *str()*, *int()*, *num()*, *raw()*, *tab()*, or an object constructor). The returned tuple is non-null, therefore the element count is 1 or more.
 
 Examples:
 
@@ -829,7 +844,7 @@ Table constructor is the built-in function **tab** that create tables. Every tim
 
 **tab()** returns the null table with undefined type. The element count is null.
 
-**tab( expr:integer , expr )** returns the table of n element(s) of the given expression. The expression can be null, but it must be typed. The built-in function *bool()*, *str()*, *int()*, *num()*, and *raw()* provide a null typed value. The null tuple *tup()*, and null table *tab()*, cannot be used here, because not null table has a defined type. The returned table is not null, therefore the element count is 0 or more.
+**tab( expr:integer , expr )** returns the table of n element(s) of the given expression. The expression can be null, but it must be typed. The built-in function *bool()*, *str()*, *int()*, *num()*, *raw()*, and *tup()* provide a null typed value. The null table *tab()*, cannot be used here, because not null table has a defined type. The returned table is not null, therefore the element count is 0 or more.
 
 Examples:
 
@@ -838,7 +853,7 @@ import file;
 t=tab();                               // null table
 t=tab(0, num());                       // empty table of decimal
 t=tab(0, tab(0, str()));               // empty [ [ string ] ]
-t=tab(0, tup(str(), file(), bool()));  // empty table of tuple
+t=tab(0, tup());                       // empty table of tuple
 t=tab(100, random(100));               // table of 100 decimals
 t=tab(10, "");                         // table of 10 strings
 t=tab(10, 0);                          // table of 10 integers
@@ -1351,14 +1366,16 @@ trim( x )
 
 tup( [ x [, ...] ] )
 
-Item can be boolean, integer, decimal, complex, string, object, or bytes. Nesting and table are not allowed. Tuple is unchangeable, meaning that we cannot change type, add or remove items after the tuple has been created.
-The operator '@'{rank} accesses the item at position [1..n], as shown below. Expression {tuple}@1 returns the value of item at position 1.
-Tuple has the method *set@{rank}(x)* to assign the value x to the item of rank #. Item type must be qualified. Therefore to assign null you have to use one of built-in function providing the null type qualified, i.e *bool()*, *int()*, *num()*, *str()* or *raw()*.
+Items can be of any type except *tuple* (nesting is not permitted). Tuples are extensible records: items can be appended using *concat*, accessed via `@rank` or *at(rank)*, and modified using *set@{rank}(x)* or *put(rank, x)*.
+
+The operator `@`{rank} or the method *at(rank)* accesses the item at position [1..n]. For example, `{tuple}@1` or `{tuple}.at(1)` returns the value of the item at position 1.
+
+Item types must be qualified. Therefore, to assign a null value, you must use a built-in initializer providing a qualified null type (e.g., *bool()*, *int()*, *num()*, *str()*, *raw()*, *tab()*, or an object constructor).
 
 ## Typeof Function
 
 '**typeof**' returns the value type in literal form:
-`undefined`, `boolean`, `integer`, `decimal`, `string`, `bytes`, `complex`, `tuple`, `table`.
+`undefined`, `boolean`, `integer`, `decimal`, `string`, `bytes`, `complex`, `tuple`, `table`, `object`.
 
 typeof( x )
 

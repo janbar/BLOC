@@ -26,8 +26,6 @@
 namespace bloc
 {
 
-Type ItemExpression::_opaque = Type(Type::NO_TYPE);
-
 ItemExpression::~ItemExpression()
 {
   if (_exp)
@@ -37,17 +35,13 @@ ItemExpression::~ItemExpression()
 const Type& ItemExpression::type(Context&ctx) const
 {
   /* tuple is opaque */
-  if (_exp->type(ctx).minor() == 0)
-    return _opaque;
-  if (_index < _exp->tuple_decl(ctx).size())
-    return _exp->tuple_decl(ctx)[_index];
   return Value::type_no_type;
 }
 
 Value& ItemExpression::value(Context& ctx) const
 {
   Value& val = _exp->value(ctx);
-  if (!val.isNull() && val.tuple()->tuple_decl().size() > _index)
+  if (!val.isNull() && val.tuple()->size() > _index)
     return val.tuple()->at(_index).to_lvalue(val.lvalue());
   throw RuntimeError(EXC_RT_INDEX_RANGE_S, std::to_string(_index + 1).c_str());
 }
@@ -69,12 +63,9 @@ ItemExpression * ItemExpression::parse(Parser& p, Context& ctx, Expression * exp
   {
   case Type::NO_TYPE:
   case Type::ROWTYPE:
-    if (exp_type.minor() != 0) /* not opaque */
-    {
-      // check indice at compile time: should not be less than 1
-      if (item_no < 1 /*|| item_no > exp->tuple_decl(ctx).size()*/)
-        throw ParseError(EXC_PARSE_OUT_OF_INDICE, std::to_string(item_no).c_str(), t);
-    }
+    // check indice at compile time: should not be less than 1
+    if (item_no < 1)
+      throw ParseError(EXC_PARSE_OUT_OF_INDICE, std::to_string(item_no).c_str(), t);
     return new ItemExpression(exp, item_no - 1);
   default:
     throw ParseError(EXC_PARSE_NOT_ROWTYPE, t);

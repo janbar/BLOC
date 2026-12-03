@@ -688,15 +688,7 @@ static void describe_module(unsigned type_id)
       bloc::Type t = bloc::plugin::make_type(plug.interface.ctors[i].args[j], type_id);
       if (j > 0)
         PRINT(", ");
-      if (t.major() == bloc::Type::ROWTYPE)
-      {
-        bloc::TupleDecl::Decl decl = bloc::plugin::make_decl(plug.interface.ctors[i].args[j].decl, type_id);
-        PRINT(t.typeName(decl.tupleName()).c_str());
-      }
-      else
-      {
-        PRINT(t.typeName().c_str());
-      }
+      PRINT(t.typeName().c_str());
     }
     PRINT(")\n");
     if (plug.interface.ctors[i].brief)
@@ -714,15 +706,7 @@ static void describe_module(unsigned type_id)
       bloc::Type t = bloc::plugin::make_type(plug.interface.methods[i].args[j].type, type_id);
       if (j > 0)
         PRINT(", ");
-      if (t.major() == bloc::Type::ROWTYPE)
-      {
-        bloc::TupleDecl::Decl decl = bloc::plugin::make_decl(plug.interface.methods[i].args[j].type.decl, type_id);
-        PRINTF("%s", t.typeName(decl.tupleName()).c_str());
-      }
-      else
-      {
-        PRINT(t.typeName().c_str());
-      }
+      PRINT(t.typeName().c_str());
       switch (plug.interface.methods[i].args[j].mode)
       {
       case PLUGIN_IN:
@@ -737,15 +721,7 @@ static void describe_module(unsigned type_id)
     }
     PRINT(") returns ");
     bloc::Type t = bloc::plugin::make_type(plug.interface.methods[i].ret, type_id);
-    if (t.major() == bloc::Type::ROWTYPE)
-    {
-      bloc::TupleDecl::Decl decl = bloc::plugin::make_decl(plug.interface.methods[i].ret.decl, type_id);
-      PRINT(t.typeName(decl.tupleName()).c_str());
-    }
-    else
-    {
-      PRINT(t.typeName().c_str());
-    }
+    PRINT(t.typeName().c_str());
     PRINT("\n");
     if (plug.interface.methods[i].brief)
       PRINTF("%s\n", plug.interface.methods[i].brief);

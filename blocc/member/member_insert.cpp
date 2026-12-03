@@ -93,22 +93,7 @@ Value& MemberINSERTExpression::value(Context& ctx) const
     }
     else if (a1_type == rv_type.major())
     {
-      /* tuple */
-      if (a1_type == Type::ROWTYPE)
-      {
-        if (a1.isNull()) /* + tuple null */
-          return val;
-        if (a1.tuple()->tuple_type() == rv_type.levelDown())
-        {
-          if (a1.lvalue())
-            rv->insert(rv->begin() + p, a1.clone());
-          else
-            rv->insert(rv->begin() + p, std::move(a1));
-          return val;
-        }
-      }
-      /* others */
-      else if (a1_type == rv_type.levelDown())
+      if (a1_type == rv_type.levelDown())
       {
         if (a1.lvalue())
           rv->insert(rv->begin() + p, a1.clone());
@@ -146,9 +131,8 @@ Value& MemberINSERTExpression::value(Context& ctx) const
           return val;
         }
         break;
-      case Type::ROWTYPE:
-        break;
       default:
+        /* insert null */
         if (a1.type() == Type::NO_TYPE)
         {
           rv->insert(rv->begin() + p, Value(rv_type.levelDown()));
@@ -157,8 +141,6 @@ Value& MemberINSERTExpression::value(Context& ctx) const
         break;
       }
     }
-    if (val.type() == Type::ROWTYPE)
-      throw RuntimeError(EXC_RT_TYPE_MISMATCH_S, val.type().levelDown().typeName(rv->table_decl().tupleName()).c_str());
     throw RuntimeError(EXC_RT_TYPE_MISMATCH_S, val.type().levelDown().typeName().c_str());
   }
 
@@ -315,23 +297,20 @@ MemberINSERTExpression * MemberINSERTExpression::parse(Parser& p, Context& ctx, 
     {
       const Type& arg_type = args.back()->type(ctx);
       /* type opaque or tuple opaque */
-      bool exp_opaque = (exp_type == Type::NO_TYPE || (exp_type == Type::ROWTYPE && exp_type.minor() == 0));
-      bool arg_opaque = (arg_type == Type::NO_TYPE || (arg_type == Type::ROWTYPE && arg_type.minor() == 0));
+      bool exp_opaque = (exp_type == Type::NO_TYPE);
+      bool arg_opaque = (arg_type == Type::NO_TYPE);
 
       /* test levels of known type or tuple opaque */
-      if ((!exp_opaque || exp_type == Type::ROWTYPE) && (!arg_opaque || arg_type == Type::ROWTYPE))
+      if (!exp_opaque && !arg_opaque)
       {
         if (arg_type.level() != exp_type.level() &&
               arg_type.level() != exp_type.levelDown().level())
           throw ParseError(EXC_PARSE_TYPE_MISMATCH_S, exp->typeName(ctx).c_str(), t);
 
         /* test known types are compatible */
-        if (!exp_opaque && !arg_opaque)
-        {
-          if (!ParseExpression::typeChecking(args.back(), exp_type, p, ctx) &&
-                  !ParseExpression::typeChecking(args.back(), exp_type.levelDown(), p, ctx))
-            throw ParseError(EXC_PARSE_TYPE_MISMATCH_S, exp->typeName(ctx).c_str(), t);
-        }
+        if (!ParseExpression::typeChecking(args.back(), exp_type, p, ctx) &&
+                !ParseExpression::typeChecking(args.back(), exp_type.levelDown(), p, ctx))
+          throw ParseError(EXC_PARSE_TYPE_MISMATCH_S, exp->typeName(ctx).c_str(), t);
       }
     }
     assertClosedMember(p, ctx, KEYWORDS[BTM_INSERT]);

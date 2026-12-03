@@ -175,10 +175,7 @@ void Context::parsingEnd()
   while (_backed_symbols.begin() != it)
   {
     --it;
-    if (it->major() == Type::ROWTYPE)
-      _storage_pool[it->id()].symbol->upgrade(it->tuple_decl(), it->level());
-    else
-      _storage_pool[it->id()].symbol->upgrade(*it);
+    _storage_pool[it->id()].symbol->upgrade(*it);
   }
   _backed_symbols.clear();
   _parsing = false;
@@ -209,8 +206,6 @@ Symbol& Context::registerSymbol(const std::string& name, const Type& type)
     switch (s->check_safety(type))
     {
     case Symbol::SAFE_KO:
-      if (s->major() == Type::ROWTYPE)
-        throw ParseError(EXC_PARSE_TYPE_MISMATCH_S, s->tuple_decl().tupleName().c_str());
       throw ParseError(EXC_PARSE_TYPE_MISMATCH_S, s->typeName().c_str());
     case Symbol::SAFE_EQU:
       return *s;
@@ -221,47 +216,6 @@ Symbol& Context::registerSymbol(const std::string& name, const Type& type)
   /* back up old symbol */
   _backed_symbols.push_back(*s);
   s->upgrade(type);
-  return *s;
-}
-
-Symbol& Context::registerSymbol(const std::string& name, const TupleDecl::Decl& decl, Type::TypeLevel level)
-{
-  Symbol * s = findSymbol(name);
-  if (s == nullptr)
-  {
-    /* allocate new */
-    unsigned nxt_id = _storage_pool.size();
-    _storage_pool.push_back(MemorySlot(Symbol(nxt_id, name, decl, level)));
-    Symbol * sym = _storage_pool.back().symbol;
-
-    /* implement safety qualifier */
-    if (name.front() == Symbol::SAFETY_QUALIFIER)
-      sym->safety(true);
-
-    return *sym;
-  }
-  if (s->locked())
-    throw ParseError(EXC_PARSE_CONST_VIOLATION_S, s->name().c_str());
-  Type type = decl.make_type(level);
-  if (type == *s)
-    return *s;
-  if (s->safety())
-  {
-    switch (s->check_safety(type))
-    {
-    case Symbol::SAFE_KO:
-      if (s->major() == Type::ROWTYPE)
-        throw ParseError(EXC_PARSE_TYPE_MISMATCH_S, s->tuple_decl().tupleName().c_str());
-      throw ParseError(EXC_PARSE_TYPE_MISMATCH_S, s->typeName().c_str());
-    case Symbol::SAFE_EQU:
-      return *s;
-    case Symbol::SAFE_UPG:
-      break;
-    }
-  }
-  /* back up old symbol */
-  _backed_symbols.push_back(*s);
-  s->upgrade(decl, level);
   return *s;
 }
 
@@ -288,16 +242,7 @@ Value& Context::storeVariable(unsigned id, Value&& e)
         throw RuntimeError(EXC_RT_TYPE_MISMATCH_S, slot.value.typeName().c_str());
     }
     /* upgrade the symbol registered in the context for next parsing */
-    if (e.type() != Type::ROWTYPE || e.isNull())
-      slot.symbol->upgrade(e.type());
-    else
-    {
-      /* ROWTYPE not null */
-      if (e.type().level() > 0)
-        slot.symbol->upgrade(e.collection()->table_decl(), e.type().level());
-      else
-        slot.symbol->upgrade(e.tuple()->tuple_decl(), e.type().level());
-    }
+    slot.symbol->upgrade(e.type());
     /* move new as lvalue */
     if (e.lvalue())
       slot.value.swap(e.clone().to_lvalue(true));

@@ -41,32 +41,6 @@ const Type& VariableExpression::type(Context& ctx) const
   return val.deref_value().type();
 }
 
-const TupleDecl::Decl& VariableExpression::tuple_decl(Context& ctx) const
-{
-  if (ctx.parsing())
-    /* return the decl registered in the context with this id */
-    return ctx.getSymbol(_id).tuple_decl();
-  else
-  {
-    /* return the decl of the stored expression */
-    Value& z = ctx.loadVariable(_id);
-    if (z.isNull())
-      return TupleDecl::no_decl;
-    if (z.type() != Type::POINTER)
-    {
-      if (z.type().level() > 0)
-        return z.collection()->table_decl();
-      return z.tuple()->tuple_decl();
-    }
-    /* for a pointer, first fetch the value it points to */
-    if (z.value()->isNull())
-      return TupleDecl::no_decl;
-    if (z.value()->type().level() > 0)
-      return z.value()->collection()->table_decl();
-    return z.value()->tuple()->tuple_decl();
-  }
-}
-
 std::string VariableExpression::typeName(Context& ctx) const
 {
   const Type& t = type(ctx);
@@ -74,8 +48,6 @@ std::string VariableExpression::typeName(Context& ctx) const
   {
   case Type::COMPLEX:
     return t.typeName(PluginManager::instance().plugged(t.minor()).interface.name);
-  case Type::ROWTYPE:
-    return t.typeName(tuple_decl(ctx).tupleName());
   default:
     return t.typeName();
   }

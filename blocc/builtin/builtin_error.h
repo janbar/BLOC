@@ -39,9 +39,7 @@ public:
 
   ERRORExpression() : BuiltinExpression(FUNC_ERROR), v(empty_error()) { }
 
-  const Type& type(Context& ctx) const override { return v.tuple_type(); }
-
-  const TupleDecl::Decl& tuple_decl(Context& ctx) const override { return v.tuple_decl(); }
+  const Type& type(Context& ctx) const override { return Value::type_rowtype; }
 
   Value& value(Context& ctx) const override;
 };

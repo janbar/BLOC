@@ -27,28 +27,17 @@ namespace bloc
 class Context;
 class Parser;
 
-class TUPExpression : public BuiltinExpression
-{
-
-  TupleDecl::Decl _decl;
-  Type _type;
+class TUPExpression : public BuiltinExpression {
 
 public:
 
   virtual ~TUPExpression() { }
 
-  TUPExpression(std::vector<Expression*>&& args, Context& ctx);
+  explicit TUPExpression(std::vector<Expression*>&& args) : BuiltinExpression(FUNC_TUP, std::move(args)) { }
 
-  const Type& type(Context& ctx) const override { return _type; }
+  const Type& type(Context& ctx) const override { return Value::type_rowtype; }
 
   Value& value(Context& ctx) const override;
-
-  const TupleDecl::Decl& tuple_decl(Context& ctx) const override { return _decl; }
-
-  std::string typeName(Context& ctx) const override
-  {
-    return _decl.tupleName();
-  }
   
   static TUPExpression * parse(Parser& p, Context& ctx);
 };

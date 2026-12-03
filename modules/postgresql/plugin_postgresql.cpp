@@ -229,7 +229,6 @@ struct Handle {
   {
     Oid buffer_type;
     int buffer_length;
-    std::string name;
   } PG_BIND;
 
   class Bindings {
@@ -250,7 +249,6 @@ struct Handle {
   bool _stmt_async = false;
   bool _stmt_prepared = false;
   Bindings _stmt_rs;
-  bloc::TupleDecl::Decl _stmt_decl;
 
   typedef struct
   {
@@ -623,7 +621,6 @@ int PostgreSQL::Handle::fetchall(PGresult * res, bloc::Collection ** rs)
   int column_count = PQnfields(res);
   /* initialize bindinds */
   Bindings bindings(column_count);
-  bloc::TupleDecl::Decl decl(column_count, bloc::Type::NO_TYPE);
 
   /* fetch metadata of the result set */
   int i = 0;
@@ -631,58 +628,6 @@ int PostgreSQL::Handle::fetchall(PGresult * res, bloc::Collection ** rs)
   {
     bind.buffer_type = PQftype(res, i);
     bind.buffer_length = PQfsize(res, i);
-    switch (bind.buffer_type)
-    {
-    case OIDBOOL:
-      decl[i] = bloc::Type::BOOLEAN;
-      break;
-    case OIDINT2:
-    case OIDINT4:
-    case OIDINT8:
-      decl[i] = bloc::Type::INTEGER;
-      break;
-    case OIDFLOAT4:
-    case OIDFLOAT8:
-    case OIDCASH:
-    case OIDNUMERIC:
-      decl[i] = bloc::Type::NUMERIC;
-      break;
-    case OIDCHAR:
-    case OIDNAME:
-    case OIDTEXT:
-    case OIDBPCHAR:
-    case OIDVARCHAR:
-      decl[i] = bloc::Type::LITERAL;
-      break;
-    case OIDDATE:
-    case OIDTIME:
-    case OIDTIMESTAMP:
-    case OIDTIMESTAMPTZ:
-    case OIDTIMETZ:
-      decl[i] = bloc::Type::LITERAL;
-      break;
-    case OIDCIDR:
-    case OIDMACADDR8:
-    case OIDMACADDR:
-    case OIDINET:
-      decl[i] = bloc::Type::LITERAL;
-      break;
-    case OIDBYTEA:
-    case OIDBIT:
-    case OIDVARBIT:
-      decl[i] = bloc::Type::TABCHAR;
-      break;
-    case OIDJSON:
-    case OIDXML:
-    case OIDUUID:
-    case OIDJSONB:
-    case OIDJSONPATH:
-      decl[i] = bloc::Type::LITERAL;
-      break;
-    default:
-      /* use complex for unsupported datatype */
-      decl[i] = bloc::Type::COMPLEX;
-    }
     ++i;
   }
 
@@ -696,7 +641,7 @@ int PostgreSQL::Handle::fetchall(PGresult * res, bloc::Collection ** rs)
     for (PG_BIND& bind : bindings())
     {
       int vnull = PQgetisnull(res, n, i);
-      int vsize = PQgetlength(res, n, i);
+      //int vsize = PQgetlength(res, n, i);
       char * vdata = PQgetvalue(res, n, i);
 
       switch (bind.buffer_type)
@@ -791,7 +736,7 @@ int PostgreSQL::Handle::fetchall(PGresult * res, bloc::Collection ** rs)
     c.push_back(bloc::Value(new bloc::Tuple(std::move(t))));
   }
 
-  *rs = new bloc::Collection(decl, 1, std::move(c));
+  *rs = new bloc::Collection(bloc::Value::type_rowtype.levelUp(), std::move(c));
 
   return r;
 }
@@ -1064,7 +1009,7 @@ int PostgreSQL::Handle::header(bloc::Collection ** hd)
     else
     {
       bloc::Tuple tuple(std::move(t));
-      *hd = new bloc::Collection(tuple.tuple_decl(), 1);
+      *hd = new bloc::Collection(bloc::Value::type_rowtype.levelUp());
       (*hd)->push_back(bloc::Value(new bloc::Tuple(std::move(tuple))));
     }
   }
@@ -1098,7 +1043,6 @@ int PostgreSQL::Handle::fetch(bloc::Tuple ** row)
     int column_count = PQnfields(res);
     /* initialize bindinds */
     _stmt_rs.resize(column_count);
-    _stmt_decl.resize(column_count);
 
     /* fetch metadata of the result set */
     int i = 0;
@@ -1106,59 +1050,6 @@ int PostgreSQL::Handle::fetch(bloc::Tuple ** row)
     {
       bind.buffer_type = PQftype(res, i);
       bind.buffer_length = PQfsize(res, i);
-      bind.name = PQfname(res, i);
-      switch (bind.buffer_type)
-      {
-      case OIDBOOL:
-        _stmt_decl[i] = bloc::Type::BOOLEAN;
-        break;
-      case OIDINT2:
-      case OIDINT4:
-      case OIDINT8:
-        _stmt_decl[i] = bloc::Type::INTEGER;
-        break;
-      case OIDFLOAT4:
-      case OIDFLOAT8:
-      case OIDCASH:
-      case OIDNUMERIC:
-        _stmt_decl[i] = bloc::Type::NUMERIC;
-        break;
-      case OIDCHAR:
-      case OIDNAME:
-      case OIDTEXT:
-      case OIDBPCHAR:
-      case OIDVARCHAR:
-        _stmt_decl[i] = bloc::Type::LITERAL;
-        break;
-      case OIDDATE:
-      case OIDTIME:
-      case OIDTIMESTAMP:
-      case OIDTIMESTAMPTZ:
-      case OIDTIMETZ:
-        _stmt_decl[i] = bloc::Type::LITERAL;
-        break;
-      case OIDCIDR:
-      case OIDMACADDR8:
-      case OIDMACADDR:
-      case OIDINET:
-        _stmt_decl[i] = bloc::Type::LITERAL;
-        break;
-      case OIDBYTEA:
-      case OIDBIT:
-      case OIDVARBIT:
-        _stmt_decl[i] = bloc::Type::TABCHAR;
-        break;
-      case OIDJSON:
-      case OIDXML:
-      case OIDUUID:
-      case OIDJSONB:
-      case OIDJSONPATH:
-        _stmt_decl[i] = bloc::Type::LITERAL;
-        break;
-      default:
-        /* use complex for unsupported datatype */
-        _stmt_decl[i] = bloc::Type::COMPLEX;
-      }
       ++i;
     }
   }
@@ -1179,7 +1070,7 @@ int PostgreSQL::Handle::fetch(bloc::Tuple ** row)
   for (PG_BIND& bind : _stmt_rs())
   {
     int vnull = PQgetisnull(res, 0, i);
-    int vsize = PQgetlength(res, 0, i);
+    //int vsize = PQgetlength(res, 0, i);
     char * vdata = PQgetvalue(res, 0, i);
 
     switch (bind.buffer_type)

@@ -60,7 +60,6 @@ file(GLOB blocc_SOURCES
   statement_raise.cpp
   symbol.cpp
   tuple.cpp
-  tuple_decl.cpp
   value.cpp
   member/*.cpp
   operator/*.cpp
@@ -94,7 +93,6 @@ file(GLOB blocc_PUBLIC_HEADERS
   template_stack.h
   token.h
   tokenizer.h
-  tuple_decl.h
   tuple.h
   value.h
 )

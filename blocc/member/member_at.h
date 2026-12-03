@@ -45,8 +45,6 @@ public:
   /* it could relate an accessor */
   unsigned symbolId() const override { return _exp->symbolId(); }
 
-  const TupleDecl::Decl& tuple_decl(Context& ctx) const override;
-
   static MemberATExpression * parse(Parser& p, Context& ctx, Expression * exp);
 };
 

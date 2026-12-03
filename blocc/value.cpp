@@ -139,7 +139,6 @@ Value::Value(Tuple * v) : _type(Type::ROWTYPE)
   if (v)
   {
     _value.p = v;
-    _type = v->tuple_type();
     _flags = NOTNULL;
   }
 }
@@ -348,10 +347,6 @@ std::string Value::typeName() const
   {
   case Type::COMPLEX:
     return _type.typeName(PluginManager::instance().plugged(_type.minor()).interface.name);
-  case Type::ROWTYPE:
-    if (_type.level() > 0)
-      return _type.typeName(_bloc_vcast_1(Collection)->table_decl().tupleName());
-    return _type.typeName(_bloc_vcast_1(Tuple)->tuple_decl().tupleName());
   default:
     return _type.typeName();
   }
@@ -455,7 +450,12 @@ std::string Value::readableTuple(Tuple &c)
       sb.append(", ");
     if (c[i].isNull())
       sb.append(Value::STR_NIL);
+    else if (c[i].type().level() > 0)
+    {
+      sb.append(c[i].toString());
+    }
     else
+    {
       switch (c[i].type().major())
       {
       case Type::NO_TYPE:
@@ -482,11 +482,15 @@ std::string Value::readableTuple(Tuple &c)
       case Type::TABCHAR:
         sb.append(Value::readableTabchar(*(c[i].tabchar())));
         break;
+      case Type::ROWTYPE:
+        sb.append(c[i].toString());
+        break;
       case Type::POINTER:
         assert(0==1);
       default:
         break;
       }
+    }
   }
   return sb;
 }
