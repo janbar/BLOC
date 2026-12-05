@@ -48,20 +48,27 @@ const Statement * WHILEStatement::doit(Context& ctx) const
   if (this != ctx.topControl())
   {
     ctx.stackControl(this, nullptr);
-  }
-  Value& val = exp->value(ctx);
-  if (!val.isNull() && *val.boolean())
-  {
-    /* it should run with the given context */
-    _exec->run(ctx, _exec->statements());
-    if (!ctx.stopCondition())
-      return this;
-    if (ctx.continueCondition())
+    for (;;)
     {
-      ctx.continueCondition(false);
-      return this;
+      Value& val = exp->value(ctx);
+      if (val.isNull() || *val.boolean() == false)
+        break;
+      /* it should run with the given context, and will throw on error */
+      _exec->run(ctx, _exec->statements());
+
+      if (ctx.stopCondition())
+      {
+        if (ctx.continueCondition())
+        {
+          ctx.continueCondition(false);
+        }
+        else
+        {
+          ctx.breakCondition(false);
+          break;
+        }
+      }
     }
-    ctx.breakCondition(false);
   }
   ctx.unstackControl();
   return _next;

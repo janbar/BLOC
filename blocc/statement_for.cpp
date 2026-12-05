@@ -76,57 +76,64 @@ const Statement * FORStatement::doit(Context& ctx) const
       if (s < 1)
         throw RuntimeError(EXC_RT_OUT_OF_RANGE);
     }
-    RT data;
-    Integer b = *vb.integer();
-    Integer e = *ve.integer();
-    if (e > b)
+
     {
-      if (_order == DESC)
-        return _next;
-      data.min = b;
-      data.max = e;
-      data.step = s;
+      RT tmp;
+      Integer b = *vb.integer();
+      Integer e = *ve.integer();
+      if (e > b)
+      {
+        if (_order == DESC)
+          return _next;
+        tmp.min = b;
+        tmp.max = e;
+        tmp.step = s;
+      }
+      else
+      {
+        if (_order == ASC && e != b)
+          return _next;
+        tmp.min = e;
+        tmp.max = b;
+        tmp.step = -s;
+      }
+      tmp.iterator = &(_var->store(ctx, std::move(vb)));
+      /* value is type safe in the loop body */
+      Symbol& vs = ctx.getSymbol(_var->symbolId());
+      tmp.safety_bak = vs.safety();
+      vs.safety(true);
+      ctx.stackControl(this, new RT(tmp));
     }
-    else
-    {
-      if (_order == ASC && e != b)
-        return _next;
-      data.min = e;
-      data.max = b;
-      data.step = -s;
-    }
-    data.iterator = &(_var->store(ctx, std::move(vb)));
-    /* value is type safe in the loop body */
-    Symbol& vs = ctx.getSymbol(_var->symbolId());
-    data.safety_bak = vs.safety();
-    vs.safety(true);
-    ctx.stackControl(this, new RT(data));
-  }
-  else
-  {
+
     RT * data = reinterpret_cast<RT*>(ctx.topControlData());
-    /* var is type safe, so it can be read/write without care */
-    Integer nxt = *(data->iterator->integer()) + data->step;
-    if ((data->step > 0 && nxt > data->max) ||
-        (data->step < 0 && nxt < data->min))
+    Integer * it_val = data->iterator->integer();
+    for (;;)
     {
-      ctx.unstackControl();
-      return _next;
+      /* it should run with the given context, and will throw on error */
+      _exec->run(ctx, _exec->statements());
+
+      if (ctx.stopCondition())
+      {
+        if (ctx.continueCondition())
+        {
+          ctx.continueCondition(false);
+        }
+        else
+        {
+          ctx.breakCondition(false);
+          break;
+        }
+      }
+
+      /* var is type safe, so it can be read/write without care */
+      Integer nxt = *it_val + data->step;
+      if ((data->step > 0 && nxt > data->max) ||
+          (data->step < 0 && nxt < data->min))
+        break;
+
+      *it_val = nxt;
     }
-    *(data->iterator->integer()) = nxt;
   }
-
-  /* it should run with the given context, and will throw on error */
-  _exec->run(ctx, _exec->statements());
-
-  if (!ctx.stopCondition())
-    return this;
-  if (ctx.continueCondition())
-  {
-    ctx.continueCondition(false);
-    return this;
-  }
-  ctx.breakCondition(false);
   ctx.unstackControl();
   return _next;
 }

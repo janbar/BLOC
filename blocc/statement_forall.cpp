@@ -58,7 +58,7 @@ void FORALLStatement::finalizeControl(Context& ctx, void * data) const
     /* restore the state of the symbol */
     ctx.getSymbol(_exp->symbolId()).locked(_data->ex_locked_bak);
   }
-  else
+  else if (_data->target)
   {
     /* delete temporary storage */
     delete _data->target;
@@ -80,80 +80,81 @@ const Statement * FORALLStatement::doit(Context& ctx) const
     Symbol& vs = ctx.getSymbol(_var->symbolId());
     if (vs.safety())
       throw RuntimeError(EXC_RT_NOT_IMPLEMENTED);
-    RT data;
-    /* setup fetching order */
-    if (_order == DESC)
-    {
-      data.step = -1;
-      data.index = val.collection()->size()-1;
-    }
-    else
-    {
-      data.step = 1;
-      data.index = 0;
-    }
-    /* setup fetched target */
-    if (_exp->symbolId() != Expression::nid)
-    {
-      /* target is sustainable and accessible by a symbol, so point to it */
-      data.target = &val;
-      /* the symbol must be protected in the body loop */
-      Symbol& es = ctx.getSymbol(_exp->symbolId());
-      data.ex_locked_bak = es.locked();
-      es.locked(true);
-    }
-    else if (!val.lvalue())
-    {
-      /* the target value is temporary and it must be preserved during the
-       * loop execution, so move it in private stack */
-      data.target = new Value(std::move(val.to_lvalue(true)));
-    }
-    else
-    {
-      throw RuntimeError(EXC_RT_NOT_IMPLEMENTED);
-    }
-    /* backup the state of the variable used as iterator; it will be restored
-     * at end */
-    data.it_safety_bak = vs.safety();
-    data.it_locked_bak = vs.locked();
-    data.it_type_bak = ctx.loadVariable(vs.id()).type();
 
-    /* fetch first item: make a pointer to the element value */
-    make_pointer(data.target->collection(), data.index,
-              ctx.loadVariable(vs.id())).to_lvalue(true);
-    vs.safety(true);
-    /* iterator inherits constness of the target */
-    vs.locked(data.ex_locked_bak);
-    ctx.stackControl(this, new RT(data));
-  }
-  else
-  {
-    RT * data = reinterpret_cast<RT*>(ctx.topControlData());
-    data->index += data->step;
-    if (data->index < 0 || size_t(data->index) >= data->target->collection()->size())
     {
-      ctx.unstackControl();
-      return _next;
+      RT tmp;
+      /* setup fetching order */
+      if (_order == DESC)
+      {
+        tmp.step = -1;
+        tmp.index = val.collection()->size()-1;
+      }
+      else
+      {
+        tmp.step = 1;
+        tmp.index = 0;
+      }
+      /* setup fetched target */
+      if (_exp->symbolId() != Expression::nid)
+      {
+        /* target is sustainable and accessible by a symbol, so point to it */
+        tmp.target = &val;
+        /* the symbol must be protected in the body loop */
+        Symbol& es = ctx.getSymbol(_exp->symbolId());
+        tmp.ex_locked_bak = es.locked();
+        es.locked(true);
+      }
+      else if (!val.lvalue())
+      {
+        /* the target value is temporary and it must be preserved during the
+         * loop execution, so move it in private stack */
+        tmp.target = new Value(std::move(val.to_lvalue(true)));
+      }
+      else
+      {
+        throw RuntimeError(EXC_RT_NOT_IMPLEMENTED);
+      }
+      /* backup the state of the variable used as iterator; it will be restored
+       * at end */
+      tmp.it_safety_bak = vs.safety();
+      tmp.it_locked_bak = vs.locked();
+      tmp.it_type_bak = ctx.loadVariable(vs.id()).type();
+
+      vs.safety(true);
+      /* iterator inherits constness of the target */
+      vs.locked(tmp.ex_locked_bak);
+      ctx.stackControl(this, new RT(tmp));
     }
-    else
+
+    RT * data = reinterpret_cast<RT*>(ctx.topControlData());
+    for (;;)
     {
+      if (data->index < 0 || size_t(data->index) >= data->target->collection()->size())
+        break;
+
       /* fetch current item: make a pointer to the element value */
       make_pointer(data->target->collection(), data->index,
-                ctx.loadVariable(_var->symbolId())).to_lvalue(true);
+                ctx.loadVariable(vs.id())).to_lvalue(true);
+
+      /* it should run with the given context, and will throw on error */
+      _exec->run(ctx, _exec->statements());
+
+      if (ctx.stopCondition())
+      {
+        if (ctx.continueCondition())
+        {
+          ctx.continueCondition(false);
+        }
+        else
+        {
+          ctx.breakCondition(false);
+          break;
+        }
+      }
+
+      data->index += data->step;
     }
   }
-
-  /* it should run with the given context, and will throw on error */
-  _exec->run(ctx, _exec->statements());
-
-  if (!ctx.stopCondition())
-    return this;
-  if (ctx.continueCondition())
-  {
-    ctx.continueCondition(false);
-    return this;
-  }
-  ctx.breakCondition(false);
   ctx.unstackControl();
   return _next;
 }
