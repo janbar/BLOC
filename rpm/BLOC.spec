@@ -1,9 +1,9 @@
 #
-# spec file for package BLOC
+# spec file for package BLOC on RH8
 #
 
 Name:           BLOC
-Version:        2.9.4
+Version:        3.0.0
 Release:        0
 Summary:        A modular interpreter based on PL syntax
 License:        GPL-3.0-or-later
@@ -12,13 +12,11 @@ URL:            https://github.com/janbar/BLOC/
 Source0:        https://github.com/janbar/BLOC/archive/refs/tags/%{version}.tar.gz
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
-BuildRequires:  sqlite3-devel
-BuildRequires:  libmariadb-devel
+BuildRequires:  sqlite-devel
+BuildRequires:  mariadb-connector-c-devel
+BuildRequires:  libpq-devel
 BuildRequires:  readline-devel
 BuildRequires:  pkgconfig
-BuildRequires:  pkgconfig(readline)
-BuildRequires:  pkgconfig(sqlite3)
-BuildRequires:  pkgconfig(libmariadb)
 
 %description
 BLOC can be used as is or embedded in a C/C++ program to
@@ -71,6 +69,14 @@ Requires:       bloc = %{version}
 %description -n bloc-module-oracle
 Module oracle for BLOC
 
+%package -n bloc-module-postgresql
+Summary:        Module postgresql for BLOC
+Group:          Development/Languages/Other
+Requires:       bloc = %{version}
+
+%description -n bloc-module-postgresql
+Module postgresql for BLOC
+
 %prep
 %autosetup -p1
 
@@ -79,10 +85,10 @@ Module oracle for BLOC
     -DCMAKE_BUILD_TYPE=Release \
     -DENABLE_READLINE=ON \
     -DBUILD_TESTING=OFF
-%make_jobs
+%make_build
 
 %install
-%make_install -C build
+%make_install
 
 %files -n bloc
 %doc docs/BLOC-Reference-Manual.md
@@ -116,6 +122,9 @@ Module oracle for BLOC
 
 %files -n bloc-module-oracle
 %{_libdir}/libbloc_oracle.so.*
+
+%files -n bloc-module-postgresql
+%{_libdir}/libbloc_postgresql.so.*
 
 %post -n bloc
 /sbin/ldconfig
