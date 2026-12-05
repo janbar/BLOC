@@ -948,7 +948,7 @@ int PostgreSQL::Handle::header(bloc::Collection ** hd)
   /* Get total columns in the query */
   int column_count = PQnfields(desc);
   /* fetch metadata of the result set */
-  for (unsigned i = 0; i < column_count; ++i)
+  for (int i = 0; i < column_count; ++i)
   {
     std::vector<bloc::Value> t;
     t.push_back(bloc::Value(new bloc::Literal(PQfname(desc, i))));
@@ -1066,7 +1066,7 @@ int PostgreSQL::Handle::fetch(bloc::Tuple ** row)
 
   /* load row data */
   std::vector<bloc::Value> t;
-  int i = 0, r = 1;
+  int i = 0;
   for (PG_BIND& bind : _stmt_rs())
   {
     int vnull = PQgetisnull(res, 0, i);
