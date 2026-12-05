@@ -52,6 +52,9 @@ public:
   size_t size() const { return v.size(); }
   iterator begin() { return v.begin(); }
   iterator end() { return v.end(); }
+  void push_back(Value&& e) { v.push_back(std::move(e)); }
+  reference back() { return v.back(); }
+  const_reference back() const { return const_cast<const_reference>(v.back()); }
 
 private:
   container_t v;

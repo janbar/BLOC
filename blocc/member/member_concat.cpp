@@ -184,12 +184,12 @@ Value& MemberCONCATExpression::value(Context& ctx) const
     throw RuntimeError(EXC_RT_TYPE_MISMATCH_S, val.type().levelDown().typeName().c_str());
   }
 
-  if (a0.isNull()) /* + null */
-    return val;
   switch (val.type().major())
   {
     /* literal */
   case Type::NO_TYPE:
+    if (a0.isNull()) /* + null */
+      return val;
     switch (a0.type().major())
     {
     case Type::LITERAL:
@@ -224,7 +224,10 @@ Value& MemberCONCATExpression::value(Context& ctx) const
       break;
     }
     break;
+
   case Type::LITERAL:
+    if (a0.isNull()) /* + null */
+      return val;
     switch (a0.type().major())
     {
       /* literal + literal */
@@ -270,9 +273,12 @@ Value& MemberCONCATExpression::value(Context& ctx) const
     default:
       break;
     }
+    break;
 
     /* tabchar */
   case Type::TABCHAR:
+    if (a0.isNull()) /* + null */
+      return val;
     switch (a0.type().major())
     {
       /* tabchar + tabchar */
@@ -334,6 +340,69 @@ Value& MemberCONCATExpression::value(Context& ctx) const
     default:
       break;
     }
+    break;
+
+    /* rowtype */
+  case Type::ROWTYPE:
+    if (a0.type() == Type::NO_TYPE) /* + null */
+      return val;
+    if (a0.type() == val.type())
+    {
+      /* rowtype + rowtype */
+      if (val.isNull())
+      {
+        if (a0.lvalue())
+          val.swap(a0.clone().to_lvalue(val.lvalue()));
+        else
+          val.swap(a0.to_lvalue(val.lvalue()));
+      }
+      else
+      {
+        Tuple * rv = val.tuple();
+        Tuple * a = a0.tuple();
+        if (a == rv)
+        {
+          Tuple _a(*a);
+          for (Value& v : _a)
+            rv->push_back(v.clone());
+        }
+        else
+        {
+          for (Value& v : *a)
+            rv->push_back(v.clone());
+        }
+      }
+      return val;
+    }
+    else
+    {
+      /* rowtype + any */
+      if (val.isNull())
+      {
+        Tuple::container_t tc;
+        if (a0.lvalue())
+          tc.push_back(a0.clone());
+        else
+        {
+          tc.push_back(Value());
+          tc.back().swap(a0);
+        }
+        val.swap(Value(new Tuple(std::move(tc))).to_lvalue(val.lvalue()));
+      }
+      else
+      {
+        Tuple * rv = val.tuple();
+        if (a0.lvalue())
+          rv->push_back(a0.clone());
+        else
+        {
+          rv->push_back(Value());
+          rv->back().swap(a0);
+        }
+      }
+      return val;
+    }
+
   default:
     break;
   }
@@ -356,24 +425,10 @@ MemberCONCATExpression * MemberCONCATExpression::parse(Parser& p, Context& ctx, 
   try
   {
     const Type& exp_type = exp->type(ctx);
-    /* supported type: collection, literal, tabchar */
-    if (exp_type.level() == 0)
-    {
-      switch (exp_type.major())
-      {
-      case Type::LITERAL:
-      case Type::TABCHAR:
-      case Type::ROWTYPE:
-      case Type::NO_TYPE: /* opaque */
-        break;
-      default:
-        throw ParseError(EXC_PARSE_MEMB_NOT_IMPL_S, KEYWORDS[BTM_CONCAT], t);
-      }
-    }
-
     args.push_back(ParseExpression::expression(p, ctx));
     if (exp_type.level() == 0)
     {
+      /* supported type: literal, tabchar, rowtype */
       switch (exp_type.major())
       {
         /* string CONCAT string or one byte */
