@@ -32,5 +32,8 @@ tup("Hello", 123, 0.456) . put(2, 789)              >>> { "Hello", 789, 0.456 }
 
 Use member $$concat$$ to append an element or an other tuple.
 
+tup("Hello").concat(123).concat(0.456)              >>> { "Hello", 789, 0.456 }
+tup("Hello").concat(tup(123, 0.456))                >>> { "Hello", 789, 0.456 }
+
 The empty tuple tup() initializes a tuple variable, which can be referenced as
 OUT parameter of a method.
