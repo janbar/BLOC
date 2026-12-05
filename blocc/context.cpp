@@ -49,7 +49,7 @@ namespace bloc
 
 Context::Context()
 : _root(this)
-, _ts_init(std::chrono::system_clock::now())
+, _ts_init(std::chrono::steady_clock::now())
 {
   int d = ::dup(STDOUT_FILENO);
   if (d >= 0)
@@ -62,7 +62,7 @@ Context::Context()
 
 Context::Context(int fd_out, int fd_err)
 : _root(this)
-, _ts_init(std::chrono::system_clock::now())
+, _ts_init(std::chrono::steady_clock::now())
 {
   int d = ::dup(fd_out);
   if (d >= 0)

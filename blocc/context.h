@@ -230,14 +230,14 @@ public:
 
   double timestamp() const
   {
-    auto ts = std::chrono::system_clock::now();
+    auto ts = std::chrono::steady_clock::now();
     std::chrono::duration<double> diff = ts - _ts_init;
     return diff.count();
   }
 
   double elapsed(double from) const
   {
-    auto ts = std::chrono::system_clock::now();
+    auto ts = std::chrono::steady_clock::now();
     std::chrono::duration<double> diff = ts - _ts_init;
     return (diff.count() - from);
   }
@@ -330,7 +330,7 @@ public:
 private:
   Context * _root;
   FunctorManager * _fctm = nullptr;
-  std::chrono::system_clock::time_point _ts_init;
+  std::chrono::steady_clock::time_point _ts_init;
 
   /* memory slots */
   struct MemorySlot
