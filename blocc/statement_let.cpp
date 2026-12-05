@@ -88,7 +88,6 @@ LETStatement * LETStatement::parse(Parser& p, Context& ctx)
       if (t->code == '=' || t->code == TOKEN_ASSIGN)
       {
         exp = ParseExpression::expression(p, ctx);
-        const Type& exp_type = exp->type(ctx);
         /* register symbol of intrinsic type */
         return new LETStatement(VariableExpression(ctx.registerSymbol(name, exp->type(ctx))), exp);
       }
