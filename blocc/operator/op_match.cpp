@@ -61,12 +61,11 @@ Value& OpMATCHExpression::value(Context& ctx) const
   Value& a1 = arg1->value(ctx);
   Value& a2 = arg2->value(ctx);
   if (a1.isNull() || a2.isNull())
-    return LVAL2(Value(Value::type_boolean), a1, a2);
+    return ctx.valBNull();
 
   try
   {
-    Value val(Bool(NSRE::regex_match(*a1.literal(), NSRE::regex(*a2.literal()))));
-    return LVAL2(val, a1, a2);
+    return (NSRE::regex_match(*a1.literal(), NSRE::regex(*a2.literal())) ? ctx.valTrue() : ctx.valFalse());
   }
   catch (NSRE::regex_error& re)
   {

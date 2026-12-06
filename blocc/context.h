@@ -327,6 +327,11 @@ public:
 
   bool trusted() { return (_flags & FLAG_TRUSTED) != 0; }
 
+  /* public constants */
+  Value& valTrue() noexcept { return _const_true; }
+  Value& valFalse() noexcept { return _const_false; }
+  Value& valBNull() noexcept { return _const_bnull; }
+
 private:
   Context * _root;
   FunctorManager * _fctm = nullptr;
@@ -453,6 +458,12 @@ private:
   explicit Context(const Context& ctx);
   Context * createChildShell(Context& root) const;
   Context * createChildRuntime(Context& root, uint8_t recursion) const;
+
+  /* constants */
+  void _init() noexcept;
+  Value _const_true;
+  Value _const_false;
+  Value _const_bnull;
 };
 
 }

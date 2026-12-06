@@ -51,6 +51,7 @@ Context::Context()
 : _root(this)
 , _ts_init(std::chrono::steady_clock::now())
 {
+  _init();
   int d = ::dup(STDOUT_FILENO);
   if (d >= 0)
   {
@@ -64,6 +65,7 @@ Context::Context(int fd_out, int fd_err)
 : _root(this)
 , _ts_init(std::chrono::steady_clock::now())
 {
+  _init();
   int d = ::dup(fd_out);
   if (d >= 0)
     _sout = ::fdopen(d, "w");
@@ -466,6 +468,7 @@ Context::Context(const Context& ctx)
 , _serr(ctx._serr)
 , _flags(ctx._flags)
 {
+  _init();
 }
 
 /**
@@ -496,6 +499,13 @@ Context * Context::createChildRuntime(Context& root, uint8_t recursion) const
   for (const MemorySlot& e : _storage_pool)
     runtime->_storage_pool.push_back(MemorySlot(*(e.symbol)));
   return runtime;
+}
+
+void Context::_init() noexcept
+{
+  _const_true  = std::move(Value(true).to_lvalue(true));
+  _const_false = std::move(Value(false).to_lvalue(true));
+  _const_bnull  = std::move(Value().to_lvalue(true));
 }
 
 }

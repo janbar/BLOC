@@ -52,7 +52,7 @@ Value& OpNEExpression::value(Context& ctx) const
   Value& a1 = arg1->value(ctx);
   Value& a2 = arg2->value(ctx);
   if (a1.isNull() || a2.isNull())
-    return LVAL2(Value(Value::type_boolean), a1, a2);
+    return ctx.valBNull();
 
   const Type& t1 = a1.type();
   const Type& t2 = a2.type();
@@ -60,16 +60,13 @@ Value& OpNEExpression::value(Context& ctx) const
   {
     if (t2.level() > 0)
     {
-      Value val(Bool(a1.collection() != a2.collection()));
-      return LVAL2(val, a1, a2);
+      return (a1.collection() != a2.collection() ? ctx.valTrue() : ctx.valFalse());
     }
-    Value val(Bool(true));
-    return LVAL2(val, a1, a2);
+    return ctx.valTrue();
   }
   if (t2.level() > 0)
   {
-    Value val(Bool(true));
-    return LVAL2(val, a1, a2);
+    return ctx.valTrue();
   }
   switch (t1.major())
   {
@@ -77,117 +74,94 @@ Value& OpNEExpression::value(Context& ctx) const
   {
     if (t2 == Type::BOOLEAN)
     {
-      Value val(Bool(*a1.boolean() != *a2.boolean()));
-      return LVAL2(val, a1, a2);
+      return (*a1.boolean() != *a2.boolean() ? ctx.valTrue() : ctx.valFalse());
     }
-    Value val(Bool(true));
-    return LVAL2(val, a1, a2);
+    return ctx.valTrue();
   }
   case Type::INTEGER:
   {
     if (t2 == Type::NUMERIC)
     {
-      Value val(Bool(*a1.integer() != *a2.numeric()));
-      return LVAL2(val, a1, a2);
+      return (*a1.integer() != *a2.numeric() ? ctx.valTrue() : ctx.valFalse());
     }
     else if (t2 == Type::INTEGER)
     {
-      Value val(Bool(*a1.integer() != *a2.integer()));
-      return LVAL2(val, a1, a2);
+      return (*a1.integer() != *a2.integer() ? ctx.valTrue() : ctx.valFalse());
     }
     if (t2 == Type::IMAGINARY)
     {
-      Value val(Bool(Numeric(*a1.integer()) != a2.imaginary()->a || a2.imaginary()->b != 0));
-      return LVAL2(val, a1, a2);
+      return (Numeric(*a1.integer()) != a2.imaginary()->a || a2.imaginary()->b != 0 ? ctx.valTrue() : ctx.valFalse());
     }
-    Value val(Bool(true));
-    return LVAL2(val, a1, a2);
+    return ctx.valTrue();
   }
   case Type::NUMERIC:
   {
     if (t2 == Type::NUMERIC)
     {
-      Value val(Bool(*a1.numeric() != *a2.numeric()));
-      return LVAL2(val, a1, a2);
+      return (*a1.numeric() != *a2.numeric() ? ctx.valTrue() : ctx.valFalse());
     }
     if (t2 == Type::INTEGER)
     {
-      Value val(Bool(*a1.numeric() != *a2.integer()));
-      return LVAL2(val, a1, a2);
+      return (*a1.numeric() != *a2.integer() ? ctx.valTrue() : ctx.valFalse());
     }
     if (t2 == Type::IMAGINARY)
     {
-      Value val(Bool(*a1.numeric() != a2.imaginary()->a || a2.imaginary()->b != 0));
-      return LVAL2(val, a1, a2);
+      return (*a1.numeric() != a2.imaginary()->a || a2.imaginary()->b != 0 ? ctx.valTrue() : ctx.valFalse());
     }
-    Value val(Bool(true));
-    return LVAL2(val, a1, a2);
+    return ctx.valTrue();
   }
   case Type::IMAGINARY:
   {
     if (t2 == Type::NUMERIC)
     {
-      Value val(Bool(a1.imaginary()->a != *a2.numeric() || a1.imaginary()->b != 0));
-      return LVAL2(val, a1, a2);
+      return (a1.imaginary()->a != *a2.numeric() || a1.imaginary()->b != 0 ? ctx.valTrue() : ctx.valFalse());
     }
     if (t2 == Type::INTEGER)
     {
-      Value val(Bool(a1.imaginary()->a != Numeric(*a2.integer()) || a1.imaginary()->b != 0));
-      return LVAL2(val, a1, a2);
+      return (a1.imaginary()->a != Numeric(*a2.integer()) || a1.imaginary()->b != 0 ? ctx.valTrue() : ctx.valFalse());
     }
     if (t2 == Type::IMAGINARY)
     {
-      Value val(Bool(a1.imaginary()->a != a2.imaginary()->a || a1.imaginary()->b != a2.imaginary()->b));
-      return LVAL2(val, a1, a2);
+      return (a1.imaginary()->a != a2.imaginary()->a || a1.imaginary()->b != a2.imaginary()->b ? ctx.valTrue() : ctx.valFalse());
     }
-    Value val(Bool(false));
-    return LVAL2(val, a1, a2);
+    return ctx.valTrue();
   }
   case Type::LITERAL:
   {
     if (t2 == Type::LITERAL)
     {
-      Value val(Bool(a1.literal()->compare(*a2.literal()) != 0));
-      return LVAL2(val, a1, a2);
+      return (a1.literal()->compare(*a2.literal()) != 0 ? ctx.valTrue() : ctx.valFalse());
     }
-    Value val(Bool(true));
-    return LVAL2(val, a1, a2);
+    return ctx.valTrue();
   }
   case Type::COMPLEX:
   {
     if (t2 == Type::COMPLEX)
     {
-      Value val(Bool(*a1.complex() != *a2.complex()));
-      return LVAL2(val, a1, a2);
+      return (*a1.complex() != *a2.complex() ? ctx.valTrue() : ctx.valFalse());
     }
-    Value val(Bool(true));
-    return LVAL2(val, a1, a2);
+    return ctx.valTrue();
   }
   case Type::TABCHAR:
   {
     if (t2 == Type::TABCHAR)
     {
-      Value val(Bool(*a1.tabchar() != *a2.tabchar()));
-      return LVAL2(val, a1, a2);
+      return (*a1.tabchar() != *a2.tabchar() ? ctx.valTrue() : ctx.valFalse());
     }
-    Value val(Bool(true));
-    return LVAL2(val, a1, a2);
+    return ctx.valTrue();
   }
   case Type::ROWTYPE:
   {
     if (t2 == Type::ROWTYPE)
     {
-      Value val(Bool(a1.tuple() != a2.tuple()));
-      return LVAL2(val, a1, a2);
+      return (a1.tuple() != a2.tuple() ? ctx.valTrue() : ctx.valFalse());
     }
-    Value val(Bool(true));
-    return LVAL2(val, a1, a2);
+    return ctx.valTrue();
   }
   default:
     break;
   }
-  Value val(Bool(true));
-  return LVAL2(val, a1, a2);
+  return ctx.valTrue();
 }
 
 std::string OpNEExpression::unparse(Context&ctx) const

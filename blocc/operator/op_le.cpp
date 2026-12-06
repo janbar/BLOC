@@ -52,7 +52,7 @@ Value& OpLEExpression::value(Context& ctx) const
   Value& a1 = arg1->value(ctx);
   Value& a2 = arg2->value(ctx);
   if (a1.isNull() || a2.isNull())
-    return LVAL2(Value(Value::type_boolean), a1, a2);
+    return ctx.valBNull();
 
   switch (a1.type().major())
   {
@@ -60,32 +60,26 @@ Value& OpLEExpression::value(Context& ctx) const
   {
     if (a2.type() == Type::NUMERIC)
     {
-      Value val(Bool(*a1.integer() <= *a2.numeric()));
-      return LVAL2(val, a1, a2);
+      return (*a1.integer() <= *a2.numeric() ? ctx.valTrue() : ctx.valFalse());
     }
-    Value val(Bool(*a1.integer() <= *a2.integer()));
-    return LVAL2(val, a1, a2);
+    return (*a1.integer() <= *a2.integer() ? ctx.valTrue() : ctx.valFalse());
   }
   case Type::NUMERIC:
   {
     if (a2.type() == Type::INTEGER)
     {
-      Value val(Bool(*a1.numeric() <= *a2.integer()));
-      return LVAL2(val, a1, a2);
+      return (*a1.numeric() <= *a2.integer() ? ctx.valTrue() : ctx.valFalse());
     }
-    Value val(Bool(*a1.numeric() <= *a2.numeric()));
-    return LVAL2(val, a1, a2);
+    return (*a1.numeric() <= *a2.numeric() ? ctx.valTrue() : ctx.valFalse());
   }
   case Type::LITERAL:
   {
-    Value val(Bool(a1.literal()->compare(*a2.literal()) <= 0));
-    return LVAL2(val, a1, a2);
+    return (a1.literal()->compare(*a2.literal()) <= 0 ? ctx.valTrue() : ctx.valFalse());
   }
   default:
     break;
   }
-  Value val(Bool(false));
-  return LVAL2(val, a1, a2);
+  return ctx.valFalse();
 }
 
 std::string OpLEExpression::unparse(Context&ctx) const
