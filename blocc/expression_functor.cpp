@@ -44,15 +44,10 @@ Value& FunctorExpression::value(Context& ctx) const
 {
   auto env = ctx.functorManager().createEnv(ctx, _id, _args);
   env.functor().body->doit(env.context());
-  Value * ret = env.context().dropReturned();
-  if (ret != nullptr)
-  {
-    Value& val = ctx.allocate(std::move(*ret));
-    delete ret;
-    return val;
-  }
-  /* do not throw EXC_RT_NO_RETURN_VALUE */
-  return ctx.allocate(Value());
+  /* swap returned value in the temporary store of the running context */
+  Value& ret = ctx.allocate(Value());
+  ret.swap(env.context().dropReturned());
+  return ret;
 }
 
 std::string FunctorExpression::unparse(Context& ctx) const

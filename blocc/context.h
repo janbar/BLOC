@@ -210,11 +210,10 @@ public:
   void saveReturned(Value& ret);
 
   /**
-   * Returns a pointer to returned value by the last RUN. The returned pointer
-   * must be freed by the caller.
-   * @return            a value, or null
+   * Returns the returned value by the last RUN.
+   * @return the value
    */
-  Value * dropReturned();
+  Value& dropReturned();
 
   /*========================================================================*/
   /* Events                                                                 */
@@ -443,7 +442,7 @@ private:
   bool _continueCondition = false;
   bool _returnCondition = false;
 
-  Value * _returned = nullptr;
+  Value _returned;
 
   FILE * _sout = nullptr; // stream for output
   FILE * _serr = nullptr; // stream for errors

@@ -521,75 +521,71 @@ static void reset_color(void)
 
 static void output_cli(bloc::Context& ctx)
 {
-  bloc::Value * val = ctx.dropReturned();
-  if (val != nullptr)
+  bloc::Value& val = ctx.dropReturned();
+  set_color(fgGREEN);
+  try
   {
-    set_color(fgGREEN);
-    try
+    if (val.isNull())
     {
-      if (val->isNull())
+      PRINT(bloc::Value::STR_NIL);
+      PRINT("\n");
+    }
+    else if (val.type().level() == 0)
+    {
+      switch (val.type().major())
       {
-        PRINT(bloc::Value::STR_NIL);
+      case bloc::Type::BOOLEAN:
+        PRINT(bloc::Value::readableBoolean(*(val.boolean())).c_str());
         PRINT("\n");
-      }
-      else if (val->type().level() == 0)
-      {
-        switch (val->type().major())
-        {
-        case bloc::Type::BOOLEAN:
-          PRINT(bloc::Value::readableBoolean(*(val->boolean())).c_str());
-          PRINT("\n");
-          break;
-        case bloc::Type::INTEGER:
-          PRINT(bloc::Value::readableInteger(*(val->integer())).c_str());
-          PRINT("\n");
-          break;
-        case bloc::Type::NUMERIC:
-          PRINT(bloc::Value::readableNumeric(*(val->numeric())).c_str());
-          PRINT("\n");
-          break;
-        case bloc::Type::IMAGINARY:
-          PRINT(bloc::Value::readableImaginary(*(val->imaginary())).c_str());
-          PRINT("\n");
-          break;
-        case bloc::Type::LITERAL:
-        {
-          /* print sub string to the standard output */
-          char buf[80];
-          snprintf(buf, sizeof(buf), "%s", val->literal()->c_str());
-          PRINT(buf);
-          PRINT("\n");
-          break;
-        }
-        case bloc::Type::TABCHAR:
-        {
-          bloc::Value::outputTabchar(*(val->tabchar()), STDOUT, 1);
-          break;
-        }
-        case bloc::Type::ROWTYPE:
-          PRINT(bloc::Value::readableTuple(*(val->tuple())).c_str());
-          PRINT("\n");
-          break;
-        default:
-          /* not printable */
-          break;
-        }
-      }
-      else
-      {
-        const bloc::Collection * c = val->collection();
-        PRINT(val->typeName().append(1, '[').append(std::to_string(c->size())).append(1, ']').c_str());
+        break;
+      case bloc::Type::INTEGER:
+        PRINT(bloc::Value::readableInteger(*(val.integer())).c_str());
         PRINT("\n");
+        break;
+      case bloc::Type::NUMERIC:
+        PRINT(bloc::Value::readableNumeric(*(val.numeric())).c_str());
+        PRINT("\n");
+        break;
+      case bloc::Type::IMAGINARY:
+        PRINT(bloc::Value::readableImaginary(*(val.imaginary())).c_str());
+        PRINT("\n");
+        break;
+      case bloc::Type::LITERAL:
+      {
+        /* print sub string to the standard output */
+        char buf[80];
+        snprintf(buf, sizeof(buf), "%s", val.literal()->c_str());
+        PRINT(buf);
+        PRINT("\n");
+        break;
+      }
+      case bloc::Type::TABCHAR:
+      {
+        bloc::Value::outputTabchar(*(val.tabchar()), STDOUT, 1);
+        break;
+      }
+      case bloc::Type::ROWTYPE:
+        PRINT(bloc::Value::readableTuple(*(val.tuple())).c_str());
+        PRINT("\n");
+        break;
+      default:
+        /* not printable */
+        break;
       }
     }
-    catch(bloc::RuntimeError& re)
+    else
     {
-      set_color(fgRED); PRINTF("Error: %s\n", re.what());
+      const bloc::Collection * c = val.collection();
+      PRINT(val.typeName().append(1, '[').append(std::to_string(c->size())).append(1, ']').c_str());
+      PRINT("\n");
     }
-    delete val;
-    ctx.purgeWorkingMemory();
-    reset_color();
   }
+  catch(bloc::RuntimeError& re)
+  {
+    set_color(fgRED); PRINTF("Error: %s\n", re.what());
+  }
+  ctx.purgeWorkingMemory();
+  reset_color();
 }
 
 static bool path_valid(const std::string& path)

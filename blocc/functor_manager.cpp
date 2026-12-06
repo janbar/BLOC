@@ -137,7 +137,7 @@ FunctorManager::Env FunctorManager::createEnv(Context& caller, unsigned id, cons
   /* bind parameter values ​​to variables for all symbols */
   unsigned i = 0;
   for (const Symbol& symbol : entry.functor->params)
-    VariableExpression(symbol).store(*_ctx, caller, pvals[i++]);
+    _ctx->storeVariable(symbol.id(), std::move(pvals[i++]->value(caller)));
 
   return Env(entry, _ctx);
 }

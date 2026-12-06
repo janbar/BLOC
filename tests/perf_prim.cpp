@@ -23,7 +23,6 @@ TEST_CASE("perf 10000 prims")
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
   delete e;
-  Value * r = ctx.dropReturned();
-  REQUIRE( *(r->integer()) == 1230 );
-  delete r;
+  Value& r = ctx.dropReturned();
+  REQUIRE( *(r.integer()) == 1230 );
 }

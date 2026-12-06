@@ -82,10 +82,6 @@ Context::Context(int fd_out, int fd_err)
 
 Context::~Context()
 {
-  if (_returned)
-    delete _returned;
-  _returned = nullptr;
-
   if (_fctm->getRoot() == this)
     delete _fctm;
   _fctm = nullptr;
@@ -136,9 +132,7 @@ Context * Context::clone(int fd_out, int fd_err) const
 void Context::purge()
 {
   returnCondition(false);
-  if (_returned)
-    delete _returned;
-  _returned = nullptr;
+  _returned = Value();
 
   /* reset the root manager */
   if (_fctm->getRoot() == this)
@@ -374,22 +368,15 @@ void Context::unstackControl()
 
 void Context::saveReturned(Value& ret)
 {
-  if (_returned)
-    delete _returned;
   if (ret.lvalue())
-    _returned = new Value(ret.clone());
+    _returned.swap(ret.clone());
   else
-  {
-    _returned = new Value();
-    _returned->swap(ret);
-  }
+    _returned.swap(ret);
 }
 
-Value * Context::dropReturned()
+Value& Context::dropReturned()
 {
-  Value * ret = _returned;
-  _returned = nullptr;
-  return ret;
+  return _returned;
 }
 
 /**************************************************************************/

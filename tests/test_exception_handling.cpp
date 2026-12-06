@@ -25,9 +25,8 @@ TEST_CASE("raise user")
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
   delete e;
-  Value * r = ctx.dropReturned();
-  REQUIRE( *(r->integer()) == 2 );
-  delete r;
+  Value& r = ctx.dropReturned();
+  REQUIRE( *(r.integer()) == 2 );
 }
 
 TEST_CASE("raise divide_by_zero")
@@ -46,9 +45,8 @@ TEST_CASE("raise divide_by_zero")
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
   delete e;
-  Value * r = ctx.dropReturned();
-  REQUIRE( *(r->integer()) == 4 );
-  delete r;
+  Value& r = ctx.dropReturned();
+  REQUIRE( *(r.integer()) == 4 );
 }
 
 TEST_CASE("throw divide_by_zero")
@@ -67,9 +65,8 @@ TEST_CASE("throw divide_by_zero")
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
   delete e;
-  Value * r = ctx.dropReturned();
-  REQUIRE( *(r->integer()) == 8 );
-  delete r;
+  Value& r = ctx.dropReturned();
+  REQUIRE( *(r.integer()) == 8 );
 }
 
 TEST_CASE("raise out_of_range")
@@ -88,9 +85,8 @@ TEST_CASE("raise out_of_range")
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
   delete e;
-  Value * r = ctx.dropReturned();
-  REQUIRE( *(r->integer()) == 11 );
-  delete r;
+  Value& r = ctx.dropReturned();
+  REQUIRE( *(r.integer()) == 11 );
 }
 
 TEST_CASE("raise others")
@@ -109,9 +105,8 @@ TEST_CASE("raise others")
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
   delete e;
-  Value * r = ctx.dropReturned();
-  REQUIRE( *(r->integer()) == 15 );
-  delete r;
+  Value& r = ctx.dropReturned();
+  REQUIRE( *(r.integer()) == 15 );
 }
 
 TEST_CASE("raise not catched")
@@ -154,8 +149,6 @@ TEST_CASE("unstacking on exception")
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
   delete e;
-  Value * r = ctx.dropReturned();
-  REQUIRE( r != nullptr );
-  REQUIRE( *(r->integer()) == 26 );
-  delete r;
+  Value& r = ctx.dropReturned();
+  REQUIRE( *(r.integer()) == 26 );
 }

@@ -225,36 +225,32 @@ int main(int argc, char **argv) {
 static bool output(bloc::Context& ctx)
 {
   bool ret = true;
-  bloc::Value * val = ctx.dropReturned();
-  if (val != nullptr && ctx.ctxout())
+  bloc::Value& val = ctx.dropReturned();
+  if (!val.isNull() && ctx.ctxout())
   {
     try
     {
-      if (val->isNull())
+      if (val.type().level() == 0)
       {
-        ::fputs(bloc::Value::STR_NIL, ctx.ctxout());
-      }
-      else if (val->type().level() == 0)
-      {
-        switch (val->type().major())
+        switch (val.type().major())
         {
         case bloc::Type::BOOLEAN:
-          ::fputs(bloc::Value::readableBoolean(*(val->boolean())).c_str(), ctx.ctxout());
+          ::fputs(bloc::Value::readableBoolean(*(val.boolean())).c_str(), ctx.ctxout());
           break;
         case bloc::Type::INTEGER:
-          ::fputs(bloc::Value::readableInteger(*(val->integer())).c_str(), ctx.ctxout());
+          ::fputs(bloc::Value::readableInteger(*(val.integer())).c_str(), ctx.ctxout());
           break;
         case bloc::Type::NUMERIC:
-          ::fputs(bloc::Value::readableNumeric(*(val->numeric())).c_str(), ctx.ctxout());
+          ::fputs(bloc::Value::readableNumeric(*(val.numeric())).c_str(), ctx.ctxout());
           break;
         case bloc::Type::LITERAL:
-          ::fputs(val->literal()->c_str(), ctx.ctxout());
+          ::fputs(val.literal()->c_str(), ctx.ctxout());
           break;
         case bloc::Type::ROWTYPE:
-          ::fputs(bloc::Value::readableTuple(*(val->tuple())).c_str(), ctx.ctxout());
+          ::fputs(bloc::Value::readableTuple(*(val.tuple())).c_str(), ctx.ctxout());
           break;
         case bloc::Type::IMAGINARY:
-          ::fputs(bloc::Value::readableImaginary(*(val->imaginary())).c_str(), ctx.ctxout());
+          ::fputs(bloc::Value::readableImaginary(*(val.imaginary())).c_str(), ctx.ctxout());
           break;
         default:
           /* not printable */
@@ -268,7 +264,6 @@ static bool output(bloc::Context& ctx)
       ret = false;
       PRINTF("Error: %s\n", re.what());
     }
-    delete val;
     ctx.purgeWorkingMemory();
   }
   return ret;
