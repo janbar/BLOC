@@ -8,13 +8,19 @@ LUA_BIN="lua"      # Remplacez par "luajit" pour tester face à LuaJIT
 PY_BIN="python3"   # Utilisé uniquement pour le chronométrage haute précision
 RUNS=5
 
-while getopts "n:l:" opt; do
+while getopts "n:l:b:" opt; do
   case $opt in
     n) RUNS=$OPTARG ;;
     l) LUA_BIN=$OPTARG ;;
-    *) echo "Usage: $0 [-n passes] [-l binaire_lua]"; exit 1 ;;
+    b) BLOC_BIN=$OPTARG ;;
+    *) echo "Usage: $0 [-n passes] [-l binaire_lua] [-b binaire_bloc]"; exit 1 ;;
   esac
 done
+
+if ! command -v "$BLOC_BIN" > /dev/null 2>&1; then
+  echo "Erreur : binaire BLOC introuvable ($BLOC_BIN)" >&2
+  exit 1
+fi
 
 WORK_DIR="./bench_lua_tmp"
 mkdir -p "$WORK_DIR"
@@ -178,6 +184,62 @@ end
 print(math.floor(acc))
 EOF
 
+# --- TEST 7 : Native complex arithmetic ---
+cat << 'EOF' > "$WORK_DIR/complex_filter.bloc"
+L = 1.8e-3; C = 14e-6; R = 8.0; acc = 0.0;
+for k in 1 to 200000 loop
+    F = 31.5 + (k % 1000);
+    ZC = 1.0 / (2.0 * pi * F * C * ii);
+    ZL = 2.0 * pi * F * L * ii;
+    Z = ZL + (R * ZC / (R + ZC));
+    acc = acc + imag(Z);
+end loop;
+print int(acc);
+EOF
+
+cat << 'EOF' > "$WORK_DIR/complex_filter.lua"
+local L, C, R, acc, pi = 1.8e-3, 14e-6, 8.0, 0.0, math.pi
+for k = 1, 200000 do
+    local F = 31.5 + (k % 1000)
+    local zc_i = -1.0 / (2.0 * pi * F * C)
+    local zl_i = 2.0 * pi * F * L
+    local d = R * R + zc_i * zc_i
+    local zr = (R * zc_i * zc_i) / d
+    local zi = zl_i + (R * R * zc_i) / d
+    acc = acc + math.sqrt(zr * zr + zi * zi)
+end
+print(math.floor(acc))
+EOF
+
+# --- TEST 8 : Exception handling & recovery ---
+cat << 'EOF' > "$WORK_DIR/exceptions.bloc"
+err_cnt = 0; ok_cnt = 0;
+for i in 1 to 200000 loop
+    d = i % 4;
+    begin
+        x = 100 / d;
+        ok_cnt = ok_cnt + x;
+    exception
+    when divide_by_zero then
+        err_cnt = err_cnt + 1;
+    end;
+end loop;
+print ok_cnt " " err_cnt;
+EOF
+
+cat << 'EOF' > "$WORK_DIR/exceptions.lua"
+local err_cnt, ok_cnt = 0, 0
+local function div(d)
+    if d == 0 then error("div0") end
+    return math.floor(100 / d)
+end
+for i = 1, 200000 do
+    local ok, res = pcall(div, i % 4)
+    if ok then ok_cnt = ok_cnt + res else err_cnt = err_cnt + 1 end
+end
+print(ok_cnt .. " " .. err_cnt)
+EOF
+
 # ==============================================================================
 # 2. WARM-UP ET EXÉCUTION SUR N PASSES
 # ==============================================================================
@@ -189,6 +251,8 @@ TESTS=(
     "sieve|Uniform arrays & forall"
     "strings|In-place string concat"
     "tuples|Compile-time tuple @rank"
+    "complex_filter|Native complex arithmetic"
+    "exceptions|Exception handling & recovery"
 )
 
 LUA_VER=$($LUA_BIN -v 2>&1 | head -n 1)
@@ -200,7 +264,7 @@ $BLOC_BIN -e "nop;" > /dev/null 2>&1 || true
 echo "Running benchmarks (Average over $RUNS passes)..."
 echo ""
 printf "%-18s %-17s %-17s %-10s %-8s %s\n" "Run Name" "Lua (avg±sd)" "Bloc (avg±sd)" "Speedup" "Status" "Comments"
-printf "%-18s %-17s %-17s %-10s %-8s %s\n" "==================" "=================" "=================" "==========" "========" "================================"
+printf "%-18s %-16s %-16s %-10s %-8s %s\n" "==================" "================" "================" "==========" "========" "================================"
 
 measure_avg() {
     $PY_BIN -c "

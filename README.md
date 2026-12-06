@@ -11,7 +11,8 @@ BLOC can be used as is or embedded in a C/C++ program to perform dynamic process
 The syntax of the language is extremely readable, which avoids misunderstandings and design ambiguities.
 The declaration and execution of functions are confined in their own context.
 Internally, BLOC supports scalar data types like boolean, integer, decimal, string, byte array, and compound types like complex, tuple and table. See the [Reference Manual](./docs/BLOC-Reference-Manual.md) for concepts and details.
-For now, it processes twice as fast as Python, twenty as fast than Perl, and at the same speed as Lua.
+
+Despite being a pure AST interpreter with strict function context isolation, BLOC is engineered for low-overhead execution: it runs nearly **2x faster than Python 3** on arithmetic, complex numbers, and structured records, and up to **200x faster** on in-place string manipulation, while staying within a factor of two of register-based bytecode VMs like Lua. See [benchmark](./benchmark/) for detailed results and reproducible test scripts.
 
 It is my common scripting language, running secure, fast, and as same on all platforms (MS-Windows, Linux, BSD, MacOS, Illumos, SunOS).
 By using the modules SQLite3, MariaDB, or Oracle, it interoperates natively with a database.
