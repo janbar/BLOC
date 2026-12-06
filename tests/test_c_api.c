@@ -158,12 +158,11 @@ int main(int argc, char** argv)
       else
       {
         bloc_value * r = bloc_drop_returned(ctx);
-        if (r)
+        if (!bloc_value_isnull(r))
         {
           int64_t * val;
           bloc_integer(r, &val);
           printf("\nreturn   = %ld\n", (long) *val);
-          bloc_free_value(r);
         }
         else
         {
@@ -184,19 +183,17 @@ int main(int argc, char** argv)
       {
         /* test the initial context */
         bloc_value * r = bloc_drop_returned(ctx);
-        if (r)
+        if (!bloc_value_isnull(r))
         {
           printf("\nERROR: initial context is tainted\n");
-          bloc_free_value(r);
         }
 
         bloc_value * r2 = bloc_drop_returned(ctx2);
-        if (r2)
+        if (!bloc_value_isnull(r2))
         {
           int64_t * val;
           bloc_integer(r2, &val);
           printf("\nreturn   = %ld\n", (long) *val);
-          bloc_free_value(r2);
         }
         else
         {
@@ -223,12 +220,11 @@ int main(int argc, char** argv)
       else
       {
         bloc_value * r3 = bloc_drop_returned(ctx2);
-        if (r3)
+        if (!bloc_value_isnull(r3))
         {
           int64_t * val;
           bloc_integer(r3, &val);
           printf("\nreturn   = %ld\n", (long) *val);
-          bloc_free_value(r3);
         }
         else
         {
