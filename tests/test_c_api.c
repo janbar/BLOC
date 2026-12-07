@@ -168,6 +168,7 @@ int main(int argc, char** argv)
         {
           printf("\nERROR: no return\n");
         }
+        bloc_free_value(r);
       }
 
       /* test execute within context clone */
@@ -187,6 +188,7 @@ int main(int argc, char** argv)
         {
           printf("\nERROR: initial context is tainted\n");
         }
+        bloc_free_value(r);
 
         bloc_value * r2 = bloc_drop_returned(ctx2);
         if (!bloc_value_isnull(r2))
@@ -199,6 +201,7 @@ int main(int argc, char** argv)
         {
           printf("\nERROR: no return\n");
         }
+        bloc_free_value(r2);
       }
 
       /* reset the stop condition (return) of context ctx2,
@@ -230,6 +233,7 @@ int main(int argc, char** argv)
         {
           printf("\nERROR: no return\n");
         }
+        bloc_free_value(r3);
       }
 
       if (x2)

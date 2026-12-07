@@ -627,7 +627,9 @@ bloc_execute2(bloc_context *ctx, bloc_executable *exec)
 bloc_value*
 bloc_drop_returned(bloc_context *ctx)
 {
-  return reinterpret_cast<bloc_value*>(&reinterpret_cast<bloc::Context*>(ctx)->dropReturned());
+  bloc::Value * v = new bloc::Value();
+  v->swap(reinterpret_cast<bloc::Context*>(ctx)->dropReturned());
+  return reinterpret_cast<bloc_value*>(v);
 }
 
 void

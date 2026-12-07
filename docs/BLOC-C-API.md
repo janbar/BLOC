@@ -309,7 +309,7 @@ Each fills an out-parameter with a pointer to the internal data (or NULL for a n
 
 - **`bloc_value* bloc_drop_returned(bloc_context *ctx);`**
 
-  Retrieve the last returned result. The returned `bloc_value*` is owned by the library.
+  Retrieve and take ownership of the last returned result; returned value must be freed with `bloc_free_value()`.
 
 - **`void bloc_break(bloc_context *ctx);`**
 

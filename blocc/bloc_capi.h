@@ -626,9 +626,9 @@ LIBBLOC_API bloc_bool
 bloc_execute2(bloc_context *ctx, bloc_executable *exec);
 
 /**
- * Retrieve the last returned value from the context.
- * The returned `bloc_value` is owned by the library and must not be freed.
- * @return the returned value
+ * Retrieve and take ownership of the last returned value from the context.
+ * Returned pointer must be freed by the caller using `bloc_free_value()`.
+ * @return pointer to returned value
  */
 LIBBLOC_API bloc_value*
 bloc_drop_returned(bloc_context *ctx);
