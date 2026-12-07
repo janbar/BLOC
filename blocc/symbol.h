@@ -27,6 +27,8 @@ namespace bloc
 class Symbol : public Type
 {
   unsigned _id;
+  enum flag { SAFETY = 0x1, LOCKED = 0x2, NOCOPY = 0x4, };
+  mutable int _flags = 0x0;
   std::string _name;
 
 public:
@@ -42,9 +44,8 @@ public:
   Symbol(Symbol&& s) noexcept
   : Type(s._major, s._minor, s._level)
   , _id(s._id)
+  , _flags(s._flags)
   , _name(std::move(s._name))
-  , _safety(s._safety)
-  , _locked(s._locked)
   { }
 
   Symbol& operator=(Symbol&& s) noexcept
@@ -55,9 +56,8 @@ public:
     Type::_minor = s._minor;
     Type::_level = s._level;
     _id = s._id;
+    _flags = s._flags;
     _name = std::move(s._name);
-    _safety = s._safety;
-    _locked = s._locked;
     return *this;
   }
 
@@ -70,7 +70,7 @@ public:
    * When this constraint is enabled, the major type cannot be modified.
    * @param b true to enable else false
    */
-  void safety(bool b) const { _safety = b; }
+  void safety(bool b) const { _flags = (b ? _flags | SAFETY : _flags & ~SAFETY); }
 
   /**
    * Enable constness constraint.
@@ -78,20 +78,20 @@ public:
    * can be modified.
    * @param b true to enable else false
    */
-  void locked(bool b) const { _locked = b; }
+  void locked(bool b) const { _flags = (b ? _flags | LOCKED : _flags & ~LOCKED); }
 
   /**
    * Test type is immutable.
    * Constness also reinforces the constraint.
    * @return true or false
    */
-  bool safety() const { return _safety || _locked; }
+  bool safety() const { return ((_flags & (SAFETY|LOCKED)) != 0); }
 
   /**
    * Test constness constraint.
    * @return true or false
    */
-  bool locked() const { return _locked; }
+  bool locked() const { return ((_flags & LOCKED) != 0); }
 
   void upgrade(const Type& to_type);
 
@@ -109,9 +109,9 @@ public:
    */
   SafetyCheck check_safety(const Type& type) const noexcept;
 
-private:
-  mutable bool _safety = false;
-  mutable bool _locked = false;
+  void nocopy(bool b) const { _flags = (b ? _flags | NOCOPY : _flags & ~NOCOPY); }
+
+  bool nocopy() const { return ((_flags & NOCOPY) != 0); }
 };
 
 }

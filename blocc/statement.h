@@ -76,6 +76,7 @@ public:
     STMT_FORALL     = 30,
     STMT_INCLUDE    = 31,
     STMT_STEP       = 32,
+    STMT_NOCOPY     = 33,
   };
 
   virtual ~Statement();

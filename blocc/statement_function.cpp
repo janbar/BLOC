@@ -132,6 +132,9 @@ FUNCTIONStatement * FUNCTIONStatement::parse(Parser& p, Context& ctx)
           t = p.pop();
           if (t->code != TOKEN_KEYWORD)
             throw ParseError(EXC_PARSE_UNEXPECTED_LEX_S, t->text.c_str(), t);
+          /* check if keyword is reserved */
+          if (p.reservedKeyword(t->text))
+            throw ParseError(EXC_PARSE_RESERVED_WORD_S, t->text.c_str(), t);
           std::string param_name = t->text;
           std::transform(param_name.begin(), param_name.end(), param_name.begin(), ::toupper);
           t = p.pop();
@@ -165,6 +168,12 @@ FUNCTIONStatement * FUNCTIONStatement::parse(Parser& p, Context& ctx)
           {
             /* register type opaque */
             fct->params.push_back(fct->ctx->registerSymbol(param_name, Type::NO_TYPE));
+          }
+          /* check for marker NOCOPY */
+          if (t->code == TOKEN_KEYWORD && t->text == KEYWORDS[STMT_NOCOPY])
+          {
+            fct->params.back().nocopy(true);
+            t = p.pop();
           }
         } while (t->code == Parser::Chain);
         if (t->code != ')')
