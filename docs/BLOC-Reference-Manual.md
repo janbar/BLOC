@@ -1,4 +1,4 @@
-BLOC 3.0 Reference Manual
+BLOC 3.1 Reference Manual
 =========================
 
 2026-12
@@ -8,7 +8,7 @@ BLOC 3.0 Reference Manual
 * [Introduction](#introduction)
 
 * [Basic Concepts](#basic-concepts)
-  
+
   + [Values and Types](#values-and-types)
   + [Contexts and the Global environment](#contexts-and-the-global-environment)
   + [Error Handling](#error-handling)
@@ -16,7 +16,7 @@ BLOC 3.0 Reference Manual
   + [Memory management](#memory-management)
 
 * [The language](#the-language)
-  
+
   + [Lexical Conventions](#lexical-conventions)
   + [Variables](#variables)
   + [Statements](#statements)
@@ -26,7 +26,7 @@ BLOC 3.0 Reference Manual
   + [Built-in Functions](#built-in-functions)
 
 * [Index](#index)
-  
+
   + [Statement index](#statement-index)
   + [Function index](#function-index)
   + [Constant index](#constant-index)
@@ -232,16 +232,16 @@ Names (also called identifiers) in BLOC can be any string of Latin letters, Arab
 asc       begin     break     continue  desc      do
 else      elsif     end       end if    end loop  exception
 for       forall    function  if        import    in
-include   is        let       loop      nop       print
-put       raise     return    step      then      to
-trace     when      while
+include   is        let       loop      nocopy    nop
+print     put       raise     return    step      then
+to        trace     when      while
 ```
 
 *Built-in function and constant keywords*
 
 ```
 abs       acos      asin      atan      atan2     b64dec
-b64enc    bool      ceil      chr       clamp     cos    
+b64enc    bool      ceil      chr       clamp     cos
 cosh      ee        error     exp       false     floor
 getenv    getsys    hash      hex       iconj     ii
 imag      input     int       iphase    isnull    isnum
@@ -351,7 +351,7 @@ A block is a list of statements delimited by the keywords `begin` and `end`. Blo
 
 The interceptable errors are limited to the following:
 
-- User Named error 
+- User Named error
   - Raised using statement **raise** (See [Raise Statement](#raise-statement))
 - **DIVIDE_BY_ZERO**
   - Attempt to divide by zero
@@ -409,16 +409,16 @@ d = num();   // null decimal
 
 BLOC provides a built-in initializer for each basic types:
 
-- **int**() , **int**( *expr* ) 
+- **int**() , **int**( *expr* )
   - expr : integer|decimal|complex|string|bytes
-- **num**() , **num**( *expr* ) 
+- **num**() , **num**( *expr* )
   - expr : integer|decimal|complex|string|bytes
-- **str**() , **str**( *expr* ) 
+- **str**() , **str**( *expr* )
   - expr : integer|decimal|string|bytes
 - **raw**() , **raw**( *n* ) , **raw**( *n* , *b* ) , **raw**( *expr : string* )
-- **tup**() , **tup**( *expr*, ... ) 
+- **tup**() , **tup**( *expr*, ... )
   - expr : integer|decimal|complex|string|bytes|object
-- **tab**() , **tab**( *n* , *expr* ) 
+- **tab**() , **tab**( *n* , *expr* )
   - expr : integer|decimal|complex|string|bytes|object|tuple|table
 
 Finally assignments can be chained and followed by statement using the comma (`,`).
@@ -508,7 +508,7 @@ Function calls can be executed as statements.
 
 **stat ::= [do] functioncall**
 
-The keyword *do* is implicit, and therefore optional. 
+The keyword *do* is implicit, and therefore optional.
 
 In this case, all returned values are thrown away. Function calls are explained in section [Function Calls](#function-calls).
 
@@ -725,9 +725,9 @@ Operator precedence in BLOC follows the table below, from lower to higher priori
 
 7. Unary operators **`not  !    +    -    ~`**
 
-8. Exponentiation **`power **`** 
+8. Exponentiation **`power **`**
 
-9. Member **`.`** 
+9. Member **`.`**
 
 As usual, you can use parentheses to change the precedences of an expression. The exponentiation (`**`) and member (`.`) operators are right associative. All other binary operators are left associative.
 
@@ -875,7 +875,7 @@ All argument expressions are evaluated before the call.
 
 **\* User functions**
 
-Argument values are passed by copy. Note that an object value is a reference; therefore, the object itself is not copied.
+Argument values are passed by copy, unless the value is object or the keyword **nocopy** is specified.
 
 **\* Built-in functions and Object methods**
 
@@ -925,7 +925,7 @@ With:
 
 **type ::= undefined | boolean | integer | decimal | complex | string | object | tuple  | table**
 
-**parm ::= Name [':' type]**
+**parm ::= Name [':' type] [nocopy]**
 
 **parms ::= '(' [parm {',' parm}] ')'**
 
@@ -972,6 +972,23 @@ begin
 end;
 
 print next_year(date());
+```
+
+Example 4: Passing value by reference (nocopy)
+
+```
+function reset_flag( t:table nocopy ) return undefined is
+begin
+  forall e in t loop
+    if e@1 > 50 then e.set@2(true); else e.set@2(false); end if;
+  end loop;
+end;
+
+a = tab(20, tup(random(100), bool()));
+
+reset_flag(a);
+
+forall e in a loop if e@2 then print e@1; end if; end loop;
 ```
 
 ---
@@ -1401,7 +1418,7 @@ upper( x )
 
 [exception](#blocks)
 
-[for](#for-statement) 
+[for](#for-statement)
 
 [forall](#forall-statement)
 
