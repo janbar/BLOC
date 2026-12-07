@@ -197,7 +197,8 @@ Symbol& Context::registerSymbol(const std::string& name, const Type& type)
     throw ParseError(EXC_PARSE_CONST_VIOLATION_S, s->name().c_str());
   if (type == *s)
     return *s;
-  if (s->safety())
+  /* check safety only for a defined type */
+  if (s->safety() && s->major() != Type::NO_TYPE)
   {
     switch (s->check_safety(type))
     {
