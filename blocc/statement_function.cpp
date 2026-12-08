@@ -65,17 +65,17 @@ void FUNCTIONStatement::unparse(Context& ctx, FILE * out) const
         fputc(Parser::Chain, out);
       fputs(s.name().c_str(), out);
       /* type declaration */
-      if (s.level() > 0)
+      if (s.type().level() > 0)
         fputs(":table", out);
-      else if (s.major() == Type::COMPLEX && s.minor() != 0)
+      else if (s.type() == Type::COMPLEX && s.type().minor() != 0)
       {
         fputs(":", out);
-        fputs(PluginManager::instance().plugged(s.minor()).interface.name, out);
+        fputs(PluginManager::instance().plugged(s.type().minor()).interface.name, out);
       }
-      else if (s.major() != Type::NO_TYPE)
+      else if (s.type() != Type::NO_TYPE)
       {
         fputs(":", out);
-        fputs(s.typeName().c_str(), out);
+        fputs(s.type().typeName().c_str(), out);
       }
       if (s.nocopy())
       {

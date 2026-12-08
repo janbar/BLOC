@@ -334,7 +334,17 @@ public:
 private:
   Context * _root;
   FunctorManager * _fctm = nullptr;
-  std::vector<Symbol> * _symbol_recovery = nullptr;
+
+  struct BackedSymbol
+  {
+    unsigned id;
+    Type type;
+    explicit BackedSymbol(const Symbol& s) : id(s.id()), type(s.type()) { }
+    ~BackedSymbol() = default;
+  };
+
+  std::vector<BackedSymbol> * _symbol_recovery = nullptr;
+
   FILE * _sout = nullptr; // stream for output
   FILE * _serr = nullptr; // stream for errors
   bool _breakCondition = false;
@@ -358,11 +368,11 @@ private:
     ~MemorySlot() { delete symbol; }
 
     explicit MemorySlot(const Symbol& s)
-    : value(s)
+    : value(s.type())
     , symbol(new Symbol(s)) { }
 
     explicit MemorySlot(Symbol&& s)
-    : value(s)
+    : value(s.type())
     , symbol(new Symbol(std::move(s))) { }
 
     explicit MemorySlot(const MemorySlot& m)

@@ -167,7 +167,7 @@ void Context::parsingBegin()
 {
   /* initialize symbol recovery */
   if (!_symbol_recovery)
-    _symbol_recovery = new std::vector<Symbol>();
+    _symbol_recovery = new std::vector<BackedSymbol>();
 }
 
 void Context::parsingEnd()
@@ -176,11 +176,11 @@ void Context::parsingEnd()
   if (_symbol_recovery)
   {
     /* restore all upgraded symbols during parsing */
-    std::vector<Symbol>::const_iterator it = _symbol_recovery->cend();
+    std::vector<BackedSymbol>::const_iterator it = _symbol_recovery->cend();
     while (it != _symbol_recovery->cbegin())
     {
       --it;
-      _storage_pool[it->id()].symbol->upgrade(*it);
+      _storage_pool[it->id].symbol->upgrade(it->type);
     }
     delete _symbol_recovery;
     _symbol_recovery = nullptr;
@@ -194,7 +194,7 @@ Symbol& Context::registerSymbol(const std::string& name, const Type& type)
   {
     /* allocate new */
     unsigned nxt_id = _storage_pool.size();
-    _storage_pool.push_back(MemorySlot(Symbol(nxt_id, name, type)));
+    _storage_pool.emplace_back(Symbol(nxt_id, name, type));
     Symbol * sym = _storage_pool.back().symbol;
 
     /* implement safety qualifier */
@@ -205,15 +205,15 @@ Symbol& Context::registerSymbol(const std::string& name, const Type& type)
   }
   if (s->locked())
     throw ParseError(EXC_PARSE_CONST_VIOLATION_S, s->name().c_str());
-  if (type == *s)
+  if (type == s->type())
     return *s;
   /* check safety only for a defined type */
-  if (s->safety() && s->major() != Type::NO_TYPE)
+  if (s->safety() && s->type() != Type::NO_TYPE)
   {
     switch (s->check_safety(type))
     {
     case Symbol::SAFE_KO:
-      throw ParseError(EXC_PARSE_TYPE_MISMATCH_S, s->typeName().c_str());
+      throw ParseError(EXC_PARSE_TYPE_MISMATCH_S, s->type().typeName().c_str());
     case Symbol::SAFE_EQU:
       return *s;
     case Symbol::SAFE_UPG:
@@ -222,7 +222,7 @@ Symbol& Context::registerSymbol(const std::string& name, const Type& type)
   }
   /* back up old symbol */
   if (_symbol_recovery)
-    _symbol_recovery->push_back(*s);
+    _symbol_recovery->emplace_back(*s);
   /* upgrade the symbol */
   s->upgrade(type);
   return *s;
@@ -284,7 +284,7 @@ void Context::describeSymbol(unsigned id)
 
   fprintf(_sout, "%04x: %s is ", id, getSymbol(id).name().c_str());
   if (var.type() == Type::NO_TYPE)
-    fprintf(_sout, "%s\n", getSymbol(id).typeName().c_str());
+    fprintf(_sout, "%s\n", getSymbol(id).type().typeName().c_str());
   else
   {
     fputs(var.toString().c_str(), _sout);
@@ -339,17 +339,17 @@ void Context::dumpFunctors()
         fputc(',', _sout);
       fputs(p.name().c_str(), _sout);
       /* type declaration */
-      if (p.level() > 0)
+      if (p.type().level() > 0)
         fputs(":table", _sout);
-      else if (p.major() == Type::COMPLEX && p.minor() != 0)
+      else if (p.type() == Type::COMPLEX && p.type().minor() != 0)
       {
         fputs(":", _sout);
-        fputs(PluginManager::instance().plugged(p.minor()).interface.name, _sout);
+        fputs(PluginManager::instance().plugged(p.type().minor()).interface.name, _sout);
       }
-      else if (p.major() != Type::NO_TYPE)
+      else if (p.type() != Type::NO_TYPE)
       {
         fputs(":", _sout);
-        fputs(p.typeName().c_str(), _sout);
+        fputs(p.type().typeName().c_str(), _sout);
       }
       n = true;
     }

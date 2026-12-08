@@ -29,7 +29,7 @@
 namespace bloc
 {
 
-class Type
+class Type final
 {
 public:
 
@@ -51,7 +51,6 @@ public:
     IMAGINARY,
   };
 
-  /* no polymorphic destruction, therefore no virtual */
   ~Type() = default;
 
   Type() : _major(NO_TYPE) { }

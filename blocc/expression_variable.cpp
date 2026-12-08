@@ -31,7 +31,7 @@ const Type& VariableExpression::type(Context& ctx) const
 {
   if (ctx.parsing())
     /* return the type registered in the context with this id */
-    return ctx.getSymbol(_id);
+    return ctx.getSymbol(_id).type();
 
   /* return the type of the stored expression */
   Value& val = ctx.loadVariable(_id);
