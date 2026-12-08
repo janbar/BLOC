@@ -77,6 +77,11 @@ void FUNCTIONStatement::unparse(Context& ctx, FILE * out) const
         fputs(":", out);
         fputs(s.typeName().c_str(), out);
       }
+      if (s.nocopy())
+      {
+        fputc(' ', out);
+        fputs(Statement::KEYWORDS[STMT_NOCOPY], out);
+      }
       chained = true;
     }
     fputc(')', out);
