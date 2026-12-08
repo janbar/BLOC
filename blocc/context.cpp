@@ -88,7 +88,10 @@ Context::~Context()
 
   _temporary_storage.purge();
   _storage_pool.clear();
-  _backed_symbols.clear();
+
+  if (_symbol_recovery)
+    delete _symbol_recovery;
+  _symbol_recovery = nullptr;
 
   /* only the root context own file descriptors,
    * therefore a child should not close any of them */
@@ -150,9 +153,10 @@ void Context::purge()
   /* reset trace mode */
   _trace = false;
 
-  /* reset parsing state */
-  _parsing = false;
-  _backed_symbols.clear();
+  /* clear parsing state */
+  if (_symbol_recovery)
+    delete _symbol_recovery;
+  _symbol_recovery = nullptr;
 }
 
 /**************************************************************************/
@@ -161,20 +165,26 @@ void Context::purge()
 
 void Context::parsingBegin()
 {
-  _parsing = true;
+  /* initialize symbol recovery */
+  if (!_symbol_recovery)
+    _symbol_recovery = new std::vector<Symbol>();
 }
 
 void Context::parsingEnd()
 {
-  /* restore all upgraded symbols during parsing */
-  std::vector<Symbol>::const_iterator it = _backed_symbols.cend();
-  while (_backed_symbols.begin() != it)
+  /* restore backed symbols */
+  if (_symbol_recovery)
   {
-    --it;
-    _storage_pool[it->id()].symbol->upgrade(*it);
+    /* restore all upgraded symbols during parsing */
+    std::vector<Symbol>::const_iterator it = _symbol_recovery->cend();
+    while (it != _symbol_recovery->cbegin())
+    {
+      --it;
+      _storage_pool[it->id()].symbol->upgrade(*it);
+    }
+    delete _symbol_recovery;
+    _symbol_recovery = nullptr;
   }
-  _backed_symbols.clear();
-  _parsing = false;
 }
 
 Symbol& Context::registerSymbol(const std::string& name, const Type& type)
@@ -211,7 +221,9 @@ Symbol& Context::registerSymbol(const std::string& name, const Type& type)
     }
   }
   /* back up old symbol */
-  _backed_symbols.push_back(*s);
+  if (_symbol_recovery)
+    _symbol_recovery->push_back(*s);
+  /* upgrade the symbol */
   s->upgrade(type);
   return *s;
 }
@@ -445,16 +457,23 @@ void Context::trusted(bool b)
     _flags &= ~(FLAG_TRUSTED);
 }
 
+void Context::_init() noexcept
+{
+  _const_true  = std::move(Value(true).to_lvalue(true));
+  _const_false = std::move(Value(false).to_lvalue(true));
+  _const_bnull  = std::move(Value().to_lvalue(true));
+}
+
 /**
  * Make an empty shell of context.
  * @param ctx the parent context
  */
 Context::Context(const Context& ctx)
 : _root(ctx._root)
-, _ts_init(ctx._ts_init)
 , _sout(ctx._sout)
 , _serr(ctx._serr)
 , _flags(ctx._flags)
+, _ts_init(ctx._ts_init)
 {
   _init();
 }
@@ -487,13 +506,6 @@ Context * Context::createChildRuntime(Context& root, uint8_t recursion) const
   for (const MemorySlot& e : _storage_pool)
     runtime->_storage_pool.push_back(MemorySlot(*(e.symbol)));
   return runtime;
-}
-
-void Context::_init() noexcept
-{
-  _const_true  = std::move(Value(true).to_lvalue(true));
-  _const_false = std::move(Value(false).to_lvalue(true));
-  _const_bnull  = std::move(Value().to_lvalue(true));
 }
 
 }

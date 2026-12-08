@@ -51,7 +51,8 @@ public:
     IMAGINARY,
   };
 
-  virtual ~Type() { }
+  /* no polymorphic destruction, therefore no virtual */
+  ~Type() = default;
 
   Type() : _major(NO_TYPE) { }
 

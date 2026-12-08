@@ -24,28 +24,30 @@
 namespace bloc
 {
 
-class Symbol : public Type
+class Symbol final : public Type
 {
+  std::string _name;
   unsigned _id;
   enum flag { SAFETY = 0x1, LOCKED = 0x2, NOCOPY = 0x4, };
   mutable int _flags = 0x0;
-  std::string _name;
 
 public:
 
   constexpr static char SAFETY_QUALIFIER = '$';
 
+  ~Symbol() = default;
+
   Symbol(unsigned id, const std::string& name, const Type& type)
-  : Type(type), _id(id), _name(name) { }
+  : Type(type), _name(name), _id(id) { }
 
   Symbol(const Symbol&) = default;
   Symbol& operator=(const Symbol&) = default;
 
   Symbol(Symbol&& s) noexcept
   : Type(s._major, s._minor, s._level)
+  , _name(std::move(s._name))
   , _id(s._id)
   , _flags(s._flags)
-  , _name(std::move(s._name))
   { }
 
   Symbol& operator=(Symbol&& s) noexcept
@@ -55,9 +57,9 @@ public:
     Type::_major = s._major;
     Type::_minor = s._minor;
     Type::_level = s._level;
+    _name = std::move(s._name);
     _id = s._id;
     _flags = s._flags;
-    _name = std::move(s._name);
     return *this;
   }
 

@@ -86,7 +86,7 @@ public:
 
   bool parsing() const
   {
-    return _parsing;
+    return (_symbol_recovery != nullptr);
   }
 
   /**
@@ -334,6 +334,18 @@ public:
 private:
   Context * _root;
   FunctorManager * _fctm = nullptr;
+  std::vector<Symbol> * _symbol_recovery = nullptr;
+  FILE * _sout = nullptr; // stream for output
+  FILE * _serr = nullptr; // stream for errors
+  bool _breakCondition = false;
+  bool _continueCondition = false;
+  bool _returnCondition = false;
+  bool _trace = false;
+
+  enum Flag { FLAG_TRUSTED = 0x01 };
+  uint8_t _flags = 0;
+  uint8_t _recursion = 0;
+
   std::chrono::steady_clock::time_point _ts_init;
 
   /* memory slots */
@@ -433,36 +445,21 @@ private:
 
   Pool _temporary_storage;
 
-  std::vector<Symbol> _backed_symbols;
-
   RuntimeError _last_error;
-
-  bool _parsing = false;
-  bool _breakCondition = false;
-  bool _continueCondition = false;
-  bool _returnCondition = false;
 
   Value _returned;
 
-  FILE * _sout = nullptr; // stream for output
-  FILE * _serr = nullptr; // stream for errors
+  /* constants */
+  Value _const_true;
+  Value _const_false;
+  Value _const_bnull;
 
-  bool _trace = false;
+  void _init() noexcept;
 
-  enum Flag { FLAG_TRUSTED = 0x01 };
-  uint8_t _flags = 0;
-
-  uint8_t _recursion = 0;
   friend class FunctorManager;
   explicit Context(const Context& ctx);
   Context * createChildShell(Context& root) const;
   Context * createChildRuntime(Context& root, uint8_t recursion) const;
-
-  /* constants */
-  void _init() noexcept;
-  Value _const_true;
-  Value _const_false;
-  Value _const_bnull;
 };
 
 }
