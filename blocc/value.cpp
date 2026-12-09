@@ -185,7 +185,7 @@ Value& Value::operator=(Value&& v) noexcept
 #endif
   if (this == &v)
     return *this;
-  if (!isNull())
+  if (!isNull() /*OPTIM*/ && (_type.level() || _type.major() > Type::POINTER))
     _clear();
   /*  move */
   _value = v._value;
@@ -220,7 +220,7 @@ void Value::swap(Value&& v) noexcept
 #endif
   if (this == &v)
     return;
-  if (!isNull())
+  if (!isNull() /*OPTIM*/ && (_type.level() || _type.major() > Type::POINTER))
     _clear();
   /*  move */
   _value = v._value;

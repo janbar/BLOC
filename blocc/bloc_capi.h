@@ -46,11 +46,11 @@ typedef enum
   BOOLEAN   = 1,
   INTEGER,
   NUMERIC,
+  POINTER,
   LITERAL,
   COMPLEX,
   TABCHAR,
   ROWTYPE,
-  POINTER,
   IMAGINARY,
 } bloc_type_major;
 

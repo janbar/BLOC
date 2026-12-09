@@ -43,11 +43,11 @@ public:
     BOOLEAN   = 1,
     INTEGER,
     NUMERIC,
+    POINTER,
     LITERAL,
     COMPLEX,
     TABCHAR,
     ROWTYPE,
-    POINTER,
     IMAGINARY,
   };
 
