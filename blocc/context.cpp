@@ -110,9 +110,7 @@ Context * Context::clone() const
   /* copy flags */
   other->trusted(trusted());
   /* clone table of symbols */
-  other->_storage_pool.reserve(_storage_pool.size());
-  for (const MemorySlot& e : _storage_pool)
-    other->_storage_pool.push_back(e);
+  other->_storage_pool = _storage_pool;
   /* clone functor declarations */
   other->_fctm->reset(*_fctm);
   return other;
@@ -124,9 +122,7 @@ Context * Context::clone(int fd_out, int fd_err) const
   /* copy flags */
   other->trusted(trusted());
   /* clone table of symbols */
-  other->_storage_pool.reserve(_storage_pool.size());
-  for (const MemorySlot& e : _storage_pool)
-    other->_storage_pool.push_back(e);
+  other->_storage_pool = _storage_pool;
   /* clone functor declarations */
   other->_fctm->reset(*_fctm);
   return other;
