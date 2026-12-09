@@ -62,6 +62,7 @@ public:
   /**
    * Returns the pointer to the symbol with the given name, or null.
    * Note that the symbol name must be in UPPERCASE.
+   * Note that calling RegisterSymbol() will invalidate the returned pointer.
    * @param name        the name
    * @return            the pointer to the found symbol
    */
@@ -69,15 +70,22 @@ public:
   {
     for (MemorySlot& e : _storage_pool)
     {
-      if (e.symbol->name() == name)
-        return e.symbol;
+      if (e.symbol.name() == name)
+        return &e.symbol;
     }
     return nullptr;
   }
 
+  /**
+   * Returns the symbol with the given identifier.
+   * Note that no bounds checking is performed.
+   * Note that calling RegisterSymbol() will invalidate the returned reference.
+   * @param id          the identifier of memory slot
+   * @return            the symbol
+   */
   Symbol& getSymbol(unsigned id)
   {
-    return *_storage_pool[id].symbol;
+    return _storage_pool[id].symbol;
   }
 
   void parsingBegin();
@@ -90,13 +98,19 @@ public:
   }
 
   /**
-   * Register symbol of intrinsic type
+   * Register a symbol with the given type.
+   * WARNING: Registering a new symbol will invalidate all previous references
+   * to value ​​and symbol stored in the context.
+   * @param name        the name
+   * @param type        the type
+   * @return            the registered symbol
    */
   Symbol& registerSymbol(const std::string& name, const Type& type);
 
   /**
    * Returns the pointer to the value bound to the given name, or null.
    * Note that the symbol name must be in UPPERCASE.
+   * Note that calling RegisterSymbol() will invalidate the returned pointer.
    * @param name        the name
    * @return            the pointer to the value
    */
@@ -109,7 +123,8 @@ public:
   }
 
   /**
-   * Returns the value bound to the given symbol.
+   * Returns the value bound to the given symbol identifier.
+   * Note that calling RegisterSymbol() will invalidate the returned reference.
    * @param id          the symbol id
    * @return            the value
    */
@@ -119,7 +134,7 @@ public:
   }
 
   /**
-   * Clear the value bound to the given symbol.
+   * Clear the value bound to the given symbol identifier.
    * @param id          the symbol id
    */
   void clearVariable(unsigned id)
@@ -128,9 +143,10 @@ public:
   }
 
   /**
-   * Bind the given value to the given symbol.
+   * Bind the given value to the given symbol identifier.
    * Note that values are swapped, therefore the passed value will contain the
    * payload of the old bound value.
+   * Note that calling RegisterSymbol() will invalidate the returned reference.
    * @param id          the symbol id
    * @param value       the value
    * @return            the bound value
@@ -213,7 +229,7 @@ public:
    * Returns the returned value by the last RUN.
    * @return the value
    */
-  Value& dropReturned();
+  Value& dropReturned() { return _returned; }
 
   /*========================================================================*/
   /* Events                                                                 */
@@ -362,41 +378,39 @@ private:
   struct MemorySlot
   {
     Value value;
-    /* use pointer to make it invariant within a container */
-    Symbol * symbol;
+    Symbol symbol;
 
-    ~MemorySlot() { delete symbol; }
+    ~MemorySlot() = default;
 
     explicit MemorySlot(const Symbol& s)
     : value(s.type())
-    , symbol(new Symbol(s)) { }
+    , symbol(s) { }
 
     explicit MemorySlot(Symbol&& s)
     : value(s.type())
-    , symbol(new Symbol(std::move(s))) { }
+    , symbol(s) { }
 
     explicit MemorySlot(const MemorySlot& m)
     : value(std::move(m.value.clone().to_lvalue(true)))
-    , symbol(new Symbol(*m.symbol)) { }
+    , symbol(m.symbol) { }
 
     MemorySlot& operator=(const MemorySlot& m)
     {
       value = std::move(m.value.clone().to_lvalue(true));
-      symbol = new Symbol(*m.symbol);
+      symbol = m.symbol;
       return *this;
     }
 
     explicit MemorySlot(MemorySlot&& m) noexcept
     : value(std::move(m.value))
-    , symbol(m.symbol) { m.symbol = nullptr; }
+    , symbol(std::move(m.symbol)) { }
 
     MemorySlot& operator=(MemorySlot&& m) noexcept
     {
       if (this == &m)
         return *this;
-      symbol = m.symbol;
-      m.symbol = nullptr;
       value = std::move(m.value);
+      symbol = std::move(m.symbol);
       return *this;
     }
   };

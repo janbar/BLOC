@@ -180,7 +180,7 @@ void Context::parsingEnd()
     while (it != _symbol_recovery->cbegin())
     {
       --it;
-      _storage_pool[it->id].symbol->upgrade(it->type);
+      _storage_pool[it->id].symbol.upgrade(it->type);
     }
     delete _symbol_recovery;
     _symbol_recovery = nullptr;
@@ -195,13 +195,13 @@ Symbol& Context::registerSymbol(const std::string& name, const Type& type)
     /* allocate new */
     unsigned nxt_id = _storage_pool.size();
     _storage_pool.emplace_back(Symbol(nxt_id, name, type));
-    Symbol * sym = _storage_pool.back().symbol;
+    Symbol& sym = _storage_pool.back().symbol;
 
     /* implement safety qualifier */
     if (name.front() == Symbol::SAFETY_QUALIFIER)
-      sym->safety(true);
+      sym.safety(true);
 
-    return *sym;
+    return sym;
   }
   if (s->locked())
     throw ParseError(EXC_PARSE_CONST_VIOLATION_S, s->name().c_str());
@@ -231,8 +231,8 @@ Symbol& Context::registerSymbol(const std::string& name, const Type& type)
 Value& Context::storeVariable(unsigned id, Value&& e)
 {
   MemorySlot& slot = _storage_pool[id];
-  if (slot.symbol->locked())
-    throw RuntimeError(EXC_RT_CONST_VIOLATION_S, slot.symbol->name().c_str());
+  if (slot.symbol.locked())
+    throw RuntimeError(EXC_RT_CONST_VIOLATION_S, slot.symbol.name().c_str());
   if (slot.value.type() == e.type())
   {
     /* move new as lvalue */
@@ -245,13 +245,13 @@ Value& Context::storeVariable(unsigned id, Value&& e)
   else
   {
     /* safety flag forbids any change of qualified type */
-    if (slot.symbol->safety())
+    if (slot.symbol.safety())
     {
-      if (slot.symbol->check_safety(e.type()) == Symbol::SAFE_KO)
+      if (slot.symbol.check_safety(e.type()) == Symbol::SAFE_KO)
         throw RuntimeError(EXC_RT_TYPE_MISMATCH_S, slot.value.typeName().c_str());
     }
     /* upgrade the symbol registered in the context for next parsing */
-    slot.symbol->upgrade(e.type());
+    slot.symbol.upgrade(e.type());
     /* move new as lvalue */
     if (e.lvalue())
       slot.value.swap(e.clone().to_lvalue(true));
@@ -322,7 +322,7 @@ void Context::describeSymbol(unsigned id)
 void Context::dumpVariables()
 {
   for (MemorySlot& e : _storage_pool)
-    describeSymbol(e.symbol->id());
+    describeSymbol(e.symbol.id());
 }
 
 void Context::dumpFunctors()
@@ -385,11 +385,6 @@ void Context::saveReturned(Value& ret)
     _returned.swap(ret.clone());
   else
     _returned.swap(ret);
-}
-
-Value& Context::dropReturned()
-{
-  return _returned;
 }
 
 /**************************************************************************/
@@ -501,10 +496,7 @@ Context * Context::createChildRuntime(Context& root, uint8_t recursion) const
   Context * runtime = new Context(*this);
   runtime->_fctm = root._fctm;
   runtime->_recursion = recursion;
-  /* copy table of symbols with new empty values */
-  runtime->_storage_pool.reserve(_storage_pool.size());
-  for (const MemorySlot& e : _storage_pool)
-    runtime->_storage_pool.push_back(MemorySlot(*(e.symbol)));
+  runtime->_storage_pool = _storage_pool;
   return runtime;
 }
 
