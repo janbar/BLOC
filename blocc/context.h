@@ -207,21 +207,30 @@ public:
 
   bool stopCondition() const
   {
-    return (_breakCondition || _continueCondition || _returnCondition
-            || _root->_returnCondition); /* handle program exit */
+    return ((_flags & (FLAG_BREAK|FLAG_CONTINUE|FLAG_RETURN)) != 0
+            || _root->returnCondition()); /* handle program exit */
   }
 
-  void breakCondition(bool b) { _breakCondition = b; }
+  void breakCondition(bool b)
+  {
+    if (b) _flags |= FLAG_BREAK; else _flags &= ~(FLAG_BREAK);
+  }
 
-  bool breakCondition() const { return _breakCondition; }
+  bool breakCondition() const { return (_flags & FLAG_BREAK) != 0; }
 
-  void continueCondition(bool b) { _continueCondition = b; }
+  void continueCondition(bool b)
+  {
+    if (b) _flags |= FLAG_CONTINUE; else _flags &= ~(FLAG_CONTINUE);
+  }
 
-  bool continueCondition() const { return _continueCondition; }
+  bool continueCondition() const { return (_flags & FLAG_CONTINUE) != 0; }
 
-  void returnCondition(bool b) { _returnCondition = b; }
+  void returnCondition(bool b)
+  {
+    if (b) _flags |= FLAG_RETURN; else _flags &= ~(FLAG_RETURN);
+  }
 
-  bool returnCondition() const { return _returnCondition; }
+  bool returnCondition() const { return (_flags & FLAG_RETURN) != 0; }
 
   void saveReturned(Value& ret);
 
@@ -257,9 +266,9 @@ public:
     return (diff.count() - from);
   }
 
-  void trace(bool b) { _trace = b; }
+  void trace(bool b);
 
-  bool trace() const { return _trace; }
+  bool trace() const { return (_flags & FLAG_TRACE) != 0; }
 
   void recursion(uint8_t r) { _recursion = r; }
 
@@ -340,7 +349,7 @@ public:
    */
   void trusted(bool b);
 
-  bool trusted() { return (_flags & FLAG_TRUSTED) != 0; }
+  bool trusted() const { return (_flags & FLAG_TRUSTED) != 0; }
 
   /* public constants */
   Value& valTrue() noexcept { return _const_true; }
@@ -363,13 +372,17 @@ private:
 
   FILE * _sout = nullptr; // stream for output
   FILE * _serr = nullptr; // stream for errors
-  bool _breakCondition = false;
-  bool _continueCondition = false;
-  bool _returnCondition = false;
-  bool _trace = false;
 
-  enum Flag { FLAG_TRUSTED = 0x01 };
+  enum Flag
+  {
+    FLAG_TRUSTED    = 0x01,
+    FLAG_BREAK      = 0x02,
+    FLAG_CONTINUE   = 0x04,
+    FLAG_RETURN     = 0x08,
+    FLAG_TRACE      = 0x10,
+  };
   uint8_t _flags = 0;
+
   uint8_t _recursion = 0;
 
   std::chrono::steady_clock::time_point _ts_init;

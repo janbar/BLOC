@@ -108,7 +108,7 @@ Context * Context::clone() const
 {
   Context * other = new Context(::fileno(_sout), ::fileno(_serr));
   /* copy flags */
-  other->_flags = _flags;
+  other->trusted(trusted());
   /* clone table of symbols */
   other->_storage_pool.reserve(_storage_pool.size());
   for (const MemorySlot& e : _storage_pool)
@@ -122,7 +122,7 @@ Context * Context::clone(int fd_out, int fd_err) const
 {
   Context * other = new Context(fd_out, fd_err);
   /* copy flags */
-  other->_flags = _flags;
+  other->trusted(trusted());
   /* clone table of symbols */
   other->_storage_pool.reserve(_storage_pool.size());
   for (const MemorySlot& e : _storage_pool)
@@ -151,7 +151,7 @@ void Context::purge()
   _storage_pool.clear();
 
   /* reset trace mode */
-  _trace = false;
+  trace(false);
 
   /* clear parsing state */
   if (_symbol_recovery)
@@ -398,6 +398,18 @@ void Context::onRuntimeError()
     unstackControl();
   /* purge temporary allocations */
   purgeWorkingMemory();
+}
+
+/**************************************************************************/
+/* Trace                                                                  */
+/**************************************************************************/
+
+void Context::trace(bool b)
+{
+  if (b)
+    _flags |= FLAG_TRACE;
+  else
+    _flags &= ~(FLAG_TRACE);
 }
 
 /**************************************************************************/
