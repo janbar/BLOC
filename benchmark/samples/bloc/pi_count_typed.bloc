@@ -1,0 +1,10 @@
+$c = 0;
+$limit = 0;
+for I in 2 to 1000000 loop
+    $limit = int(sqrt(I) + 1);
+    for J in 2 to $limit loop
+        if (I % J) == 0 then break; end if;
+    end loop;
+    if J > sqrt(I) then $c = $c + 1; end if;
+end loop;
+print $c;

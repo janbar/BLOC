@@ -1,0 +1,9 @@
+L = 1.8e-3; C = 14e-6; R = 8.0; acc = 0.0;
+for k in 1 to 200000 loop
+    F = 31.5 + (k % 1000);
+    ZC = 1.0 / (2.0 * pi * F * C * ii);
+    ZL = 2.0 * pi * F * L * ii;
+    Z = ZL + (R * ZC / (R + ZC));
+    acc = acc + imag(Z);
+end loop;
+print int(acc);

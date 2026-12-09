@@ -1,0 +1,10 @@
+s = "";
+for i in 1 to 20000 loop
+    s.concat("BLOC_lang_test_");
+    if (i % 100) == 0 then
+        pos = strpos(s, "test", strlen(s) - 30);
+        sub = substr(s, pos, 4);
+        s.concat(upper(sub));
+    end if;
+end loop;
+print strlen(s);

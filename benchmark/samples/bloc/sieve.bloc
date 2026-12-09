@@ -1,0 +1,17 @@
+N = 1000000;
+primes = tab(N + 1, true);
+primes.put(0, false);
+primes.put(1, false);
+limit = int(sqrt(N));
+for i in 2 to limit loop
+    if primes.at(i) then
+        for j in (i * i) to N step i loop
+            primes.put(j, false);
+        end loop;
+    end if;
+end loop;
+count = 0;
+forall p in primes loop
+    if p then count = count + 1; end if;
+end loop;
+print count;

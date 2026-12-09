@@ -1,0 +1,7 @@
+rec = tup(10, 20.5, "BLOC", true);
+acc = 0.0;
+for i in 1 to 1000000 loop
+    acc = acc + rec@1 + rec@2;
+    rec.set@1(rec@1 + 1);
+end loop;
+print int(acc);

@@ -1,0 +1,6 @@
+function fib(n : integer) return integer is
+begin
+    if n < 2 then return n; end if;
+    return fib(n - 1) + fib(n - 2);
+end;
+print fib(32);
