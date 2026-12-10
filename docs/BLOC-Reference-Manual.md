@@ -546,11 +546,11 @@ The printed values are human readable text, depending of expression type.
 
 ## Put Statement
 
-The **put** statement writes out the string value of expression(s). Expressions are chained by spaces.
+The **put** statement writes out the value of expression(s). Expressions are chained by spaces.
 
 **stat ::= put [expr {expr}] ;**
 
-Only *boolean*, *integer*, *decimal*, and *string* expression can be written out. All other types must be converted first, i.e using built-in function **str**.
+Only *boolean*, *integer*, *decimal*, *string*, and *bytes* expression can be written out. All other types must be converted first, i.e using built-in function **str**.
 
 ## Raise Statement
 
