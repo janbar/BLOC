@@ -282,6 +282,8 @@ public:
 
   size_t allocationCount() const { return _temporary_storage.count(); }
 
+  void deallocate(size_t hwm) { _temporary_storage.free(hwm); }
+
   /**
    * Purge temporary storage allocated by a standalone expression or statement.
    * Unlike running Executable where purging is performed after completion or
@@ -447,7 +449,7 @@ private:
   /* temporary pool */
   class Pool
   {
-    unsigned wm = 0;
+    size_t wm = 0;
     std::vector<Value*> pool;
   public:
     Pool() { }
@@ -478,6 +480,7 @@ private:
     }
     size_t count() const { return wm; }
     size_t reserved() const { return pool.size(); }
+    void free(size_t hwm) { if (hwm < wm) wm = hwm; }
   };
 
   Pool _temporary_storage;

@@ -42,8 +42,12 @@ Value& TABExpression::value(Context & ctx) const
 
   Collection * tab = nullptr;
   Type item_type;
+  size_t wm = ctx.allocationCount();
   do
   {
+    /* trace: freeing allocations before the last iteration allows
+     * to track the allocation count for one iteration */
+    ctx.deallocate(wm);
     Value& a1 = _args[1]->value(ctx); /* execute expression */
     if (tab == nullptr)
     {
