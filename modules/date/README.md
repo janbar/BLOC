@@ -22,7 +22,6 @@ date() is default contructor
 
 date(string)
 Build a new calendar from the given ISO date or time string.
-Passing an empty string or null, it provides POSIX epoch.
 
 date(object)
 Build a new calendar as a copy of the given one.
