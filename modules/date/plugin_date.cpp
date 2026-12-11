@@ -72,8 +72,7 @@ static PLUGIN_TYPE ctor_3_args[]  = {
 static PLUGIN_CTOR ctors[] =
 {
   { 0,      1,  ctor_0_args,
-          "Build a new calendar from the given ISO date or time string."
-          "\nPassing an empty string or null, it provides POSIX epoch."},
+          "Build a new calendar from the given ISO date or time string." },
   { 1,      1,  ctor_1_args,
           "Build a new calendar as a copy of the given one." },
   { 2,      2,  ctor_2_args,
