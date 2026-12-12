@@ -28,11 +28,11 @@ All pointers returned by the API are owned by the caller unless the function doc
   -  BOOLEAN
   -  INTEGER
   -  NUMERIC
+  -  POINTER
   -  LITERAL
   -  COMPLEX
   -  TABCHAR
   -  ROWTYPE
-  -  POINTER
   -  IMAGINARY
 
 - **`bloc_type`** : The structure represents the type of value
