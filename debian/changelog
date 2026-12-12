@@ -1,4 +1,7 @@
-bloc (3.1) UNRELEASED; urgency=low
+bloc (3.2) UNRELEASED; urgency=low
+
+  [ janbar ]
+  * Release 3.2.0
 
   [ janbar ]
   * Release 3.1.0

@@ -3,7 +3,7 @@
 #
 
 Name:           BLOC
-Version:        3.1.1
+Version:        3.2.0
 Release:        0
 Summary:        A modular interpreter based on PL syntax
 License:        GPL-3.0-or-later
