@@ -31,7 +31,9 @@
 #include "value.h"
 #include "debug.h"
 
-#define to_bool(a) (a == bloc_true ? true : false)
+#define to_bool(a) ((a) == bloc_true ? true : false)
+#define to_sno(id) ((id)+1)
+#define to_sid(no) ((no)-1)
 
 static struct { const char * msg; int no; } bloc_error = { "", 0 };
 
@@ -122,30 +124,31 @@ bloc_ctx_purge(bloc_context *ctx)
   reinterpret_cast<bloc::Context*>(ctx)->purge();
 }
 
-bloc_symbol*
+bloc_symbol
 bloc_ctx_register_symbol(bloc_context *ctx, const char *name, bloc_type type)
 {
   bloc::Type t((bloc::Type::TypeMajor)type.major, 0, type.ndim);
   try
   {
     bloc::Symbol& s = reinterpret_cast<bloc::Context*>(ctx)->registerSymbol(name, t);
-    return reinterpret_cast<bloc_symbol*>(&s);
+    return to_sno(s.id());
   }
   catch (bloc::ParseError& pe)
   {
     bloc_error_set(pe.what(), pe.no);
-    return nullptr;
+    return 0;
   }
 }
 
 bloc_bool
-bloc_ctx_store_variable(bloc_context *ctx, const bloc_symbol *symbol, bloc_value *v)
+bloc_ctx_store_variable(bloc_context *ctx, bloc_symbol symbol, bloc_value *v)
 {
+  if (!symbol)
+    return bloc_false;
   try
   {
     reinterpret_cast<bloc::Context*>(ctx)->storeVariable(
-            reinterpret_cast<const bloc::Symbol*>(symbol)->id(),
-            std::move(*reinterpret_cast<bloc::Value*>(v)));
+            to_sid(symbol), std::move(*reinterpret_cast<bloc::Value*>(v)));
     return bloc_true;
   }
   catch (bloc::RuntimeError& re)
@@ -155,17 +158,22 @@ bloc_ctx_store_variable(bloc_context *ctx, const bloc_symbol *symbol, bloc_value
   }
 }
 
-bloc_symbol*
+bloc_symbol
 bloc_ctx_find_symbol(bloc_context *ctx, const char *name)
 {
-  return reinterpret_cast<bloc_symbol*>(reinterpret_cast<bloc::Context*>(ctx)->findSymbol(name));
+  bloc::Symbol * s = reinterpret_cast<bloc::Context*>(ctx)->findSymbol(name);
+  if (s)
+    return to_sno(s->id());
+  return 0;
 }
 
 bloc_value*
-bloc_ctx_load_variable(bloc_context *ctx, const bloc_symbol *symbol)
+bloc_ctx_load_variable(bloc_context *ctx, bloc_symbol symbol)
 {
+  if (!symbol)
+    return nullptr;
   bloc::Value& v = reinterpret_cast<bloc::Context*>(ctx)->loadVariable(
-          reinterpret_cast<const bloc::Symbol*>(symbol)->id());
+          to_sid(symbol));
   return reinterpret_cast<bloc_value*>(&v);
 }
 

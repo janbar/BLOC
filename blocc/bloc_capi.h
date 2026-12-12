@@ -30,12 +30,17 @@ extern "C"
 #endif
 
 typedef struct bloc_context     bloc_context;
-typedef struct bloc_symbol      bloc_symbol;
 typedef struct bloc_expression  bloc_expression;
 typedef struct bloc_executable  bloc_executable;
 typedef struct bloc_value       bloc_value;
 typedef struct bloc_array       bloc_array;
 typedef struct bloc_row         bloc_row;
+
+/**
+ * The symbol representation
+ * 0 alias NULL is an unknown symbol
+ */
+typedef unsigned int            bloc_symbol;
 
 /**
  * The enumeration of scalar types.
@@ -207,9 +212,9 @@ bloc_ctx_purge(bloc_context *ctx);
  * @param ctx the context
  * @param name the symbol name
  * @param type the symbol type
- * @return pointer to the registered `bloc_symbol`, or NULL on error
+ * @return the registered `bloc_symbol`, or 0 alias NULL on error
  */
-LIBBLOC_API bloc_symbol*
+LIBBLOC_API bloc_symbol
 bloc_ctx_register_symbol(bloc_context *ctx, const char *name, bloc_type type);
 
 /**
@@ -223,15 +228,15 @@ bloc_ctx_register_symbol(bloc_context *ctx, const char *name, bloc_type type);
  * @return `bloc_true` on success, `bloc_false` on failure
  */
 LIBBLOC_API bloc_bool
-bloc_ctx_store_variable(bloc_context *ctx, const bloc_symbol *symbol, bloc_value *v);
+bloc_ctx_store_variable(bloc_context *ctx, bloc_symbol symbol, bloc_value *v);
 
 /**
  * Lookup a symbol by name in the given context.
  * @param ctx the context
  * @param name the symbol name to find
- * @return pointer to the `bloc_symbol` if found, otherwise NULL
+ * @return the `bloc_symbol` if found, otherwise 0 alias NULL
  */
-LIBBLOC_API bloc_symbol*
+LIBBLOC_API bloc_symbol
 bloc_ctx_find_symbol(bloc_context *ctx, const char *name);
 
 /**
@@ -243,7 +248,7 @@ bloc_ctx_find_symbol(bloc_context *ctx, const char *name);
  * @return pointer to a `bloc_value` associated with the symbol
  */
 LIBBLOC_API bloc_value*
-bloc_ctx_load_variable(bloc_context *ctx, const bloc_symbol *symbol);
+bloc_ctx_load_variable(bloc_context *ctx, bloc_symbol symbol);
 
 /**
  * Enable or disable tracing for the context.

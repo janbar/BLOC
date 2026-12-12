@@ -1,7 +1,7 @@
 BLOC C API
 ==========
 
-2026-07
+2026-12
 
 This document summarizes the public C API exposed in `blocc/bloc_capi.h`.
 
@@ -16,7 +16,6 @@ All pointers returned by the API are owned by the caller unless the function doc
 ## Types
 
 - **`bloc_context`** : opaque runtime context
-- **`bloc_symbol`**  : opaque symbol representation
 - **`bloc_expression`** : opaque parsed expression
 - **`bloc_executable`** : opaque parsed executable/script
 - **`bloc_value`** : opaque typed value container
@@ -34,6 +33,10 @@ All pointers returned by the API are owned by the caller unless the function doc
   -  TABCHAR
   -  ROWTYPE
   -  IMAGINARY
+
+- **`bloc_symbol`**  : The symbol representation
+
+  *0 alias NULL is an unknown symbol*
 
 - **`bloc_type`** : The structure represents the type of value
 
@@ -118,21 +121,21 @@ All pointers returned by the API are owned by the caller unless the function doc
   Clone an existing context for thread processing, or repeating processing.
   The new context uses the given file IO.
 
-- **`bloc_symbol* bloc_ctx_register_symbol(bloc_context *ctx, const char *name, bloc_type type);`**
+- **`bloc_symbol bloc_ctx_register_symbol(bloc_context *ctx, const char *name, bloc_type type);`**
 
-  Register a symbol in the context's symbol table. The returned `bloc_symbol*` is owned by the library.
+  Register a symbol in the context's symbol table. Returns a valid `bloc_symbol` on success, else 0 alias NULL.
 
-- **`bloc_bool bloc_ctx_store_variable(bloc_context *ctx, const bloc_symbol *symbol, bloc_value *v);`**
+- **`bloc_bool bloc_ctx_store_variable(bloc_context *ctx, bloc_symbol symbol, bloc_value *v);`**
 
   Store a value in a previously registered symbol. Returns `bloc_true` on success. If the value is allocated dynamically, the payload is moved into the symbol; Otherwise it is copied. The value pointed to by `v` remains owned by the caller, and it must be freed if needed.
 
-- **`bloc_symbol* bloc_ctx_find_symbol(bloc_context *ctx, const char *name);`**
+- **`bloc_symbol bloc_ctx_find_symbol(bloc_context *ctx, const char *name);`**
 
-  Find a symbol by name; returns NULL if not found. The returned `bloc_symbol*` is owned by the library.
+  Find a symbol by name; returns 0 alias NULL if not found.
 
-- **`bloc_value* bloc_ctx_load_variable(bloc_context *ctx, const bloc_symbol *symbol);`**
+- **`bloc_value* bloc_ctx_load_variable(bloc_context *ctx, bloc_symbol symbol);`**
 
-  Load the value associated with a symbol. The returned `bloc_value*`  is owned by the library and must not be freed.
+  Load the value associated with a symbol. The returned `bloc_value*` is owned by the library and must not be freed.
 
 - **`void bloc_ctx_enable_trace(bloc_context *ctx, bloc_bool yesno);`**
 

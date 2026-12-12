@@ -20,7 +20,7 @@ int main(int argc, char** argv)
 
   {
     bloc_value * tmp_a = bloc_create_boolean(bloc_true);
-    bloc_symbol * sym_a = bloc_ctx_register_symbol(ctx, "B", bloc_value_type(tmp_a));
+    bloc_symbol sym_a = bloc_ctx_register_symbol(ctx, "B", bloc_value_type(tmp_a));
     bloc_ctx_store_variable(ctx, sym_a, tmp_a);
     bloc_free_value(tmp_a);
 
@@ -33,7 +33,7 @@ int main(int argc, char** argv)
 
   {
     bloc_value * tmp_a = bloc_create_integer(123456789);
-    bloc_symbol * sym_a = bloc_ctx_register_symbol(ctx, "I", bloc_value_type(tmp_a));
+    bloc_symbol sym_a = bloc_ctx_register_symbol(ctx, "I", bloc_value_type(tmp_a));
     bloc_ctx_store_variable(ctx, sym_a, tmp_a);
     bloc_free_value(tmp_a);
 
@@ -46,7 +46,7 @@ int main(int argc, char** argv)
 
   {
     bloc_value * tmp_a = bloc_create_numeric(1.23456);
-    bloc_symbol * sym_a = bloc_ctx_register_symbol(ctx, "N", bloc_value_type(tmp_a));
+    bloc_symbol sym_a = bloc_ctx_register_symbol(ctx, "N", bloc_value_type(tmp_a));
     bloc_ctx_store_variable(ctx, sym_a, tmp_a);
     bloc_free_value(tmp_a);
 
@@ -59,7 +59,7 @@ int main(int argc, char** argv)
 
   {
     bloc_value * tmp_a = bloc_create_literal("abcdefgh");
-    bloc_symbol * sym_a = bloc_ctx_register_symbol(ctx, "L", bloc_value_type(tmp_a));
+    bloc_symbol sym_a = bloc_ctx_register_symbol(ctx, "L", bloc_value_type(tmp_a));
     bloc_ctx_store_variable(ctx, sym_a, tmp_a);
     bloc_free_value(tmp_a);
 
@@ -73,7 +73,7 @@ int main(int argc, char** argv)
   {
     char raw[8] = { 65, 0, 67, 0, 69, 0, 71, 127 };
     bloc_value * tmp_a = bloc_create_tabchar(raw, sizeof(raw));
-    bloc_symbol * sym_a = bloc_ctx_register_symbol(ctx, "L", bloc_value_type(tmp_a));
+    bloc_symbol sym_a = bloc_ctx_register_symbol(ctx, "L", bloc_value_type(tmp_a));
     bloc_ctx_store_variable(ctx, sym_a, tmp_a);
     bloc_free_value(tmp_a);
 
@@ -93,7 +93,7 @@ int main(int argc, char** argv)
   {
     bloc_pair p = { 1.23456, -6.54321 };
     bloc_value * tmp_a = bloc_create_imaginary(p);
-    bloc_symbol * sym_a = bloc_ctx_register_symbol(ctx, "C", bloc_value_type(tmp_a));
+    bloc_symbol sym_a = bloc_ctx_register_symbol(ctx, "C", bloc_value_type(tmp_a));
     bloc_ctx_store_variable(ctx, sym_a, tmp_a);
     bloc_free_value(tmp_a);
 
@@ -133,7 +133,7 @@ int main(int argc, char** argv)
   {
     bloc_ctx_purge(ctx);
     bloc_value * tmp_1 = bloc_create_integer(100);
-    bloc_symbol * sym_1 = bloc_ctx_register_symbol(ctx, "$1", bloc_value_type(tmp_1));
+    bloc_symbol sym_1 = bloc_ctx_register_symbol(ctx, "$1", bloc_value_type(tmp_1));
     bloc_ctx_store_variable(ctx, sym_1, tmp_1);
     bloc_free_value(tmp_1);
 
@@ -288,7 +288,7 @@ int main(int argc, char** argv)
     {
       if (bloc_execute(x))
       {
-        bloc_symbol * a = bloc_ctx_find_symbol(ctx, "A");
+        bloc_symbol a = bloc_ctx_find_symbol(ctx, "A");
         if (!a)
           printf("ERROR: Symbol A not found\n");
         else
