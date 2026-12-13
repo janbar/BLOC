@@ -201,11 +201,11 @@ Executable * FORALLStatement::parse_clause(Parser& p, Context& ctx, FORALLStatem
   ctx.execBegin(rof);
   std::list<const Statement*> statements;
   /* get symbol non-const */
-  Symbol& vt = ctx.getSymbol(rof->_var->symbolId());
+  unsigned vt = rof->_var->symbolId();
   /* iterator must be protected against type change */
-  bool safety_vt_bak = vt.safety();
-  bool locked_vt_bak = vt.locked();
-  vt.safety(true);
+  bool safety_vt_bak = ctx.getSymbol(vt).safety();
+  bool locked_vt_bak = ctx.getSymbol(vt).locked();
+  ctx.getSymbol(vt).safety(true);
   /* fetched expression must be protected against change */
   bool locked_ex_bak = false;
   unsigned sid = rof->_exp->symbolId();
@@ -215,7 +215,7 @@ Executable * FORALLStatement::parse_clause(Parser& p, Context& ctx, FORALLStatem
     locked_ex_bak = es.locked();
     es.locked(true);
     /* iterator inherits constness of the target */
-    vt.locked(locked_ex_bak);
+    ctx.getSymbol(vt).locked(locked_ex_bak);
   }
   try
   {
@@ -243,8 +243,8 @@ Executable * FORALLStatement::parse_clause(Parser& p, Context& ctx, FORALLStatem
     // cleanup
     if (sid != Expression::nid)
       ctx.getSymbol(sid).locked(locked_ex_bak);
-    vt.safety(safety_vt_bak);
-    vt.locked(locked_vt_bak);
+    ctx.getSymbol(vt).safety(safety_vt_bak);
+    ctx.getSymbol(vt).locked(locked_vt_bak);
     ctx.execEnd();
     for (auto ss : statements)
       delete ss;
@@ -252,8 +252,8 @@ Executable * FORALLStatement::parse_clause(Parser& p, Context& ctx, FORALLStatem
   }
   if (sid != Expression::nid)
     ctx.getSymbol(sid).locked(locked_ex_bak);
-  vt.safety(safety_vt_bak);
-  vt.locked(locked_vt_bak);
+  ctx.getSymbol(vt).safety(safety_vt_bak);
+  ctx.getSymbol(vt).locked(locked_vt_bak);
   ctx.execEnd();
   return new Executable(ctx, statements);
 }
@@ -275,8 +275,8 @@ FORALLStatement * FORALLStatement::parse(Parser& p, Context& ctx)
       /* the variable, which will point to the fetched value, cannot already be
        * used by a running iteration i.e in parent loop; typically a protected
        * symbol can mean such a case */
-      const Symbol * s = ctx.findSymbol(vname);
-      if (s && s->safety())
+      const Symbol * sym = ctx.findSymbol(vname);
+      if (sym && sym->safety())
         throw ParseError(EXC_PARSE_OTHER_S, "Cannot use a protected symbol as iterator variable.", t);
     }
     t = p.pop();

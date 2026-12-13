@@ -184,10 +184,10 @@ Executable * FORStatement::parse_clause(Parser& p, Context& ctx, FORStatement * 
   ctx.execBegin(rof);
   std::list<const Statement*> statements;
   /* get symbol non-const */
-  Symbol& vt = ctx.getSymbol(rof->_var->symbolId());
+  unsigned vt = rof->_var->symbolId();
   /* iterator must be protected against type change */
-  bool safety_bak = vt.safety();
-  vt.safety(true);
+  bool safety_bak = ctx.getSymbol(vt).safety();
+  ctx.getSymbol(vt).safety(true);
   try
   {
     bool end = false;
@@ -212,13 +212,13 @@ Executable * FORStatement::parse_clause(Parser& p, Context& ctx, FORStatement * 
   catch (ParseError& pe)
   {
     // cleanup
-    vt.safety(safety_bak);
+    ctx.getSymbol(vt).safety(safety_bak);
     ctx.execEnd();
     for (auto ss : statements)
       delete ss;
     throw;
   }
-  vt.safety(safety_bak);
+  ctx.getSymbol(vt).safety(safety_bak);
   ctx.execEnd();
   return new Executable(ctx, statements);
 }
