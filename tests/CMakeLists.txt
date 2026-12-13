@@ -42,6 +42,7 @@ unittest_project(NAME test_function SOURCES test_function.cpp TARGET runner bloc
 unittest_project(NAME test_member_expression SOURCES test_member_expression.cpp TARGET runner blocc)
 unittest_project(NAME test_clone SOURCES test_clone.cpp TARGET runner blocc)
 unittest_project(NAME test_function_nocopy SOURCES test_function_nocopy.cpp TARGET runner blocc)
+unittest_project(NAME test_invalidate_symbol SOURCES test_invalidate_symbol.cpp TARGET runner blocc)
 
 add_executable(test_c_api test_c_api.c)
 add_dependencies(test_c_api blocc)
