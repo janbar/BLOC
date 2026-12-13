@@ -347,6 +347,11 @@ void Context::dumpFunctors()
         fputs(":", _sout);
         fputs(p.type().typeName().c_str(), _sout);
       }
+      if (p.nocopy())
+      {
+        fputc(' ', _sout);
+        fputs(Statement::KEYWORDS[Statement::STMT_NOCOPY], _sout);
+      }
       n = true;
     }
     fputs(") returns ", _sout);
