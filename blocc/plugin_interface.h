@@ -24,7 +24,7 @@ extern "C"
 {
 #endif
 
-#define PLUGIN_VERSION  261203
+#define PLUGIN_VERSION  261214
 
   typedef void* PLUGIN_HANDLE;
 
