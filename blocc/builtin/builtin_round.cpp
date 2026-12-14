@@ -59,13 +59,13 @@ Value& ROUNDExpression::value(Context & ctx) const
       if (val.isNull())
         v = Value(Value::type_numeric);
       else
-        v = Value(Numeric(std::floor(Numeric(*val.integer()) + 0.5)));
+        v = Value(Numeric(std::round(Numeric(*val.integer()))));
       break;
     case Type::NUMERIC:
       if (val.isNull())
         return val;
       else
-        v = Value(Numeric(std::floor(*val.numeric() * d + 0.5) / d));
+        v = Value(Numeric(std::round(*val.numeric() * d) / d));
       break;
     case Type::IMAGINARY:
       if (val.isNull())
@@ -73,7 +73,7 @@ Value& ROUNDExpression::value(Context & ctx) const
       else
       {
         Imaginary z = *val.imaginary();
-        v = Value(new Imaginary{std::floor(z.a * d + 0.5) / d, std::floor(z.b * d + 0.5) / d});
+        v = Value(new Imaginary{std::round(z.a * d) / d, std::round(z.b * d) / d});
       }
       break;
     default:
@@ -93,13 +93,13 @@ Value& ROUNDExpression::value(Context & ctx) const
       if (val.isNull())
         v = Value(Value::type_numeric);
       else
-        v = Value(Numeric(std::floor(Numeric(*val.integer()) + 0.5)));
+        v = Value(Numeric(std::round(Numeric(*val.integer()))));
       break;
     case Type::NUMERIC:
       if (val.isNull())
         return val;
       else
-        v = Value(Numeric(std::floor(*val.numeric() + 0.5)));
+        v = Value(Numeric(std::round(*val.numeric())));
       break;
     case Type::IMAGINARY:
       if (val.isNull())
@@ -107,7 +107,7 @@ Value& ROUNDExpression::value(Context & ctx) const
       else
       {
         Imaginary z = *val.imaginary();
-        v = Value(new Imaginary{std::floor(z.a + 0.5), std::floor(z.b + 0.5)});
+        v = Value(new Imaginary{std::round(z.a), std::round(z.b)});
       }
       break;
     default:
