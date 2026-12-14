@@ -32,6 +32,7 @@ struct PLUGGED_MODULE
   PLUGIN_INTERFACE interface;
   plugin::PluginBase* instance;
   void* dlhandle;
+  DLSYM_BRIEF brief;
 };
 
 class PluginManager

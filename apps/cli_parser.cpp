@@ -106,8 +106,8 @@ static void output_cli(bloc::Context& ctx);
 static bool path_valid(const std::string& path);
 static void print_table(const std::set<std::string>& list, int colw, int coln);
 static void print_btml(const void * buf, unsigned len);
-static void describe_module(unsigned type_id);
-static void print_help(const std::string& what);
+static void describe_module(const std::string& lang, unsigned type_id);
+static void print_help(const std::string& lang, const std::string& what);
 static int cli_cmd(bloc::Parser& p, bloc::Context& ctx, std::list<const bloc::Statement*>& statements);
 
 static breaker_t g_breaker;
@@ -665,16 +665,17 @@ static void print_btml(const void * buf, unsigned len)
     PRINTBUF(NORM, sizeof(NORM), STDOUT);
 }
 
-static void describe_module(unsigned type_id)
+static void describe_module(const std::string& lang, unsigned type_id)
 {
   char buf[80];
   const bloc::PLUGGED_MODULE& plug = bloc::PluginManager::instance().plugged(type_id);
   print_btml("\n$$CONSTRUCTORS$$\n\n", UINT16_MAX);
   snprintf(buf, sizeof(buf), "$$%s$$", plug.interface.name);
   print_btml(buf, sizeof(buf));
-  PRINT("() is default contructor\n\n");
+  PRINT("()\n");
   for (unsigned i = 0; i < plug.interface.ctors_count; ++i)
   {
+    PRINT("\n");
     snprintf(buf, sizeof(buf), "$$%s$$", plug.interface.name);
     print_btml(buf, sizeof(buf));
     PRINT("(");
@@ -686,13 +687,17 @@ static void describe_module(unsigned type_id)
       PRINT(t.typeName().c_str());
     }
     PRINT(")\n");
-    if (plug.interface.ctors[i].brief)
-      PRINTF("%s\n", plug.interface.ctors[i].brief);
-    PRINT("\n");
+    if (plug.brief && plug.interface.ctors[i].brief)
+    {
+      const unsigned char* pb;
+      unsigned pl = plug.brief(lang.c_str(), plug.interface.ctors[i].brief, &pb);
+      print_btml(pb, pl);
+    }
   }
-  print_btml("\n$$METHODS$$\n\n", UINT16_MAX);
+  print_btml("\n$$METHODS$$\n", UINT16_MAX);
   for (unsigned i = 0; i < plug.interface.method_count; ++i)
   {
+    PRINT("\n");
     snprintf(buf, sizeof(buf), "$$%s$$", plug.interface.methods[i].name);
     print_btml(buf, sizeof(buf));
     PRINT("(");
@@ -718,13 +723,17 @@ static void describe_module(unsigned type_id)
     bloc::Type t = bloc::plugin::make_type(plug.interface.methods[i].ret, type_id);
     PRINT(t.typeName().c_str());
     PRINT("\n");
-    if (plug.interface.methods[i].brief)
-      PRINTF("%s\n", plug.interface.methods[i].brief);
-    PRINT("\n");
+    if (plug.brief && plug.interface.methods[i].brief)
+    {
+      const unsigned char* pb;
+      unsigned pl = plug.brief(lang.c_str(), plug.interface.methods[i].brief, &pb);
+      print_btml(pb, pl);
+    }
   }
+  PRINT("\n");
 }
 
-static void print_help(const std::string& what)
+static void print_help(const std::string& lang, const std::string& what)
 {
   std::string w(what);
   std::transform(w.begin(), w.end(), w.begin(), ::tolower);
@@ -740,6 +749,7 @@ static void print_help(const std::string& what)
   }
   else if (g_msgdb->initialize())
   {
+    g_msgdb->setup(lang);
     /* break the search string for section name, and keyword */
     std::string ws;
     auto w2 = w.find(" : ", 0);
@@ -794,7 +804,7 @@ static void print_help(const std::string& what)
         /* search for external module */
         unsigned type_id = bloc::PluginManager::instance().findModuleTypeId(w);
         if (type_id > 0)
-          describe_module(type_id);
+          describe_module(lang, type_id);
         else
         {
           set_color(fgYELLOW); PRINT("Unknown keyword.\n"); reset_color();
@@ -1140,7 +1150,7 @@ static int cli_cmd(bloc::Parser& p, bloc::Context& ctx, std::list<const bloc::St
     while ((t = p.pop())->code == TOKEN_KEYWORD || t->code == ':')
       w.append(" ").append(t->text);
     if (!w.empty())
-      print_help(w);
+      print_help(ctx.language(), w);
     else
     {
       set_color(fgRED); PRINT("Not a keyword. type \"help\" for usage.\n"); reset_color();

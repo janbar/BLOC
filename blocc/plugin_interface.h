@@ -118,6 +118,21 @@ extern "C"
 
   typedef PLUGIN_HANDLE (*DLSYM_CREATE)();
   typedef int (*DLSYM_VERSION)();
+  typedef unsigned (*DLSYM_BRIEF)(const char*,const char*,const unsigned char**);
+
+  /**
+   * About documentation
+   */
+  typedef struct {
+    const char              *brief;
+    unsigned                text_len;
+    const unsigned char     *text;
+  } PLUGIN_BRIEF_ROW;
+
+  typedef struct {
+    const char              *lang;
+    const PLUGIN_BRIEF_ROW  *brief_table;
+  } PLUGIN_LANG_ROW;
 
 #ifdef __cplusplus
 }

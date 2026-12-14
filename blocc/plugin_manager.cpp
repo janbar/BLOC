@@ -183,6 +183,12 @@ unsigned PluginManager::registerModule(void* dlhandle)
     dlclose(dlhandle);
     return 0;
   }
+  DLSYM_BRIEF brief = (DLSYM_BRIEF)dlsym(dlhandle, "PLUGIN_brief");
+  if (!brief)
+  {
+    /* brief is optional */
+    DBG(DBG_DEBUG, "%s: %s\n", __FUNCTION__, dlerror());
+  }
 
   bloc::plugin::PluginBase * instance = static_cast<bloc::plugin::PluginBase*>(create());
   if (!instance)
@@ -196,6 +202,7 @@ unsigned PluginManager::registerModule(void* dlhandle)
   instance->declareInterface(&plug.interface);
   plug.instance = instance;
   plug.dlhandle = dlhandle;
+  plug.brief = brief;
   /* check for name conflict */
   if (findModuleTypeId(plug.interface.name) > 0)
   {
