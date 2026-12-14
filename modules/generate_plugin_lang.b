@@ -104,7 +104,7 @@ main.write("  const PLUGIN_LANG_ROW * p = plugin_lang;\n");
 main.write("  size_t lz = ::strlen(lang);\n");
 main.write("  while (p->lang)\n");
 main.write("  {\n");
-main.write("    if (::strncmp(p->lang, lang, lz) == 0)");
+main.write("    if (::strncmp(p->lang, lang, lz) == 0)\n");
 main.write("    {\n");
 main.write("      const PLUGIN_BRIEF_ROW * b = p->brief_table;\n");
 main.write("      size_t bz = ::strlen(brief);\n");
