@@ -19,7 +19,8 @@ extern "C" LIBBLOC_DLL_EXPORT unsigned PLUGIN_brief(
   size_t lz = ::strlen(lang);
   while (p->lang)
   {
-    if (::strncmp(p->lang, lang, lz) == 0)    {
+    if (::strncmp(p->lang, lang, lz) == 0)
+    {
       const PLUGIN_BRIEF_ROW * b = p->brief_table;
       size_t bz = ::strlen(brief);
       while (b->brief)
