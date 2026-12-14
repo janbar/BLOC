@@ -626,29 +626,5 @@ bool crypto::Handle::CBC_end_decrypt(bloc::TabChar& data)
   return true;
 }
 
-//unsigned CRYPTOPlugin::briefMessage(const char * lang, const char * brief, const unsigned char** msg)
-//{
-//  const MSGDB_LANG_ROW * p = msgdb_lang;
-//  size_t lz = ::strlen(lang);
-//  while (p->lang)
-//  {
-//    if (::strncmp(p->lang, lang, lz) == 0)
-//    {
-//      const MSGDB_BRIEF_ROW * b = p->brief_table;
-//      size_t bz = ::strlen(brief);
-//      while (b->brief)
-//      {
-//        if (::strncmp(b->brief, brief, bz) == 0)
-//        {
-//          *msg = b->text;
-//          return b->text_len;
-//        }
-//      }
-//      return 0;
-//    }
-//  }
-//  return 0;
-//}
-
 } /* namespace plugin */
 } /* namespace bloc */
