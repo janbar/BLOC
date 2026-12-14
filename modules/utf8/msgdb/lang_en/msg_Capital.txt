@@ -1,0 +1,1 @@
+Capitalize all words of the content.

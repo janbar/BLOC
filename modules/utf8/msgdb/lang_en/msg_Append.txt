@@ -1,0 +1,1 @@
+Appends a code point to the end.

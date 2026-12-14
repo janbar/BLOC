@@ -1,0 +1,2 @@
+Opens the file indicated by path and flags, and returns the system error
+number or 0 for success.

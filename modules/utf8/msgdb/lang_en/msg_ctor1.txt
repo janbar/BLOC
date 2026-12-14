@@ -1,0 +1,1 @@
+Build a new unicode string as a copy of the given one.

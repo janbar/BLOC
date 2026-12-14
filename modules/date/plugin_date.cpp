@@ -30,6 +30,8 @@
  */
 PLUGINCREATOR(DatePlugin)
 
+#include "plugin_lang.h"
+
 namespace bloc
 {
 namespace plugin
@@ -72,13 +74,13 @@ static PLUGIN_TYPE ctor_3_args[]  = {
 static PLUGIN_CTOR ctors[] =
 {
   { 0,      1,  ctor_0_args,
-          "Build a new calendar from the given ISO date or time string." },
+          "ctor0" },
   { 1,      1,  ctor_1_args,
-          "Build a new calendar as a copy of the given one." },
+          "ctor1" },
   { 2,      2,  ctor_2_args,
-          "Build a new calendar from the given string and format." },
+          "ctor2" },
   { 3,      1,  ctor_3_args,
-          "Build a new calendar from the given unix time." },
+          "ctor3" },
 };
 
 /**********************************************************************/
@@ -113,48 +115,45 @@ static PLUGIN_ARG trunc_args[]  = {
 static PLUGIN_METHOD methods[] =
 {
   { Format,     "format",       { "L", 0 },     1, format_args,
-          "Formats calendar time according to the directives in the given format"
-          "\nstring (ISO C), i.e \"%Y-%m-%d %H:%M:%S %Z\"." },
+          "Format" },
   { Unixtime,   "unixtime",     { "I", 0 },     0, nullptr,
-          "Converts calendar time to time since epoch." },
+          "Unixtime" },
   { Iso8601,    "iso8601",      { "L", 0 },     0, nullptr,
-          "Formats calendar time according to ISO8601 format string." },
+          "Iso8601" },
   { Iso8601utc, "iso8601utc",   { "L", 0 },     0, nullptr,
-          "Formats calendar time UTC according to ISO8601 format string." },
+          "Iso8601utc" },
   { Isodate,    "isodate",      { "L", 0 },     0, nullptr,
-          "Formats calendar according to ISO date format string." },
+          "Isodate" },
   { Difftime,   "difftime",     { "N", 0 },     1, diff_args,
-          "Computes the difference between times in seconds." },
+          "Difftime" },
   { Add,        "add",          { "O", 0 },     1, num_args,
-          "Add or remove day(s) to the calendar." },
+          "Add" },
   { Add_unit,   "add",          { "O", 0 },     2, add_args,
-          "Add or remove unit(s) to the calendar."
-          "\nUnit could by among second, minute, hour, day, month, or year." },
+          "Add_unit" },
   { Second,     "second",       { "I", 0 },     0, nullptr,
-          "Returns second of calendar." },
+          "Second" },
   { Minute,     "minute",       { "I", 0 },     0, nullptr,
-          "Returns minute of calendar." },
+          "Minute" },
   { Hour,       "hour",         { "I", 0 },     0, nullptr,
-          "Returns hour of calendar." },
+          "Hour" },
   { Day,        "day",          { "I", 0 },     0, nullptr,
-          "Returns day of calendar." },
+          "Day" },
   { Month,      "month",        { "I", 0 },     0, nullptr,
-          "Returns month of calendar." },
+          "Month" },
   { Year,       "year",         { "I", 0 },     0, nullptr,
-          "Returns year of calendar." },
+          "Year" },
   { Weekday,    "weekday",      { "I", 0 },     0, nullptr,
-          "Returns week day of calendar. Monday=1 ... Sunday=7." },
+          "Weekday" },
   { Yearday,    "yearday",      { "I", 0 },     0, nullptr,
-          "Returns year day of calendar." },
+          "Yearday" },
   { Trunc,      "trunc",        { "O", 0 },     0, nullptr,
-          "Truncate time to the calendar." },
+          "Trunc" },
   { Trunc_unit, "trunc",        { "O", 0 },     1, trunc_args,
-          "Truncate the calendar to a specific unit."
-          "\nUnit could by among minute, hour, day, month, or year." },
+          "Trunc_unit" },
   { String,     "string",       { "L", 0 },     0, nullptr,
-          "Formats calendar time according to ISO format string." },
+          "String" },
   { Stringutc,  "stringutc",    { "L", 0 },     0, nullptr,
-          "Formats calendar time UTC according to ISO format string." },
+          "Stringutc" },
 };
 
 /**

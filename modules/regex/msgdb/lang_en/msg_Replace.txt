@@ -1,0 +1,4 @@
+Replaces occurrences of the regular expression with formatted
+replacement string.
+1: target string
+2: the regex replacement format string

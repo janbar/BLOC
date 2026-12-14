@@ -1,0 +1,7 @@
+Set up standard window and draw box.
+1  : xmin
+2  : xmax
+3  : xymin
+4  : ymax
+5  : just
+6  : axis

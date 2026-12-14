@@ -1,0 +1,1 @@
+Return the header as table of tuple { name:string, type:string }.

@@ -1,0 +1,12 @@
+Write text inside the viewport of a 3D plot.
+1  : wx
+2  : wy
+3  : wz
+4  : dx
+5  : dy
+6  : dz
+7  : sx
+8  : sy
+9  : sz
+10 : just
+11 : text

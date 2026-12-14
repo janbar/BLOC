@@ -1,0 +1,6 @@
+Plot 3D surface plot.
+1  : x
+2  : y
+3  : z
+4  : 1=DRAW_LINEX 2=DRAW_LINEY
+5  : side

@@ -1,0 +1,2 @@
+Truncate the calendar to a specific unit.
+Unit could by among minute, hour, day, month, or year.

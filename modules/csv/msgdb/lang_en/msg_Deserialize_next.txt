@@ -1,0 +1,3 @@
+Processing a new line of an incomplete record.
+It returns FALSE when the record is complete, otherwise TRUE when it still
+needs more line.

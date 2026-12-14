@@ -1,0 +1,4 @@
+Opening a new database connection.
+1  : connect string
+2  : user
+3  : password

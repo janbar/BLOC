@@ -1,0 +1,2 @@
+Build a new handle for the given algorithm.
+A valid value is among $$AES-256$$, $$AES-192$$, $$AES-128$$.

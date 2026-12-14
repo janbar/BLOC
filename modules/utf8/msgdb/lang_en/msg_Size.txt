@@ -1,0 +1,1 @@
+Returns the count of code points contained in the unicode string.

@@ -1,0 +1,2 @@
+Set number of colors in cmap1.
+1  : ncol1

@@ -1,0 +1,1 @@
+Transliterates the content to an ASCII string.

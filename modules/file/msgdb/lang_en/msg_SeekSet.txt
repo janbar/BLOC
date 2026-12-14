@@ -1,0 +1,1 @@
+Moves the file position indicator to an absolute location in a file.

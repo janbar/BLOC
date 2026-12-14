@@ -1,0 +1,1 @@
+Sets autocommit mode on or off.

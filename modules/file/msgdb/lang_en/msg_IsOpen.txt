@@ -1,0 +1,1 @@
+Checks whether the file is open.

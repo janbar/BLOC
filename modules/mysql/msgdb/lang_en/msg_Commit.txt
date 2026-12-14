@@ -1,0 +1,1 @@
+Commits the current transaction, making its changes permanent.

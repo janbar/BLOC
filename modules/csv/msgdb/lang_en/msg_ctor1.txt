@@ -1,0 +1,3 @@
+Create a new CSV parser for the given format.
+1  : Code point of the field seperator
+2  : Code point of the data encapsulator

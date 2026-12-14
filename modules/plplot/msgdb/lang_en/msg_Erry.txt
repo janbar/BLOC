@@ -1,0 +1,4 @@
+Draw error bars in the y direction.
+1  : x
+2  : ymin
+3  : ymax

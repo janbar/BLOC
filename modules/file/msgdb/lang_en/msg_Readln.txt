@@ -1,0 +1,2 @@
+Reads a chunk of characters into the variable, ended by LF or limited by
+the size of the internal buffer. At EOF it returns FALSE else TRUE.

@@ -1,0 +1,1 @@
+Build a new regex as a copy of the given one.

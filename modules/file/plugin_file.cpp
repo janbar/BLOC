@@ -50,6 +50,8 @@
  */
 PLUGINCREATOR(FilePlugin)
 
+#include "plugin_lang.h"
+
 namespace bloc
 {
 namespace plugin
@@ -72,13 +74,7 @@ static PLUGIN_TYPE ctor_0_args[]  = {
 static PLUGIN_CTOR ctors[] =
 {
   { 0,      2,  ctor_0_args,
-          "Open file for the given filename, and flags:"
-          "\nr or rb    Open file for reading."
-          "\nw or wb    Truncate to zero length or create file for writing"
-          "\na or ab    Append, open or create file for writing at end-of-file"
-          "\nr+ or rb+  Open file for update (reading and writing)"
-          "\nw+ or wb+  Truncate to zero length or create file for update"
-          "\na+ or ab+  Append, open or create file for update, writing at end-of-file"
+          "ctor0"
    },
 };
 
@@ -132,66 +128,54 @@ static PLUGIN_ARG read_b_args[]   = {
 static PLUGIN_METHOD methods[] =
 {
   { Close,    "close",      { "B", 0 },     0, nullptr,
-          "Close the file handle." },
+          "Close" },
   { Open,     "open",       { "I", 0 },     2, string2_args,
-          "Opens the file indicated by path and flags, and returns the system error"
-          "\nnumber or 0 for success." },
+          "Open" },
   { Write_S,  "write",      { "I", 0 },     1, string1_args,
-          "Writes string, and returns the number of character written successfully." },
+          "Write_S" },
   { Write_B,  "write",      { "I", 0 },     1, raw_args,
-          "Writes bytes, and returns the number of byte written successfully." },
+          "Write_B" },
   { Flush,    "flush",      { "B", 0 },     0, nullptr,
-          "Synchronizes output stream with the file." },
+          "Flush" },
   { Readln,   "readln",     { "B", 0 },     1, readln_args,
-          "Reads a chunk of characters into the variable, ended by LF or limited by"
-          "\nthe size of the internal buffer. At EOF it returns FALSE else TRUE.", },
+          "Readln", },
   { Read_S,   "read",       { "I", 0 },     2, read_s_args,
-          "Reads up to count characters into the variable, and returns the number of"
-          "\ncharacter read successfully." },
+          "Read_S" },
   { Read_B,   "read",       { "I", 0 },     2, read_b_args,
-          "Reads up to count bytes into the variable, and returns the number of byte"
-          "\nread successfully." },
+          "Read_B" },
   { SeekSet,  "seekset",    { "I", 0 },     1, int_args,
-          "Moves the file position indicator to an absolute location in a file." },
+          "SeekSet" },
   { SeekCur,  "seekcur",    { "I", 0 },     1, int_args,
-          "Moves the file position indicator from the current file position." },
+          "SeekCur" },
   { SeekEnd,  "seekend",    { "I", 0 },     1, int_args,
-          "Moves the file position indicator from the end of the file." },
+          "SeekEnd" },
   { Position, "position",   { "I", 0 },     0, nullptr,
-          "Returns the file position indicator." },
+          "Position" },
   { IsOpen,   "isopen",     { "B", 0 },     0, nullptr,
-          "Checks whether the file is open." },
+          "IsOpen" },
   { Mode,     "mode",       { "L", 0 },     0, nullptr,
-          "Returns open flags of the file." },
+          "Mode" },
   { Filename, "filename",   { "L", 0 },     0, nullptr,
-          "Returns filename of the file." },
+          "Filename" },
   { FDirname, "dirname",    { "L", 0 },     0, nullptr,
-          "Returns the dirname of the file." },
+          "FDirname" },
   { FBasename,  "basename",  { "L", 0 },    0, nullptr,
-          "Returns the basename of the file." },
+          "FBasename" },
   { FStat,    "stat",       { "IILI", 0 },   0, nullptr,
-          "Returns a tuple containing basic informations about the file:"
-          "\n{ Type, Size, Absolute Path, CTime }"
-          "\nType: 0=Invalid, 1=Regular, 2=Directory, 3=Other"
-          "\nSize: file size in byte" },
+          "FStat" },
   //
   // global methods
   //
   { Stat,     "stat",       { "IILI", 0 },   1, string1_args,
-          "Returns a tuple containing basic informations about the given path:"
-          "\n{ Type, Size, Absolute Path, CTime }"
-          "\nType: 0=Invalid, 1=Regular, 2=Directory, 3=Other"
-          "\nSize: file size in byte" },
+          "Stat" },
   { Dir,      "dir",        { "IILI", 1 },    1, string1_args,
-          "Returns the entry list of a directory: [{ Type, Size, Name, CTime }]"
-          "\nType: 1=Regular, 2=Directory, 3=Other"
-          "\nSize: file size in byte" },
+          "Dir" },
   { Separator, "separator", { "L", 0 },      0, nullptr,
-          "Returns the file separator character." },
+          "Separator" },
   { Dirname, "dirname",     { "L", 0 },      1, string1_args,
-          "Returns the dirname of the given path." },
+          "Dirname" },
   { Basename,  "basename",  { "L", 0 },      1, string1_args,
-          "Returns the basename of the given path." },
+          "Basename" },
 };
 
 /**

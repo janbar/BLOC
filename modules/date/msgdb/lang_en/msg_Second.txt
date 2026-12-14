@@ -1,0 +1,1 @@
+Returns second of calendar.

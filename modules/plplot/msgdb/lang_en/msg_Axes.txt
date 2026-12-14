@@ -1,0 +1,9 @@
+Draw a box with axes, etc. with arbitrary origin.
+1  : x0
+2  : y0
+3  : xopt
+4  : xtick
+5  : nxsub
+6  : yopt
+7  : ytick
+8  : nysub

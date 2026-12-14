@@ -1,0 +1,5 @@
+Plot a glyph at the specified 3D points.
+1  : x
+2  : y
+3  : z
+4  : code

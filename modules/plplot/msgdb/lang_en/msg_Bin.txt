@@ -1,0 +1,4 @@
+Plot a histogram from binned data.
+1  : x
+2  : y
+3  : center

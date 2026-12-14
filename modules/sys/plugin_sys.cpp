@@ -40,6 +40,8 @@ extern "C" { extern char **environ; }
  */
 PLUGINCREATOR(SYSPlugin)
 
+#include "plugin_lang.h"
+
 namespace bloc
 {
 namespace plugin
@@ -98,29 +100,17 @@ static PLUGIN_ARG sleep_args[]  = {
 static PLUGIN_METHOD methods[] =
 {
   { Exec0,        "exec",             { "B", 0 },     1, exec0_args,
-          "Execute a system command or a block of commands." },
+          "Exec0" },
   { Exec1,        "exec",             { "B", 0 },     3, exec1_args,
-          "Execute a system command or a block of commands, and tail the output into"
-          "\nthe specified variable as a byte array with the given max size."
-          "\nNote that output size will be tuncated to 2GB."
-          "\n1  : command"
-          "\n2  : variable to store output"
-          "\n3  : tail max size" },
+          "Exec1" },
   { Exec2,        "exec",             { "B", 0 },     4, exec2_args,
-          "Execute a system command, send string as input, and tail the output into"
-          "\nthe specified variable as a byte array with the given max size."
-          "\nNote that output size will be tuncated to 2GB."
-          "\n1  : command"
-          "\n2  : string to send as input"
-          "\n3  : variable to store output"
-          "\n4  : tail max size" },
+          "Exec2" },
   { CmdStatus,    "status",           { "I", 0 },     0, nullptr,
-          "Read the return status of the last system command." },
+          "CmdStatus" },
   { Setenv,       "setenv",           { "L", 0 },     2, setenv_args,
-          "Sets the environment variable to the given value and returns the old value."
-          "\nPassing a null value will unset the variable." },
+          "Setenv" },
   { Sleep,        "sleep",            { "I", 0 },     1, sleep_args,
-          "Delay for a specified amount of time in seconds." },
+          "Sleep" },
 };
 
 /**

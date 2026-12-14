@@ -1,0 +1,2 @@
+Reads up to count characters into the variable, and returns the number of
+character read successfully.

@@ -1,0 +1,6 @@
+Magnitude colored plot surface mesh with contour.
+1  : x
+2  : y
+3  : z
+4  : 1=DRAW_LINEX 2=DRAW_LINEY 4=MAG_COLOR 8=BASE_CONT 64=DRAW_SIDES
+5  : clevel

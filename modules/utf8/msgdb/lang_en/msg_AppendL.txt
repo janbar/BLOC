@@ -1,0 +1,1 @@
+Appends a standard string to the end.

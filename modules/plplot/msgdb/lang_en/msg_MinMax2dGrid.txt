@@ -1,0 +1,6 @@
+Find the minimum and maximum of a Z matrix.
+1  : f matrix
+2  : nx
+3  : ny
+4  : out zmax
+5  : out zmin

@@ -1,0 +1,1 @@
+Formats calendar according to ISO date format string.

@@ -1,0 +1,3 @@
+One step CBC encryption of the given string.
+The returned data starts with IV followed by the encrypted data
+with PKCS7 padding.

@@ -1,0 +1,3 @@
+Set character size.
+1  : def
+2  : scale

@@ -1,0 +1,6 @@
+Plot shaded 3D surface plot.
+1  : x
+2  : y
+3  : z
+4  : 4=MAG_COLOR 8=BASE_CONT 32=SURF_CONT 64=DRAW_SIDES 128=FACETED
+5  : clevel

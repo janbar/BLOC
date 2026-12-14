@@ -35,6 +35,8 @@
  */
 PLUGINCREATOR(OraclePlugin)
 
+#include "plugin_lang.h"
+
 namespace bloc
 {
 namespace plugin
@@ -69,15 +71,11 @@ static PLUGIN_TYPE ctor_2_args[]  = {
 static PLUGIN_CTOR ctors[] =
 {
   { 0,      1,  ctor_0_args,
-          "Clone a database connection.\n"
-          "The current session will be shared with the new clone." },
+          "ctor0" },
   { 1,      3,  ctor_1_args,
-          "Opening a new database connection.\n"
-  "1  : connect string\n2  : user\n3  : password" },
+          "ctor1" },
   { 2,      4,  ctor_2_args,
-          "Opening a new database connection with auth mode.\n"
-  "1  : connect string\n2  : user\n3  : password\n"
-  "4  : auth mode ( SYSDBA | SYSOPER | SYSASM )"},
+          "ctor2"},
 };
 
 enum Method
@@ -127,42 +125,39 @@ static PLUGIN_ARG fetch_args[]   = {
 static PLUGIN_METHOD methods[] =
 {
   { Open1,   "open",      { "B", 0 },     3, connect1_args,
-          "Opening a new database connection.\n"
-  "1  : connect string\n2  : user\n3  : password" },
+          "Open1" },
   { Open2,   "open",      { "B", 0 },     4, connect2_args,
-          "Opening a new database connection with auth mode.\n"
-  "1  : connect string\n2  : user\n3  : password\n"
-  "4  : auth mode ( SYSDBA | SYSOPER | SYSASM )" },
+          "Open2" },
   { Close,   "close",     { "B", 0 },     0, nullptr,
-          "Closing a database connection." },
+          "Close" },
   { IsOpen,   "isopen",   { "B", 0 },     0, nullptr,
-          "Check a database connection is open." },
+          "IsOpen" },
   { Commit,   "commit",     { "B", 0 },     0, nullptr,
-          "Commits the current active transaction." },
+          "Commit" },
   { Rollback, "rollback",   { "B", 0 },     0, nullptr,
-          "Rolls back the current active transaction." },
+          "Rollback" },
   { Query1,  "query",     { "R", 1 },     1, string_args,
-          "One-step query execution." },
+          "Query1" },
   { Query2,   "query",    { "R", 1 },     2, stmt_args,
-          "One-step query execution with bound parameters." },
+          "Query2" },
   { Exec1,    "exec",     { "B", 0 },     1, string_args,
-          "One-step statement execution." },
+          "Exec1" },
   { Exec2,    "exec",     { "B", 0 },     2, stmt_args,
-          "One-step statement execution with bound parameters." },
+          "Exec2" },
   { ErrMsg,   "errmsg",   { "L", 0 },     0, nullptr,
-          "Return text that describes the error." },
+          "ErrMsg" },
   { Prepare,  "prepare",  { "B", 0 },     1, string_args,
-          "Prepare a new statement object." },
+          "Prepare" },
   { Execute1, "execute",  { "B", 0 },     1, bind_args,
-          "Bind and execute the prepared statement." },
+          "Execute1" },
   { Execute2, "execute",  { "B", 0 },     0, nullptr,
-          "Execute the prepared statement." },
+          "Execute2" },
   { Header,   "header",   { "R", 1 },     0, nullptr,
-          "Return the header as table of tuple { name:string, type:string }." },
+          "Header" },
   { Fetch,    "fetch",    { "B", 0 },     1, fetch_args,
-          "Fetch next row." },
+          "Fetch" },
   { Finalize, "finalize", { "B", 0 },     0, nullptr,
-          "Close the prepared statement." },
+          "Finalize" },
 };
 
 /**

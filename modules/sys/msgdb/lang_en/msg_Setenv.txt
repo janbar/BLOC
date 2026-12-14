@@ -1,0 +1,2 @@
+Sets the environment variable to the given value and returns the old value.
+Passing a null value will unset the variable.

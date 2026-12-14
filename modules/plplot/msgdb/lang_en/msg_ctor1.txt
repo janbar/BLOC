@@ -1,0 +1,3 @@
+Create new plot for the given device name and output file name.
+1  : device name
+2  : output filename

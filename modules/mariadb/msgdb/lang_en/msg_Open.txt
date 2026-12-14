@@ -1,0 +1,6 @@
+Opening a new database connection.
+1  : host
+2  : user
+3  : password
+4  : database
+5  : port

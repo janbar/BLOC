@@ -1,0 +1,7 @@
+Open file for the given filename, and flags:
+r or rb    Open file for reading.
+w or wb    Truncate to zero length or create file for writing
+a or ab    Append, open or create file for writing at end-of-file
+r+ or rb+  Open file for update (reading and writing)
+w+ or wb+  Truncate to zero length or create file for update
+a+ or ab+  Append, open or create file for update, writing at end-of-file

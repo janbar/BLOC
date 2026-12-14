@@ -1,0 +1,1 @@
+Initialize CBC encoder with the specified IV.

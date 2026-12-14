@@ -1,0 +1,4 @@
+Sets the 3D position of the light source.
+1  : x
+2  : y
+3  : z

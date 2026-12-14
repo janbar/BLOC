@@ -1,0 +1,4 @@
+Plot a glyph at the specified points.
+1  : x
+2  : y
+3  : string

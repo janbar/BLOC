@@ -1,0 +1,2 @@
+Create new plot for the given device name.
+1  : device name

@@ -1,0 +1,1 @@
+Moves the file position indicator from the end of the file.

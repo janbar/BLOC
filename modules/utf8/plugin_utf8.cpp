@@ -24,6 +24,8 @@
  */
 PLUGINCREATOR(UTF8Plugin)
 
+#include "plugin_lang.h"
+
 namespace bloc
 {
 namespace plugin
@@ -49,9 +51,9 @@ static PLUGIN_TYPE ctor_1_args[]  = {
 static PLUGIN_CTOR ctors[] =
 {
   { 0,      1,  ctor_0_args,
-          "Build a new unicode string from the standard string." },
+          "ctor0" },
   { 1,      1,  ctor_1_args,
-          "Build a new unicode string as a copy of the given one." },
+          "ctor1" },
 };
 
 enum Method
@@ -106,46 +108,45 @@ static PLUGIN_ARG substr_args[]  = {
 static PLUGIN_METHOD methods[] =
 {
   { Empty,    "empty",      { "B", 0 },     0, nullptr,
-          "Checks whether the unicode string is empty." },
+          "Empty" },
   { Size,     "count",      { "I", 0 },     0, nullptr,
-          "Returns the count of code points contained in the unicode string." },
+          "Size" },
   { Rawsize,  "rawsize",    { "I", 0 },     0, nullptr,
-          "Returns the size in bytes of the unicode string." },
+          "Rawsize" },
   { Reserve,  "reserve",    { "B", 0 },     1, int_args,
-          "Reserves storage for code point capacity." },
+          "Reserve" },
   { Clear,    "clear",      { "B", 0 },     0, nullptr,
-          "Clears the contents." },
+          "Clear" },
   { Append,   "append",     { "O", 0 },     1, int_args,
-          "Appends a code point to the end." },
+          "Append" },
   { AppendL,  "append",     { "O", 0 },     1, string_args,
-          "Appends a standard string to the end." },
+          "AppendL" },
   { ConcatC,  "concat",     { "O", 0 },     1, utf8_args,
-          "Appends an unicode string to the end." },
+          "ConcatC" },
   { Tostring, "string",     { "L", 0 },     0, nullptr,
-          "Returns a standard string from the content." },
+          "Tostring" },
   { At,       "at",         { "I", 0 },     1, int_args,
-          "Returns the code point at the position in content." },
+          "At" },
   { Remove,   "remove",     { "B", 0 },     2, remove_args,
-          "Removes code points from the position, and up to the given count." },
+          "Remove" },
   { Insert,   "insert",     { "B", 0 },     2, insert_args,
-          "Inserts at the position, the given code point." },
+          "Insert" },
   { InsertC,  "insert",     { "I", 0 },     2, insertC_args,
-          "Inserts at the position, the given unicode string." },
+          "InsertC" },
   { Substr1,  "substr",     { "L", 0 },     1, int_args,
-          "Returns a standard string from sub content starting at the position." },
+          "Substr1" },
   { Substr2,  "substr",     { "L", 0 },     2, substr_args,
-          "Returns a standard string from sub content starting at the position, and up"
-          "\nto count of code point." },
+          "Substr2" },
   { Toupper,  "toupper",    { "O", 0 },     0, nullptr,
-          "Transform the content to upper case." },
+          "Toupper" },
   { Tolower,  "tolower",    { "O", 0 },     0, nullptr,
-          "Transform the content to lower case." },
+          "Tolower" },
   { Normaliz, "normalize",  { "O", 0 },     0, nullptr,
-          "Normalize the content, i.e removing extra spaces or control characters." },
+          "Normaliz" },
   { Capital,  "capitalize", { "O", 0 },     0, nullptr,
-          "Capitalize all words of the content." },
+          "Capital" },
   { Translit, "translit",   { "O", 0 },     0, nullptr,
-          "Transliterates the content to an ASCII string." },
+          "Translit" },
 };
 
 } /* namespace utf8 */

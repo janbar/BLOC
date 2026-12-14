@@ -1,0 +1,5 @@
+Set up standard window and draw box.
+1  : xmin
+2  : xmax
+3  : ymin
+4  : ymax

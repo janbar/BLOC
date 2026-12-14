@@ -1,0 +1,1 @@
+Serialize a tuple of data.

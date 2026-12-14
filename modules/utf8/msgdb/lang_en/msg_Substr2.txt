@@ -1,0 +1,2 @@
+Returns a standard string from sub content starting at the position, and up
+to count of code point.

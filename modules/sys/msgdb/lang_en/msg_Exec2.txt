@@ -1,0 +1,7 @@
+Execute a system command, send string as input, and tail the output into
+the specified variable as a byte array with the given max size.
+Note that output size will be tuncated to 2GB.
+1  : command
+2  : string to send as input
+3  : variable to store output
+4  : tail max size

@@ -1,0 +1,1 @@
+Read the return status of the last system command.

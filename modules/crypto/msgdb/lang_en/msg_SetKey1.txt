@@ -1,0 +1,2 @@
+Set the cipher key for this session. The key value is generated
+by the internal hash algorithm.

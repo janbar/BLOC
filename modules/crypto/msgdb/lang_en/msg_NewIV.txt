@@ -1,0 +1,2 @@
+Returns a new unpredictable IV, usable by the next encryption
+session in CBC mode.

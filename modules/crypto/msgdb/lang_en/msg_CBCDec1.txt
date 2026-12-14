@@ -1,0 +1,3 @@
+Decrypt the block of cipher, and return the last completed
+chunk of data. Note that last block must be processed with
+the method cbc_end_decrypt(x), which handles PKCS7 padding.

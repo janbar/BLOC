@@ -1,0 +1,6 @@
+Write text relative to viewport boundaries.
+1  : side
+2  : disp
+3  : pos
+4  : just
+5  : text

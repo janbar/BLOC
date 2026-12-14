@@ -1,0 +1,13 @@
+Draw a box with axes, etc, in 3D.
+1  : xopt
+2  : xlabel
+3  : xtick
+4  : nxsub
+5  : yopt
+6  : ylabel
+7  : ytick
+8  : nysub
+9  : zopt
+10 : zlabel
+11 : ztick
+12 : nzsub

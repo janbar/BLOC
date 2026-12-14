@@ -1,0 +1,1 @@
+Check a database connection is open.

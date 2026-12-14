@@ -1,0 +1,1 @@
+Returns open flags of the file.

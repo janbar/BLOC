@@ -1,0 +1,2 @@
+Set the pause (on end-of-page) status. Default is off.
+1  : paused

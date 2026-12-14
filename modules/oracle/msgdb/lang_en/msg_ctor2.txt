@@ -1,0 +1,5 @@
+Opening a new database connection with auth mode.
+1  : connect string
+2  : user
+3  : password
+4  : auth mode ( SYSDBA | SYSOPER | SYSASM )

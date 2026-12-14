@@ -1,0 +1,6 @@
+Execute a system command or a block of commands, and tail the output into
+the specified variable as a byte array with the given max size.
+Note that output size will be tuncated to 2GB.
+1  : command
+2  : variable to store output
+3  : tail max size

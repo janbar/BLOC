@@ -1,0 +1,4 @@
+Simple routine to write labels.
+1  : xlabel
+2  : ylabel
+3  : tlabel

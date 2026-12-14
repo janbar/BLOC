@@ -1,0 +1,1 @@
+Formats calendar time according to ISO format string.

@@ -27,6 +27,8 @@
  */
 PLUGINCREATOR(SQLITE3Plugin)
 
+#include "plugin_lang.h"
+
 namespace bloc
 {
 namespace plugin
@@ -52,9 +54,9 @@ static PLUGIN_TYPE ctor_1_args[]  = {
 static PLUGIN_CTOR ctors[] =
 {
   { 0,      1,  ctor_0_args,
-          "Clone a database connection." },
+          "ctor0" },
   { 1,      1,  ctor_1_args,
-          "Opening a new database connection." },
+          "ctor1" },
 };
 
 enum Method
@@ -91,33 +93,33 @@ static PLUGIN_ARG fetch_args[]   = {
 static PLUGIN_METHOD methods[] =
 {
   { Open,    "open",      { "B", 0 },     1, string_args,
-          "Opening a new database connection." },
+          "Open" },
   { Close,   "close",     { "B", 0 },     0, nullptr,
-          "Closing a database connection." },
+          "Close" },
   { IsOpen,   "isopen",   { "B", 0 },     0, nullptr,
-          "Check a database connection is open." },
+          "IsOpen" },
   { Query1,  "query",     { "R", 1 },     1, string_args,
-          "One-step query execution." },
+          "Query1" },
   { Query2,   "query",    { "R", 1 },     2, stmt_args,
-          "One-step query execution with bound parameters." },
+          "Query2" },
   { Exec1,    "exec",     { "B", 0 },     1, string_args,
-          "One-step statement execution." },
+          "Exec1" },
   { Exec2,    "exec",     { "B", 0 },     2, stmt_args,
-          "One-step statement execution with bound parameters." },
+          "Exec2" },
   { ErrMsg,   "errmsg",   { "L", 0 },     0, nullptr,
-          "Return text that describes the error." },
+          "ErrMsg" },
   { Prepare,  "prepare",  { "B", 0 },     1, string_args,
-          "Prepare a new statement object." },
+          "Prepare" },
   { Bind,     "bind",     { "B", 0 },     1, bind_args,
-          "Bind parameters for the prepared statement." },
+          "Bind" },
   { Execute,  "execute",  { "B", 0 },     0, nullptr,
-          "Execute the prepared statement." },
+          "Execute" },
   { Header,   "header",   { "R", 1 },     0, nullptr,
-          "Return the header as table of tuple { name:string, type:string }." },
+          "Header" },
   { Fetch,    "fetch",    { "B", 0 },     1, fetch_args,
-          "Fetch next row." },
+          "Fetch" },
   { Finalize, "finalize", { "B", 0 },     0, nullptr,
-          "Close the prepared statement." },
+          "Finalize" },
 };
 
 /**

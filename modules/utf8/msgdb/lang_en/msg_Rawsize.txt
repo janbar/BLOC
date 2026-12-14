@@ -1,0 +1,1 @@
+Returns the size in bytes of the unicode string.

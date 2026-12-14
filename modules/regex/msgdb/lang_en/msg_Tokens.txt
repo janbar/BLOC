@@ -1,0 +1,3 @@
+Search every match of a regular expression within a string,
+and returns a table of tuple containing the matches:
+{ Position, Length, Sequence that matched }

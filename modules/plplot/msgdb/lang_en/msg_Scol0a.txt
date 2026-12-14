@@ -1,0 +1,7 @@
+Set 8-bit RGB values and floating alpha transparency value for given
+cmap0 color index.
+1  : icol0
+2  : r
+3  : g
+4  : b
+5  : alpha

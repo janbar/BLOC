@@ -1,0 +1,1 @@
+Normalize the content, i.e removing extra spaces or control characters.

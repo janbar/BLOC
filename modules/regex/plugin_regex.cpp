@@ -37,6 +37,8 @@
  */
 PLUGINCREATOR(REGEXPlugin)
 
+#include "plugin_lang.h"
+
 namespace bloc
 {
 namespace plugin
@@ -62,9 +64,9 @@ static PLUGIN_TYPE ctor_1_args[]  = {
 static PLUGIN_CTOR ctors[] =
 {
   { 0,      1,  ctor_0_args,
-          "Create a new regex for the given expression." },
+          "ctor0" },
   { 1,      1,  ctor_1_args,
-          "Build a new regex as a copy of the given one." },
+          "ctor1" },
 };
 
 enum Method
@@ -92,18 +94,11 @@ static PLUGIN_ARG replace_args[] = {
 static PLUGIN_METHOD methods[] =
 {
   { Search,         "search",         { "IIL", 1 },     1, search_args,
-          "Attempts to match the regular expression to any part of a string,\n"
-          "and returns a table of tuple containing the sub-matches:\n"
-          "{ Position, Length, Sequence that matched }" },
+          "Search" },
   { Replace,        "replace",        { "L", 0 },       2, replace_args,
-          "Replaces occurrences of the regular expression with formatted\n"
-          "replacement string.\n"
-          "1: target string\n"
-          "2: the regex replacement format string" },
+          "Replace" },
   { Tokens,         "tokens",         { "IIL", 1 },     1, search_args,
-          "Search every match of a regular expression within a string,\n"
-          "and returns a table of tuple containing the matches:\n"
-          "{ Position, Length, Sequence that matched }" },
+          "Tokens" },
 };
 
 /**

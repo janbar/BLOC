@@ -1,0 +1,1 @@
+Create a new regex for the given expression.

@@ -1,0 +1,4 @@
+Returns a tuple containing basic informations about the file:
+{ Type, Size, Absolute Path, CTime }
+Type: 0=Invalid, 1=Regular, 2=Directory, 3=Other
+Size: file size in byte

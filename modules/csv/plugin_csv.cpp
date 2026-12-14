@@ -26,6 +26,8 @@
  */
 PLUGINCREATOR(CSVPlugin)
 
+#include "plugin_lang.h"
+
 namespace bloc
 {
 namespace plugin
@@ -52,14 +54,9 @@ static PLUGIN_TYPE ctor_1_args[]  = {
 static PLUGIN_CTOR ctors[] =
 {
   { 0,      1,  ctor_0_args,
-          "Create a new CSV parser for the given format.\n"
-          "1  : String containing the character of the field seperator,\n"
-          "     optionally followed by the character of the data encapsulator.\n"
-          "     By default the encapsulator is quote."},
+          "ctor0"},
   { 1,      2,  ctor_1_args,
-          "Create a new CSV parser for the given format.\n"
-          "1  : Code point of the field seperator\n"
-          "2  : Code point of the data encapsulator"},
+          "ctor1"},
 };
 
 enum Method
@@ -105,25 +102,21 @@ static PLUGIN_ARG deserialize_next_args[]  = {
 static PLUGIN_METHOD methods[] =
 {
   { Serialize0,     "serialize",      { "L", 0 },     1, serialize0_args,
-          "Serialize a tuple of data." },
+          "Serialize0" },
   { SerializeL,     "serialize",      { "L", 0 },     1, serializeL_args,
-          "Serialize a table of string." },
+          "SerializeL" },
   { SerializeB,     "serialize",      { "L", 0 },     1, serializeB_args,
-          "Serialize a table of boolean." },
+          "SerializeB" },
   { SerializeN,     "serialize",      { "L", 0 },     1, serializeN_args,
-          "Serialize a table of decimal." },
+          "SerializeN" },
   { Deserialize,    "deserialize",    { "B", 0 },     2, deserialize_args,
-          "Deserialize the first line of a record.\n"
-  "It returns FALSE when the record is complete, otherwise TRUE when it needs\n"
-  "more line. Next lines should be processed by calling deserialize_next()." },
+          "Deserialize" },
   { Deserialize_next, "deserialize_next", { "B", 0 }, 2, deserialize_next_args,
-          "Processing a new line of an incomplete record.\n"
-  "It returns FALSE when the record is complete, otherwise TRUE when it still\n"
-  "needs more line." },
+          "Deserialize_next" },
   { In_error,       "in_error",       { "B", 0 },     0, nullptr,
-          "Returns TRUE if an error occurred during the last deserialization." },
+          "In_error" },
   { Error_pos,     "error_pos",       { "I", 0 },     0, nullptr,
-          "Returns the position of the code point in error." },
+          "Error_pos" },
 };
 
 /**

@@ -1,0 +1,1 @@
+Rolls back the current transaction, canceling its changes.

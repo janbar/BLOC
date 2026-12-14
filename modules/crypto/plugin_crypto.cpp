@@ -31,6 +31,8 @@
  */
 PLUGINCREATOR(CRYPTOPlugin)
 
+#include "plugin_lang.h"
+
 namespace bloc
 {
 namespace plugin
@@ -56,10 +58,9 @@ static PLUGIN_TYPE ctor_1_args[]  = {
 static PLUGIN_CTOR ctors[] =
 {
   { 0,      1,  ctor_0_args,
-          "Build a new handle as a copy of the given one." },
+          "ctor0" },
   { 1,      1,  ctor_1_args,
-          "Build a new handle for the given algorithm.\n"
-          "A valid value is among AES-256, AES-192, AES-128." },
+          "ctor1" },
 };
 
 enum Method
@@ -89,47 +90,35 @@ static PLUGIN_ARG bytes_args[]  = {
 static PLUGIN_METHOD methods[] =
 {
   { MD5Hash1,     "md5",              { "X", 0 },     1, string_args,
-          "Generate the MD5 hash of the given string." },
+          "MD5Hash1" },
   { MD5Hash2,     "md5",              { "X", 0 },     1, bytes_args,
-          "Generate the MD5 hash of the given bytes array." },
+          "MD5Hash2" },
   { SetKey1,      "setkey",           { "X", 0 },     1, string_args,
-          "Set the cipher key for this session. The key value is generated\n"
-          "by the internal hash algorithm." },
+          "SetKey1" },
   { SetKey2,      "setkey",           { "B", 0 },     1, bytes_args,
-          "Set the cipher key for this session with the given raw value." },
+          "SetKey2" },
   { NewIV,        "newiv",            { "X", 0 },     0, nullptr,
-          "Returns a new unpredictable IV, usable by the next encryption\n"
-          "session in CBC mode." },
+          "NewIV" },
   { Encrypt1,     "encrypt",          { "X", 0 },     1, string_args,
-          "One step CBC encryption of the given string.\n"
-          "The returned data starts with IV followed by the encrypted data\n"
-          "with PKCS7 padding." },
+          "Encrypt1" },
   { Encrypt2,     "encrypt",          { "X", 0 },     1, bytes_args,
-          "One step CBC encryption of the given bytes array.\n"
-          "The returned data starts with IV followed by the encrypted data\n"
-          "with PKCS7 padding." },
+          "Encrypt2" },
   { Decrypt1,     "decrypt",          { "X", 0 },     1, bytes_args,
-          "One step CBC decryption of the given cipher data.\n"
-          "Cipher data must be prefixed with the IV and padded using PKCS7\n"
-          "padding." },
+          "Decrypt1" },
   { CBCStart,    "cbc_start",        { "B", 0 },     1, bytes_args,
-          "Initialize CBC encoder with the specified IV." },
+          "CBCStart" },
   { CBCEnc1,     "cbc_encrypt",       { "X", 0 },     1, string_args,
-          "Encrypt the chunk of character data, and return the last\n"
-          "completed cipher block." },
+          "CBCEnc1" },
   { CBCEnc2,     "cbc_encrypt",       { "X", 0 },     1, bytes_args,
-          "Encrypt the chunk of data, and return the last completed\n"
-          "cipher block." },
+          "CBCEnc2" },
   { CBCEndEnc1,  "cbc_end_encrypt",   { "X", 0 },     1, string_args,
-          "Finalize the last cipher block with PKCS7 padding." },
+          "CBCEndEnc1" },
   { CBCEndEnc2,  "cbc_end_encrypt",   { "X", 0 },     1, bytes_args,
-          "Finalize the last cipher block with PKCS7 padding." },
+          "CBCEndEnc2" },
   { CBCDec1,     "cbc_decrypt",       { "X", 0 },     1, bytes_args,
-          "Decrypt the block of cipher, and return the last completed\n"
-          "chunk of data. Note that last block must be processed with\n"
-          "the method cbc_end_decrypt(x), which handles PKCS7 padding." },
+          "CBCDec1" },
   { CBCEndDec,   "cbc_end_decrypt",   { "X", 0 },     1, bytes_args,
-          "Decrypt the last block of cipher with PKCS7 padding." },
+          "CBCEndDec" },
 };
 
 /**
@@ -636,6 +625,30 @@ bool crypto::Handle::CBC_end_decrypt(bloc::TabChar& data)
   _chunk.clear();
   return true;
 }
+
+//unsigned CRYPTOPlugin::briefMessage(const char * lang, const char * brief, const unsigned char** msg)
+//{
+//  const MSGDB_LANG_ROW * p = msgdb_lang;
+//  size_t lz = ::strlen(lang);
+//  while (p->lang)
+//  {
+//    if (::strncmp(p->lang, lang, lz) == 0)
+//    {
+//      const MSGDB_BRIEF_ROW * b = p->brief_table;
+//      size_t bz = ::strlen(brief);
+//      while (b->brief)
+//      {
+//        if (::strncmp(b->brief, brief, bz) == 0)
+//        {
+//          *msg = b->text;
+//          return b->text_len;
+//        }
+//      }
+//      return 0;
+//    }
+//  }
+//  return 0;
+//}
 
 } /* namespace plugin */
 } /* namespace bloc */

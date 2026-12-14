@@ -1,0 +1,8 @@
+Set cmap1 colors and alpha transparency using a piece-wise linear
+relationship.
+1  : itype
+2  : intensity
+3  : coord1
+4  : coord2
+5  : coord3
+6  : alpha

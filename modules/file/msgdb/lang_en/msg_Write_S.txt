@@ -1,0 +1,1 @@
+Writes string, and returns the number of character written successfully.

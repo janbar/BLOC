@@ -1,0 +1,1 @@
+Returns TRUE if an error occurred during the last deserialization.

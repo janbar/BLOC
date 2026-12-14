@@ -1,0 +1,1 @@
+Writes bytes, and returns the number of byte written successfully.

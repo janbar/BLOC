@@ -1,0 +1,2 @@
+Encrypt the chunk of character data, and return the last
+completed cipher block.

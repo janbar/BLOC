@@ -1,0 +1,3 @@
+Set precision in numeric labels.
+1  : setp
+2  : prec

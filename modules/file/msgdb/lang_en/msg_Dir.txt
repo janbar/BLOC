@@ -1,0 +1,3 @@
+Returns the entry list of a directory: [{ Type, Size, Name, CTime }]
+Type: 1=Regular, 2=Directory, 3=Other
+Size: file size in byte

@@ -1,0 +1,2 @@
+Sets the color index for cmap0.
+1  : color

@@ -1,0 +1,4 @@
+Create a new CSV parser for the given format.
+1  : String containing the character of the field seperator,
+     optionally followed by the character of the data encapsulator.
+     By default the encapsulator is quote.

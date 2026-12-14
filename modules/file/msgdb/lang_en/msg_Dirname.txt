@@ -1,0 +1,1 @@
+Returns the dirname of the given path.

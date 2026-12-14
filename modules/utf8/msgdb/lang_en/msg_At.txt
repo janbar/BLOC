@@ -1,0 +1,1 @@
+Returns the code point at the position in content.

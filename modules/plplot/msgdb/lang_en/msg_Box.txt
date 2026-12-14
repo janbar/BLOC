@@ -1,0 +1,7 @@
+Draw a box with axes, etc.
+1  : xopt
+2  : xtick
+3  : nxsub
+4  : yopt
+5  : ytick
+6  : nysub

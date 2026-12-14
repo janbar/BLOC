@@ -1,0 +1,2 @@
+Formats calendar time according to the directives in the given format
+string (ISO C), i.e "%Y-%m-%d %H:%M:%S %Z".

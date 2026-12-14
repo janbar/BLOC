@@ -1,0 +1,6 @@
+Set the background color by 8-bit RGB value and floating alpha
+transparency value.
+1  : r
+2  : g
+3  : b
+4  : alpha
