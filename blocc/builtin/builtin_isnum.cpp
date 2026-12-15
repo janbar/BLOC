@@ -22,6 +22,7 @@
 #include <blocc/context.h>
 #include <blocc/parser.h>
 #include <blocc/debug.h>
+#include <blocc/binary64.h>
 
 #include <cstring>
 #include <cstdlib>
@@ -39,28 +40,18 @@ Value& ISNUMExpression::value(Context & ctx) const
     {
     case Type::LITERAL:
       /* test for a decimal */
-      try
       {
-        double d = std::stod(*val.literal());
-        (void)d;
-        v = Value(Bool(true));
-      }
-      catch (...)
-      {
-        v = Value(Bool(false));
+        double d;
+        Literal * str = val.literal();
+        v = Value(Bool(chars_to_double(str->data(), str->data() + str->size(), d)));
       }
       break;
     case Type::TABCHAR:
       /* test for a decimal */
-      try
       {
-        double d = std::stod(std::string(val.tabchar()->data(), val.tabchar()->size()));
-        (void)d;
-        v = Value(Bool(true));
-      }
-      catch (...)
-      {
-        v = Value(Bool(false));
+        double d;
+        TabChar * raw = val.tabchar();
+        v = Value(Bool(chars_to_double(raw->data(), raw->data() + raw->size(), d)));
       }
       break;
     case Type::INTEGER:

@@ -114,7 +114,7 @@ std::string MemberSETExpression::unparse(Context& ctx) const
   std::string sb(_exp->unparse(ctx).append(1, OPERATOR));
   sb.append(KEYWORDS[_builtin]);
   sb.append(1, ItemExpression::OPERATOR);
-  sb.append(std::to_string(_index + 1));
+  sb.append(ParseExpression::unparseInteger(_index + 1));
   sb.append("(");
   for (const Expression * e : _args)
     sb.append(e->unparse(ctx)).append(1, Parser::Chain);
@@ -142,7 +142,7 @@ MemberSETExpression * MemberSETExpression::parse(Parser& p, Context& ctx, Expres
   /* item no MUST be constant */
   if (t->code != TOKEN_INTEGER)
     throw ParseError(EXC_PARSE_BAD_MEMB_CALL_S, KEYWORDS[BTM_SET], t);
-  unsigned item_no = (unsigned)std::stoul(t->text, nullptr, 10);
+  unsigned item_no = (unsigned)ParseExpression::parseInteger(t->text, 10);
 
   try
   {

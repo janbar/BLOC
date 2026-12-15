@@ -21,7 +21,7 @@
 #include "tuple.h"
 #include "collection.h"
 #include "plugin_manager.h"
-#include "blocc/collection.h"
+#include "binary64.h"
 #include "debug.h"
 
 #include <cstddef>
@@ -299,9 +299,10 @@ std::string Value::toString() const
     return typeName().append(1, ' ').append(STR_NIL);
   }
 
+  char buffer[32];
   if (_type.level() > 0)
     return typeName().append(1, '[')
-            .append(std::to_string(_bloc_vcast_1(Collection)->size()))
+            .append(buffer, ulong64_to_chars(_bloc_vcast_1(Collection)->size(), buffer))
             .append(1, ']');
 
   switch (_type.major())
@@ -320,13 +321,13 @@ std::string Value::toString() const
             .append(readableImaginary(*_bloc_vcast_1(Imaginary)));
   case Type::LITERAL:
     return typeName().append(1, '[')
-            .append(std::to_string(_bloc_vcast_1(Literal)->size()))
+            .append(buffer, ulong64_to_chars(_bloc_vcast_1(Literal)->size(), buffer))
             .append(1, ']');
   case Type::COMPLEX:
     return readableComplex(*_bloc_vcast_1(Complex));
   case Type::TABCHAR:
     return typeName().append(1, '[')
-            .append(std::to_string(_bloc_vcast_1(TabChar)->size()))
+            .append(buffer, ulong64_to_chars(_bloc_vcast_1(TabChar)->size(), buffer))
             .append(1, ']');
 
   default:
@@ -361,21 +362,35 @@ std::string Value::readableBoolean(Bool& b)
 
 std::string Value::readableInteger(Integer& l)
 {
-  return std::to_string(l);
+  char buf[32];
+  (void) long64_to_chars(l, buf);
+  return buf;
 }
 
 std::string Value::readableNumeric(Numeric& d)
 {
   char buf[32];
-  snprintf(buf, sizeof(buf), "%.16g", d);
+  (void) double_to_chars(d, buf, false);
   return buf;
 }
 
 std::string Value::readableImaginary(Imaginary& i)
 {
   char buf[64];
-  snprintf(buf, sizeof(buf), "(%.16g %s %.16g * ii)",
-          i.a, (i.b < 0  ? "-" : "+"), std::fabs(i.b));
+  char * p = buf;
+  *p++ = '(';
+  p = double_to_chars(i.a, p, false);
+  *p++ = ' ';
+  *p++ = (i.b < 0  ? '-' : '+');
+  *p++ = ' ';
+  p = double_to_chars(std::fabs(i.b), p, false);
+  *p++ = ' ';
+  *p++ = '*';
+  *p++ = ' ';
+  *p++ = 'i';
+  *p++ = 'i';
+  *p++ = ')';
+  *p = '\0';
   return buf;
 }
 
@@ -422,8 +437,9 @@ std::string Value::readableLiteral(Literal& s)
 
 std::string Value::readableTabchar(TabChar& t)
 {
+  char buffer[32];
   return std::string(Type::typeName(Type::TABCHAR)).append(1, '[')
-          .append(std::to_string(t.size()))
+          .append(buffer, ulong64_to_chars(t.size(), buffer))
           .append(1, ']');
 }
 
@@ -583,12 +599,18 @@ Value Value::parseLiteral(const std::string& text)
 
 Value Value::parseInteger(const std::string& text, int base)
 {
-  return Value(Integer(std::stoull(text, nullptr, base)));
+  int64_t val;
+  if (!chars_to_long64(text.data(), text.data() + text.size(), val, nullptr, base))
+    throw RuntimeError(EXC_RT_STRING_TO_NUM);
+  return Value(Integer(val));
 }
 
 Value Value::parseNumeric(const std::string& text)
 {
-  return Value(Numeric(std::stod(text)));
+  double val;
+  if (!chars_to_double(text.data(), text.data() + text.size(), val))
+    throw RuntimeError(EXC_RT_STRING_TO_NUM);
+  return Value(Numeric(val));
 }
 
 }

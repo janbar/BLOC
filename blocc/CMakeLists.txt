@@ -14,6 +14,7 @@ add_definitions(
 file(GLOB blocc_SOURCES
   lex._tokenizer.c
   readstdin.c
+  binary64.cpp
   bloc_capi.cpp
   collection.cpp
   complex.cpp
@@ -67,6 +68,7 @@ file(GLOB blocc_SOURCES
 )
 
 file(GLOB blocc_PUBLIC_HEADERS
+  binary64.h
   bloc_capi.h
   collection.h
   complex.h
@@ -150,9 +152,9 @@ else()
   target_link_libraries (blocc m dl)
 endif()
 
-if (NOT USE_STL_REGEX)
-  target_include_directories (blocc PRIVATE "${PROJECT_SOURCE_DIR}/3rdparty")
-else ()
+target_include_directories (blocc PRIVATE "${PROJECT_SOURCE_DIR}/3rdparty")
+
+if (USE_STL_REGEX)
   add_definitions ("-DUSE_STL_REGEX")
 endif ()
 

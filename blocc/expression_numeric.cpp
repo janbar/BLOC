@@ -17,6 +17,7 @@
  */
 
 #include "expression_numeric.h"
+#include "parse_expression.h"
 
 #include <string>
 
@@ -25,15 +26,12 @@ namespace bloc
 
 std::string NumericExpression::unparse(Context& ctx) const
 {
-  std::string str = Value::readableNumeric(*v.numeric());
-  if (str.find('e') == std::string::npos && str.find('.') == std::string::npos)
-    str.append(".0");
-  return str;
+  return ParseExpression::unparseNumeric(*v.numeric());
 }
 
 NumericExpression * NumericExpression::parse(const std::string& text)
 {
-  return new NumericExpression(std::stod(text));
+  return new NumericExpression(ParseExpression::parseNumeric(text));
 }
 
 }

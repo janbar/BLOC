@@ -70,6 +70,14 @@ public:
    */
   static Expression * assertTypeUniform(Expression * exp, const Type& type, Parser& p, Context& ctx, bool deleteOnFailure = true);
 
+  static Integer parseInteger(const std::string& text, int base = 10);
+
+  static std::string unparseInteger(Integer i);
+
+  static Numeric parseNumeric(const std::string& text);
+
+  static std::string unparseNumeric(Numeric n);
+
 private:
 
   Parser& p;

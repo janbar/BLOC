@@ -49,7 +49,7 @@ Value& ItemExpression::value(Context& ctx) const
 std::string ItemExpression::unparse(Context& ctx) const
 {
   return _exp->unparse(ctx)
-      .append(1, OPERATOR).append(std::to_string(_index + 1));
+      .append(1, OPERATOR).append(ParseExpression::unparseInteger(_index + 1));
 }
 
 ItemExpression * ItemExpression::parse(Parser& p, Context& ctx, Expression * exp)
@@ -58,7 +58,7 @@ ItemExpression * ItemExpression::parse(Parser& p, Context& ctx, Expression * exp
   TokenPtr t = p.pop();
   if (t->code != TOKEN_INTEGER)
     throw ParseError(EXC_PARSE_INV_EXPRESSION, t);
-  unsigned item_no = (unsigned)std::stoul(t->text, nullptr, 10);
+  unsigned item_no = (unsigned)ParseExpression::parseInteger(t->text, 10);
   switch (exp_type.major())
   {
   case Type::NO_TYPE:

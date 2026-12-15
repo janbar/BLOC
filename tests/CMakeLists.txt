@@ -47,3 +47,7 @@ unittest_project(NAME test_invalidate_symbol SOURCES test_invalidate_symbol.cpp 
 add_executable(test_c_api test_c_api.c)
 add_dependencies(test_c_api blocc)
 target_link_libraries(test_c_api blocc)
+
+add_executable(binary64_perf binary64_perf.cpp)
+add_dependencies(test_c_api blocc)
+target_link_libraries(binary64_perf blocc)

@@ -40,39 +40,10 @@ Value& INTExpression::value(Context & ctx) const
     switch (val.type().major())
     {
     case Type::LITERAL:
-      try
-      {
-        /* test hexadecimal notation */
-        Literal * str = val.literal();
-        Literal::const_iterator it = str->begin();
-        while (isspace(*it) || *it == '+' || *it == '-') ++it;
-        if (*it == '0' && ++it != str->end() && (*it == 'x' || *it == 'X'))
-          v = Value(Integer(std::stoull(*str, nullptr, 16)));
-        else
-          v = Value(Integer(std::stoll(*str)));
-      }
-      catch (std::invalid_argument& e)
-      {
-        throw RuntimeError(EXC_RT_STRING_TO_NUM);
-      }
-      catch (std::out_of_range& e)
-      {
-        throw RuntimeError(EXC_RT_OUT_OF_RANGE);
-      }
+      v = Value::parseInteger(*val.literal(), 0);
       break;
     case Type::TABCHAR:
-      try
-      {
-        v = Value(Numeric(std::stoll(std::string(val.tabchar()->data(), val.tabchar()->size()))));
-      }
-      catch (std::invalid_argument& e)
-      {
-        throw RuntimeError(EXC_RT_STRING_TO_NUM);
-      }
-      catch (std::out_of_range& e)
-      {
-        throw RuntimeError(EXC_RT_OUT_OF_RANGE);
-      }
+      v = Value::parseInteger(std::string(val.tabchar()->data(), val.tabchar()->size()), 0);
       break;
     case Type::NUMERIC:
     {

@@ -21,6 +21,7 @@
 #include "parser.h"
 #include "context.h"
 #include "debug.h"
+#include "binary64.h"
 #include "expression_numeric.h"
 #include "expression_integer.h"
 #include "expression_literal.h"
@@ -109,6 +110,42 @@ Expression * ParseExpression::assertTypeUniform(Expression * exp, const Type& ty
   throw ParseError(EXC_PARSE_TYPE_MISMATCH_S, type.typeName().c_str(), p.front());
 }
 
+Integer ParseExpression::parseInteger(const std::string& text, int base)
+{
+  int64_t val;
+  const char * beg = text.data();
+  const char * end = text.data() + text.size();
+  const char * ptr;
+  if (!chars_to_long64(beg, end, val, &ptr, base) || ptr != end)
+    throw ParseError(EXC_PARSE_OUT_OF_RANGE);
+  return Integer(val);
+}
+
+std::string ParseExpression::unparseInteger(Integer i)
+{
+  char buffer[32];
+  (void) long64_to_chars(i, buffer);
+  return buffer;
+}
+
+Numeric ParseExpression::parseNumeric(const std::string& text)
+{
+  double val;
+  const char * beg = text.data();
+  const char * end = text.data() + text.size();
+  const char * ptr;
+  if (!chars_to_double(beg, end, val, &ptr) || ptr != end)
+    throw ParseError(EXC_PARSE_OUT_OF_RANGE);
+  return Numeric(val);
+}
+
+std::string ParseExpression::unparseNumeric(Numeric n)
+{
+  char buffer[32];
+  (void) double_to_chars(n, buffer, true);
+  return buffer;
+}
+
 /**
  * Member operator for an element: is the precedence with the highgest priority
  * The member operator could be recursive.
@@ -160,17 +197,14 @@ Expression * ParseExpression::element()
     switch (t->code)
     {
     case TOKEN_INTEGER:
-      try { return new IntegerExpression(Value::parseInteger(t->text)); }
-      catch (std::out_of_range& e) { throw ParseError(EXC_PARSE_OUT_OF_RANGE, t); }
+      return new IntegerExpression(parseInteger(t->text, 10));
       break;
     case TOKEN_HEXANUM:
-      try { return new IntegerExpression(Value::parseInteger(t->text, 16)); }
-      catch (std::out_of_range& e) { throw ParseError(EXC_PARSE_OUT_OF_RANGE, t); }
+      return new IntegerExpression(parseInteger(t->text, 16));
       break;
     case TOKEN_DOUBLE:
     case TOKEN_FLOAT:
-      try { return new NumericExpression(Value::parseNumeric(t->text)); }
-      catch (std::out_of_range& e) { throw ParseError(EXC_PARSE_OUT_OF_RANGE, t); }
+      return new NumericExpression(parseNumeric(t->text));
       break;
     case TOKEN_LITERALSTR:
       result = new LiteralExpression(Value::parseLiteral(t->text));

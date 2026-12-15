@@ -17,6 +17,7 @@
  */
 
 #include "expression_integer.h"
+#include "parse_expression.h"
 
 #include <string>
 
@@ -25,12 +26,12 @@ namespace bloc
 
 std::string IntegerExpression::unparse(Context& ctx) const
 {
-  return Value::readableInteger(*v.integer());
+  return ParseExpression::unparseInteger(*v.integer());
 }
 
-IntegerExpression * IntegerExpression::parse(const std::string& text)
+IntegerExpression * IntegerExpression::parse(const std::string& text, int base /*= 10*/)
 {
-  return new IntegerExpression(std::stoll(text));
+  return new IntegerExpression(ParseExpression::parseInteger(text, base));
 }
 
 }

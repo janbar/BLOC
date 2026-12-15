@@ -22,6 +22,7 @@
 #include "collection.h"
 #include "parser.h"
 #include "context.h"
+#include "binary64.h"
 #include "debug.h"
 
 #include <cstdio>
@@ -86,9 +87,11 @@ const Statement * PRINTStatement::doit(Context& ctx) const
       fputs(val.typeName().c_str(), ctx.ctxout());
       if (!val.isNull())
       {
-        size_t sz = val.collection()->size(); /* execute expression */
+        char buffer[32];
+        /* execute expression */
+        (void) ulong64_to_chars(val.collection()->size(), buffer);
         fputc('[', ctx.ctxout());
-        fputs(std::to_string(sz).c_str(), ctx.ctxout());
+        fputs(buffer, ctx.ctxout());
         fputc(']', ctx.ctxout());
       }
     }

@@ -40,32 +40,10 @@ Value& NUMExpression::value(Context & ctx) const
     switch (val.type().major())
     {
     case Type::LITERAL:
-      try
-      {
-        v = Value(Numeric(std::stod(*val.literal())));
-      }
-      catch (std::invalid_argument& e)
-      {
-        throw RuntimeError(EXC_RT_STRING_TO_NUM);
-      }
-      catch (std::out_of_range& e)
-      {
-        throw RuntimeError(EXC_RT_OUT_OF_RANGE);
-      }
+      v = Value::parseNumeric(*val.literal());
       break;
     case Type::TABCHAR:
-      try
-      {
-        v = Value(Numeric(std::stod(std::string(val.tabchar()->data(), val.tabchar()->size()))));
-      }
-      catch (std::invalid_argument& e)
-      {
-        throw RuntimeError(EXC_RT_STRING_TO_NUM);
-      }
-      catch (std::out_of_range& e)
-      {
-        throw RuntimeError(EXC_RT_OUT_OF_RANGE);
-      }
+      v = Value::parseNumeric(std::string(val.tabchar()->data(), val.tabchar()->size()));
       break;
     case Type::NUMERIC:
       v = Value(Numeric(*val.numeric()));

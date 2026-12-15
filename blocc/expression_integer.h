@@ -59,7 +59,7 @@ public:
     return v.toString();
   }
 
-  static IntegerExpression * parse(const std::string& text);
+  static IntegerExpression * parse(const std::string& text, int base = 10);
 
 };
 
