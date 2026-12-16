@@ -657,13 +657,13 @@ int PostgreSQL::Handle::fetchall(PGresult * res, bloc::Collection ** rs)
         if (vnull)
           t.push_back(bloc::Value(bloc::Value::type_integer));
         else
-          t.push_back(bloc::Value(bloc::Integer(std::stoi(vdata))));
+          t.push_back(bloc::Value::parseInteger(vdata));
         break;
       case OIDINT8:
         if (vnull)
           t.push_back(bloc::Value(bloc::Value::type_integer));
         else
-          t.push_back(bloc::Value(bloc::Integer(std::stoll(vdata))));
+          t.push_back(bloc::Value::parseInteger(vdata));
         break;
       case OIDFLOAT4:
       case OIDFLOAT8:
@@ -672,7 +672,7 @@ int PostgreSQL::Handle::fetchall(PGresult * res, bloc::Collection ** rs)
         if (vnull)
           t.push_back(bloc::Value(bloc::Value::type_numeric));
         else
-          t.push_back(bloc::Value(bloc::Numeric(std::stod(vdata))));
+          t.push_back(bloc::Value::parseNumeric(vdata));
         break;
       case OIDCHAR:
       case OIDNAME:
@@ -1086,13 +1086,13 @@ int PostgreSQL::Handle::fetch(bloc::Tuple ** row)
       if (vnull)
         t.push_back(bloc::Value(bloc::Value::type_integer));
       else
-        t.push_back(bloc::Value(bloc::Integer(std::stoi(vdata))));
+        t.push_back(bloc::Value::parseInteger(vdata));
       break;
     case OIDINT8:
       if (vnull)
         t.push_back(bloc::Value(bloc::Value::type_integer));
       else
-        t.push_back(bloc::Value(bloc::Integer(std::stoll(vdata))));
+        t.push_back(bloc::Value::parseInteger(vdata));
       break;
     case OIDFLOAT4:
     case OIDFLOAT8:
@@ -1101,7 +1101,7 @@ int PostgreSQL::Handle::fetch(bloc::Tuple ** row)
       if (vnull)
         t.push_back(bloc::Value(bloc::Value::type_numeric));
       else
-        t.push_back(bloc::Value(bloc::Numeric(std::stod(vdata))));
+        t.push_back(bloc::Value::parseNumeric(vdata));
       break;
     case OIDCHAR:
     case OIDNAME:
