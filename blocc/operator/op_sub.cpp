@@ -89,14 +89,14 @@ Value& OpSUBExpression::value(Context& ctx) const
       {
         if (a2.isNull() || a1.isNull())
           return LVAL2(Value(Value::type_numeric), a1, a2);
-        Value val(Numeric(*a1.integer() - *a2.numeric()));
+        Value val(Numeric(*a1.integer()) - *a2.numeric());
         return LVAL2(val, a1, a2);
       }
       case Type::INTEGER:
       {
         if (a2.isNull() || a1.isNull())
           return LVAL2(Value(Value::type_integer), a1, a2);
-        Value val(Integer(*a1.integer() - *a2.integer()));
+        Value val(Integer(static_cast<uint64_t>(*a1.integer()) - static_cast<uint64_t>(*a2.integer())));
         return LVAL2(val, a1, a2);
       }
       case Type::IMAGINARY:
@@ -119,14 +119,14 @@ Value& OpSUBExpression::value(Context& ctx) const
       {
         if (a2.isNull() || a1.isNull())
           return LVAL2(Value(Value::type_numeric), a1, a2);
-        Value val(Numeric(*a1.numeric() - *a2.integer()));
+        Value val(*a1.numeric() - Numeric(*a2.integer()));
         return LVAL2(val, a1, a2);
       }
       case Type::NUMERIC:
       {
         if (a2.isNull() || a1.isNull())
           return LVAL2(Value(Value::type_numeric), a1, a2);
-      Value val(Numeric(*a1.numeric() - *a2.numeric()));
+      Value val(*a1.numeric() - *a2.numeric());
       return LVAL2(val, a1, a2);
       }
       case Type::IMAGINARY:

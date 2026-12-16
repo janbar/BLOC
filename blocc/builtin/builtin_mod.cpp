@@ -56,12 +56,12 @@ Value& MODExpression::value(Context & ctx) const
     case Type::INTEGER:
       if (*a1.integer() == 0)
         throw RuntimeError(EXC_RT_DIVIDE_BY_ZERO);
-      v = Value(Integer(*a0.integer() % *a1.integer()));
+      v = Value(*a0.integer() % *a1.integer());
       break;
     case Type::NUMERIC:
       if (*a1.numeric() == 0.0)
         throw RuntimeError(EXC_RT_DIVIDE_BY_ZERO);
-      v = Value(Numeric(std::fmod((double)*a0.integer(), *a1.numeric())));
+      v = Value(Numeric(std::fmod(Numeric(*a0.integer()), *a1.numeric())));
       break;
     default:
       throw RuntimeError(EXC_RT_FUNC_ARG_TYPE_S, KEYWORDS[oper]);
@@ -76,7 +76,7 @@ Value& MODExpression::value(Context & ctx) const
     case Type::INTEGER:
       if (*a1.integer() == 0)
         throw RuntimeError(EXC_RT_DIVIDE_BY_ZERO);
-      v = Value(Numeric(std::fmod(*a0.numeric(), (double)*a1.integer())));
+      v = Value(Numeric(std::fmod(*a0.numeric(), Numeric(*a1.integer()))));
       break;
     case Type::NUMERIC:
       if (*a1.numeric() == 0.0)

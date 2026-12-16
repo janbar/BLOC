@@ -91,7 +91,7 @@ Value& OpEXPExpression::value(Context& ctx) const
       {
         if (a2.isNull() || a1.isNull())
           return LVAL2(Value(Value::type_numeric), a1, a2);
-        Value val(Numeric(std::pow(*a1.integer(), *a2.numeric())));
+        Value val(std::pow(Numeric(*a1.integer()), *a2.numeric()));
         return LVAL2(val, a1, a2);
       }
       case Type::INTEGER:
@@ -122,14 +122,14 @@ Value& OpEXPExpression::value(Context& ctx) const
       {
         if (a2.isNull() || a1.isNull())
           return LVAL2(Value(Value::type_numeric), a1, a2);
-        Value val(Numeric(std::pow(*a1.numeric(), *a2.integer())));
+        Value val(std::pow(*a1.numeric(), Numeric(*a2.integer())));
         return LVAL2(val, a1, a2);
       }
       case Type::NUMERIC:
       {
         if (a2.isNull() || a1.isNull())
           return LVAL2(Value(Value::type_numeric), a1, a2);
-        Value val(Numeric(std::pow(*a1.numeric(), *a2.numeric())));
+        Value val(std::pow(*a1.numeric(), *a2.numeric()));
         return LVAL2(val, a1, a2);
       }
       case Type::IMAGINARY:

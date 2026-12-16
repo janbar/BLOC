@@ -88,7 +88,7 @@ Value& OpMODExpression::value(Context& ctx) const
         Numeric d = *a2.numeric();
         if (d == 0.0)
           throw RuntimeError(EXC_RT_DIVIDE_BY_ZERO);
-        Value val(Numeric(std::fmod(*a1.integer(), d)));
+        Value val(Numeric(std::fmod(Numeric(*a1.integer()), d)));
         return LVAL2(val, a1, a2);
       }
       case Type::INTEGER:
@@ -117,7 +117,7 @@ Value& OpMODExpression::value(Context& ctx) const
         Integer l = *a2.integer();
         if (l == 0)
           throw RuntimeError(EXC_RT_DIVIDE_BY_ZERO);
-        Value val(Numeric(std::fmod(*a1.numeric(), l)));
+        Value val(Numeric(std::fmod(*a1.numeric(), Numeric(l))));
         return LVAL2(val, a1, a2);
       }
       case Type::NUMERIC:

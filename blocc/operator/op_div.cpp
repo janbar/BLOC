@@ -92,7 +92,7 @@ Value& OpDIVExpression::value(Context& ctx) const
         Numeric d = *a2.numeric();
         if (d == 0.0)
           throw RuntimeError(EXC_RT_DIVIDE_BY_ZERO);
-        Value val(Numeric(*a1.integer() / d));
+        Value val(Numeric(*a1.integer()) / d);
         return LVAL2(val, a1, a2);
       }
       case Type::INTEGER:
@@ -102,7 +102,7 @@ Value& OpDIVExpression::value(Context& ctx) const
         Integer l = *a2.integer();
         if (l == 0)
           throw RuntimeError(EXC_RT_DIVIDE_BY_ZERO);
-        Value val(Integer(*a1.integer() / l));
+        Value val(*a1.integer() / l);
         return LVAL2(val, a1, a2);
       }
       case Type::IMAGINARY:
@@ -133,7 +133,7 @@ Value& OpDIVExpression::value(Context& ctx) const
         Integer l = *a2.integer();
         if (l == 0)
           throw RuntimeError(EXC_RT_DIVIDE_BY_ZERO);
-        Value val(Numeric(*a1.numeric() / l));
+        Value val(*a1.numeric() / Numeric(l));
         return LVAL2(val, a1, a2);
       }
       case Type::NUMERIC:
@@ -143,7 +143,7 @@ Value& OpDIVExpression::value(Context& ctx) const
         Numeric d = *a2.numeric();
         if (d == 0.0)
           throw RuntimeError(EXC_RT_DIVIDE_BY_ZERO);
-        Value val(Numeric(*a1.numeric() / d));
+        Value val(*a1.numeric() / d);
         return LVAL2(val, a1, a2);
       }
       case Type::IMAGINARY:
