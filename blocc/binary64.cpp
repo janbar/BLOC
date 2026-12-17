@@ -316,8 +316,8 @@ bool bloc::chars_to_long64(const char* beg, const char* end, int64_t& val, const
       // the value is a single 0
       if (ptr != nullptr)
         *ptr = beg;
-        val = 0;
-        return true;
+      val = 0;
+      return true;
     }
 
     // bits 0 | 16
