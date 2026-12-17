@@ -18,7 +18,7 @@ int main()
 
   std::cout << "\n==================== DECIMAL ====================\n";
 
-  std::vector<double> data(N);
+  std::vector<double> data_dbl(N);
 
   // generate data
   std::mt19937_64 rng(42);
@@ -30,17 +30,17 @@ int main()
     if (i % 3 == 0)
     {
       // short decimal (i.e 8.142)
-      data[i] = std::round(dist_norm(rng) * 1000.0) / 1000.0;
+      data_dbl[i] = std::round(dist_norm(rng) * 1000.0) / 1000.0;
     }
     else if (i % 3 == 1)
     {
       // full precision (16-17 digits)
-      data[i] = dist_norm(rng);
+      data_dbl[i] = dist_norm(rng);
     }
     else
     {
       // very large or very small decimal (scientific notation)
-      data[i] = dist_norm(rng) * std::pow(10.0, dist_exp(rng));
+      data_dbl[i] = dist_norm(rng) * std::pow(10.0, dist_exp(rng));
     }
   }
 
@@ -48,7 +48,7 @@ int main()
   volatile size_t sink = 0; // prevents compiler optimization
 
   // cache warm-up
-  for (double v : data)
+  for (double v : data_dbl)
   {
     char* end = bloc::double_to_chars(v, buffer);
     sink += (end - buffer);
@@ -62,7 +62,7 @@ int main()
   {
     for (size_t i = 0; i < N; ++i)
     {
-      int len = std::snprintf(buffer, sizeof (buffer), "%.15g", data[i]);
+      int len = std::snprintf(buffer, sizeof (buffer), "%.15g", data_dbl[i]);
       sink += len;
     }
   }
@@ -74,7 +74,7 @@ int main()
   {
     for (size_t i = 0; i < N; ++i)
     {
-      char* end = bloc::double_to_chars(data[i], buffer);
+      char* end = bloc::double_to_chars(data_dbl[i], buffer);
       sink += (end - buffer);
     }
   }
@@ -90,15 +90,15 @@ int main()
 
 
   // generate data
-  std::vector<std::string> data_str(N);
+  std::vector<std::string> data_dbl_str(N);
   for (int iter = 0; iter < N; ++iter)
   {
-    char* end = bloc::double_to_chars(data[iter], buffer);
-    data_str[iter].assign(buffer);
+    char* end = bloc::double_to_chars(data_dbl[iter], buffer);
+    data_dbl_str[iter].assign(buffer);
   }
 
   // cache warm-up
-  for (const std::string& v : data_str)
+  for (const std::string& v : data_dbl_str)
   {
     double val = 0.0;
     bool ret = bloc::chars_to_double(v.data(), v.data() + v.size(), val);
@@ -113,7 +113,7 @@ int main()
   auto start_stod = std::chrono::high_resolution_clock::now();
   for (int iter = 0; iter < ITERATIONS; ++iter)
   {
-    for (const std::string& v : data_str)
+    for (const std::string& v : data_dbl_str)
     {
       double d = std::stod(v);
       sink += v.size();
@@ -125,7 +125,7 @@ int main()
   auto start_float = std::chrono::high_resolution_clock::now();
   for (int iter = 0; iter < ITERATIONS; ++iter)
   {
-    for (const std::string& v : data_str)
+    for (const std::string& v : data_dbl_str)
     {
       double val = 0.0;
       bool ret = bloc::chars_to_double(v.data(), v.data() + v.size(), val);
@@ -148,10 +148,10 @@ int main()
   for (int i = 0; i < N; ++i)
   {
     double val;
-    bool ret = bloc::chars_to_double(data_str[i].data(), data_str[i].data() + data_str[i].size(), val);
-    if (val != data[i])
+    bool ret = bloc::chars_to_double(data_dbl_str[i].data(), data_dbl_str[i].data() + data_dbl_str[i].size(), val);
+    if (val != data_dbl[i])
     {
-      std::cout << "  Invalid value: " << val << " != " << data[i] << "\n";
+      std::cout << "  Invalid value: " << val << " != " << data_dbl[i] << "\n";
       errcnt += 1;
     }
   }
@@ -212,7 +212,7 @@ int main()
   {
     for (size_t i = 0; i < N; ++i)
     {
-      char* end = bloc::long64_to_chars(data[i], buffer);
+      char* end = bloc::long64_to_chars(data_int[i], buffer);
       sink += (end - buffer);
     }
   }
