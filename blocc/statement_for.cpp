@@ -241,24 +241,24 @@ FORStatement * FORStatement::parse(Parser& p, Context& ctx)
     if (t->code != TOKEN_KEYWORD || t->text != KEYWORDS[STMT_IN])
       throw ParseError(EXC_PARSE_OTHER_S, "Keyword IN required for FOR.", t);
     s->_expBeg = ParseExpression::expression(p, ctx);
-    if (!ParseExpression::typeChecking(s->_expBeg, Type::NUMERIC, p, ctx))
-      throw ParseError(EXC_PARSE_OTHER_S, "Numeric or Integer expression required for FOR.", t);
+    if (!ParseExpression::typeUniformChecking(s->_expBeg, Type::INTEGER, p, ctx))
+      throw ParseError(EXC_PARSE_NOT_INTEGER, t);
     t = p.pop();
     if (t->code == ')')
       throw ParseError(EXC_PARSE_MM_PARENTHESIS, t);
     if (t->code != TOKEN_KEYWORD || t->text != KEYWORDS[STMT_TO])
       throw ParseError(EXC_PARSE_OTHER_S, "Keyword TO required for FOR.", t);
     s->_expEnd = ParseExpression::expression(p, ctx);
-    if (!ParseExpression::typeChecking(s->_expEnd, Type::NUMERIC, p, ctx))
-      throw ParseError(EXC_PARSE_OTHER_S, "Numeric or Integer expression required for FOR.", t);
+    if (!ParseExpression::typeUniformChecking(s->_expEnd, Type::INTEGER, p, ctx))
+      throw ParseError(EXC_PARSE_NOT_INTEGER, t);
     t = p.pop();
     if (t->code == ')')
       throw ParseError(EXC_PARSE_MM_PARENTHESIS, t);
     if (t->code == TOKEN_KEYWORD && t->text  == KEYWORDS[STMT_STEP])
     {
       s->_expStp = ParseExpression::expression(p, ctx);
-      if (!ParseExpression::typeChecking(s->_expStp, Type::NUMERIC, p, ctx))
-        throw ParseError(EXC_PARSE_OTHER_S, "Numeric or Integer expression required for STEP.", t);
+      if (!ParseExpression::typeUniformChecking(s->_expStp, Type::INTEGER, p, ctx))
+        throw ParseError(EXC_PARSE_NOT_INTEGER, t);
       t = p.pop();
     }
     if (t->code == ')')

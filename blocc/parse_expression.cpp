@@ -98,6 +98,14 @@ Expression * ParseExpression::assertType(Expression * exp, const Type& type, Par
   return nullptr;
 }
 
+bool ParseExpression::typeUniformChecking(Expression * exp, const Type& type, Parser& p, Context& ctx)
+{
+  const Type& exp_type = exp->type(ctx);
+  return exp_type == type ||
+      /* opaque */
+      type == Type::NO_TYPE || exp_type == Type::NO_TYPE;
+}
+
 Expression * ParseExpression::assertTypeUniform(Expression * exp, const Type& type, Parser& p, Context& ctx, bool deleteOnFailure /*= true*/)
 {
   const Type& exp_type = exp->type(ctx);

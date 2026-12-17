@@ -59,6 +59,15 @@ public:
    */
   static Expression * assertType(Expression * exp, const Type& type, Parser& p, Context& ctx, bool deleteOnFailure = true);
   /**
+   * Validate types are identical
+   * @param exp   the expression to validate
+   * @param type  the expected type
+   * @param p     the parser
+   * @param ctx   the context
+   * @return      true if types are identical else false
+   */
+  static bool typeUniformChecking(Expression * exp, const Type& type, Parser& p, Context& ctx);
+  /**
    * Throws ParseError when types are not identical. Also the given expression
    * will be deleted before throwing if deleteOnFailure is set.
    * @param exp   the expression to validate
