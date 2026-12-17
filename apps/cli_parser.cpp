@@ -963,9 +963,9 @@ static int cli_cmd(bloc::Parser& p, bloc::Context& ctx, std::list<const bloc::St
     {
       if (exp)
         delete exp;
-      if (p.front()->code != bloc::Parser::NewLine)
-        p.clear();
       set_color(fgRED); PRINTF("Error: %s\n", ee.what()); reset_color();
+      if (t->code != bloc::Parser::NewLine)
+        p.clear();
     }
     return 1;
   }
