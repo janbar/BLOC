@@ -6,6 +6,7 @@
 #include <iostream>
 #include <random>
 #include <vector>
+#include <string>
 #include <blocc/binary64.h>
 
 int main()
