@@ -70,8 +70,10 @@ void Parser::push(const TokenPtr& t) {
 
 void Parser::clear() {
   _tokens.clear();
-  /* discard tokens until new line */
-  state(Cleared);
+  /* reset position */
+  _position.pno = 1;
+  /* clear lexer for reuse */
+  tokenizer_clear(_scanner);
 }
 
 bool Parser::reservedKeyword(const std::string& text)
@@ -174,6 +176,10 @@ Statement * Parser::parseStatement()
     {
       _ctx.parsingEnd();
       state(End);
+      /* reset position */
+      _position.pno = 1;
+      /* clear lexer for reuse */
+      tokenizer_clear(_scanner);
       throw;
     }
   }
@@ -193,6 +199,10 @@ Expression * Parser::parseExpression()
   catch (...)
   {
     _ctx.parsingEnd();
+    /* reset position */
+    _position.pno = 1;
+    /* clear lexer for reuse */
+    tokenizer_clear(_scanner);
     throw;
   }
 }
@@ -258,24 +268,6 @@ bool Parser::next_token(TokenPtr& token) {
     tokenizer_lex(_scanner, &tc, &ts);
     if (tc <= 0)
       return false;
-
-    /* discard incoming tokens until new line */
-    if (state() == Cleared)
-    {
-      if (tc == NewLine)
-      {
-        state(Begin);
-        /* reset position */
-        _position.lno += 1;
-        _position.pno = 1;
-      }
-      else
-      {
-        /* reset the state */
-        tokenizer_clear(_scanner);
-      }
-      continue;
-    }
 
     switch (tc) {
     case NewLine:

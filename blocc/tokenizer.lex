@@ -1,21 +1,42 @@
-/* don't generate functions we don't need */
+/* Don't generate functions we don't need */
 %option nounput noyywrap
 
-/* generate a scanner that's thread safe */
+/* Generate a scanner that's thread safe */
 %option reentrant stack
 %x COMMENT
 %x LITERAL
 
-/* Generate "words" rather than "yy" as a prefix, e.g.
-   wordslex() rather than yylex(). This allows multiple
-   Flex scanners to be linked with the same application */
+/* Generate "_tokenizer" rather than "yy" as a prefix */
 %option prefix="_tokenizer"
 
 %{
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "tokenizer.h"
+
+struct _token_scanner {
+  void * handle;
+  yyscan_t scanner;
+  YY_BUFFER_STATE buf;
+  TOKEN_READER reader;
+  int enable_space;
+};
+
+/* Define the type yyextra for reentrant mode */
+#define YY_EXTRA_TYPE TOKEN_SCANNER
+
+/* Define YY_INPUT */
+#define YY_INPUT(buf, result, max_size) \
+  do { \
+    TOKEN_SCANNER scanner = yyextra; \
+    int n = 0; \
+    if (scanner && scanner->reader) { \
+      scanner->reader(scanner->handle, (buf), &n, (int)(max_size)); \
+    } \
+    (result) = (n > 0) ? (yy_size_t)n : YY_NULL; \
+  } while (0)
 
 /* Disable features we do not need. */
 #define YY_NEVER_INTERACTIVE 1
@@ -27,22 +48,18 @@
 
 DIGIT     [0-9]
 LETTER    [a-zA-Z_$]
-DOT       "."
-BLANK     " "
+WS        [ \t\v\f\r]
 
-KEYWORD   {LETTER}+[0-9a-zA-Z_$]*
+KEYWORD   {LETTER}[0-9a-zA-Z_$]*
 INTEGER   {DIGIT}+
-D1        {DIGIT}+{DOT}{DIGIT}+
-D2        {DOT}{DIGIT}+
-DOUBLE    ({D1}|{D2})
-FLOAT     ({DIGIT}+|{DOUBLE})([eE][+-]?){DIGIT}+
+DOUBLE    ({DIGIT}+\.{DIGIT}+|\.{DIGIT}+)
+FLOAT     ({INTEGER}|{DOUBLE})([eE][+-]?{DIGIT}+)
 HEXANUM   [0][xX][0-9a-fA-F]+
 
 SP        (u8|u|U|L)
 ES        (\\(['"\?\\abfnrtv]|[0-7]{1,3}|x[a-fA-F0-9]+))
-WS        [ \t\v\f]
 
-SPACE     {WS}*
+SPACE     {WS}+
 
 %%
 
@@ -55,12 +72,12 @@ SPACE     {WS}*
   yy_push_state( COMMENT, yyscanner);
   return TOKEN_COMMENTBEG;
 }
-<COMMENT>"*/"                   {
+<COMMENT>[^*\n]+                        { return TOKEN_COMMENTSTR; }
+<COMMENT>"*"+[^*/\n]*                   { return TOKEN_COMMENTSTR; }
+<COMMENT>\n                             { return TOKEN_COMMENTSTR; }
+<COMMENT>"*/"                           {
   yy_pop_state( yyscanner );
   return TOKEN_COMMENTEND;
-}
-<COMMENT>.|\n                   {
-    return TOKEN_COMMENTSTR;
 }
 
  /* attempting to match and capture an entire multi-line
@@ -70,58 +87,54 @@ SPACE     {WS}*
     Encapsulator is <quotation>
     Encapsulator is escaped with <quotation><quotation> */
 
-({SP}?\")                       {
+({SP}?\")                               {
   yy_push_state( LITERAL, yyscanner);
   return TOKEN_LITERALBEG;
 }
-<LITERAL>"\""                   {
+<LITERAL>([^\\\"\n]+|{ES}|"\"\"")+      { return TOKEN_LITERALSTR; }
+<LITERAL>\n                             { return TOKEN_LITERALSTR; }
+<LITERAL>"\""                           {
   yy_pop_state( yyscanner );
   return TOKEN_LITERALEND;
 }
-<LITERAL>.|\n|"\\\\"|"\"\""|"\\\""     {
-    return TOKEN_LITERALSTR;
-}
+<LITERAL>\\                             { return TOKEN_LITERALSTR; }
 
  /* single-line comments can be handled the default way.
     The yytext variable is provided by lex and points
     to the characters that match the regex */
 
-"//".*                          { return TOKEN_COMMENT; }
-^[ \t]*#.*                      { return TOKEN_DIRECTIVE; }
+"//"[^\r\n]*                            { return TOKEN_COMMENT; }
 
-{INTEGER}                       { return TOKEN_INTEGER; }
-{HEXANUM}                       { return TOKEN_HEXANUM; }
-{DOUBLE}                        { return TOKEN_DOUBLE; }
-{FLOAT}                         { return TOKEN_FLOAT; }
-{SPACE}                         { return TOKEN_SPACE; }
-"=="                            { return TOKEN_ISEQUAL; }
-">="                            { return TOKEN_ISEQMORE; }
-"<="                            { return TOKEN_ISEQLESS; }
-"!="                            { return TOKEN_ISNOTEQ; }
-"<>"                            { return TOKEN_ISNOTEQ; }
-":="                            { return TOKEN_ASSIGN; }
-"<<"                            { return TOKEN_POPLEFT; }
-">>"                            { return TOKEN_PUSHRIGHT; }
-"++"                            { return TOKEN_INCREMENT; }
-"--"                            { return TOKEN_DECREMENT; }
-"**"                            { return TOKEN_POWER; }
-"&&"                            { return TOKEN_AND; }
-"||"                            { return TOKEN_OR; }
-{KEYWORD}                       { return TOKEN_KEYWORD; }
+ /* Directives */
+^[ \t]*#[^\r\n]*                        { return TOKEN_DIRECTIVE; }
 
-.|\n                            {
+ /* Numbers, whitespace, operators and keywords */
+{INTEGER}                               { return TOKEN_INTEGER; }
+{HEXANUM}                               { return TOKEN_HEXANUM; }
+{DOUBLE}                                { return TOKEN_DOUBLE; }
+{FLOAT}                                 { return TOKEN_FLOAT; }
+{SPACE}                                 { return TOKEN_SPACE; }
+"=="                                    { return TOKEN_ISEQUAL; }
+">="                                    { return TOKEN_ISEQMORE; }
+"<="                                    { return TOKEN_ISEQLESS; }
+"!="                                    { return TOKEN_ISNOTEQ; }
+"<>"                                    { return TOKEN_ISNOTEQ; }
+":="                                    { return TOKEN_ASSIGN; }
+"<<"                                    { return TOKEN_POPLEFT; }
+">>"                                    { return TOKEN_PUSHRIGHT; }
+"++"                                    { return TOKEN_INCREMENT; }
+"--"                                    { return TOKEN_DECREMENT; }
+"**"                                    { return TOKEN_POWER; }
+"&&"                                    { return TOKEN_AND; }
+"||"                                    { return TOKEN_OR; }
+{KEYWORD}                               { return TOKEN_KEYWORD; }
+
+ /* Fallback for single characters and newlines */
+.|\n                                    {
   if (yytext[0] != 0)
     return (unsigned char) yytext[0];
 }
 %%
-
-struct _token_scanner {
-  void * handle;
-  yyscan_t scanner;
-  YY_BUFFER_STATE buf;
-  TOKEN_READER reader;
-  int enable_space;
-};
 
 typedef int (*_callback)(void *, int, const char *);
 
@@ -132,15 +145,14 @@ tokenizer_init(void * handle, TOKEN_READER reader)
   if (scanner == 0)
     return 0;
   memset(scanner, 0, sizeof(struct _token_scanner));
-  /* init the lexer */
-  if (yylex_init(&(scanner->scanner)) != 0)
+  /* init the lexer and attach our struct to yyextra */
+  if (yylex_init_extra(scanner, &(scanner->scanner)) != 0)
   {
     free(scanner);
     return 0;
   }
   scanner->handle = handle;
   scanner->reader = reader;
-  scanner->buf = yy_scan_string("", scanner->scanner);
   return scanner;
 }
 
@@ -153,51 +165,18 @@ void tokenizer_free(TOKEN_SCANNER scanner)
   free(scanner);
 }
 
-YY_BUFFER_STATE tokenizer_buf(TOKEN_SCANNER scanner)
-{
-  char str[1024];
-  /* check the reader exists */
-  if (scanner->reader != 0)
-  {
-    int n = 0;
-    scanner->reader(scanner->handle, str, &n, 1023);
-    if (n > 0)
-    {
-      str[n] = '\0';
-      return yy_scan_string(str, scanner->scanner);
-    }
-  }
-  return 0;
-}
-
 void tokenizer_scan(TOKEN_SCANNER scanner, TOKEN_CALLBACK callback)
 {
-  for (;;)
+  int r;
+  /* lex call YY_INPUT until the reader return 0 (EOF) */
+  while ((r = yylex(scanner->scanner)) > 0)
   {
-    int r;
-    /* create a new buf */
-    YY_BUFFER_STATE buf = tokenizer_buf(scanner);
-    if (buf == 0)
-      break;
-    /* Each time yylex finds a word, it returns nonzero. It resumes where it
-       left off when we call it again */
-    while ((r = yylex(scanner->scanner)) > 0)
-    {
-      /* bypass space */
-      if (r == TOKEN_SPACE && !scanner->enable_space)
-        continue;
-      /* call the user supplied function with rule and yytext of the match,
-         then continue if it returns zero */
-      if (callback(scanner->handle, r, yyget_text(scanner->scanner)) == 0)
-        continue;
-      /* stop the scan */
-      r = (-1);
-      break;
-    }
-    /* cleanup */
-    yy_delete_buffer(buf, scanner->scanner);
-    /* loop until stop */
-    if (r != 0)
+    /* bypass space if disabled */
+    if (r == TOKEN_SPACE && !scanner->enable_space)
+      continue;
+    /* call the user supplied function with rule and yytext of the match,
+       then stop scan if it returns non-zero */
+    if (callback(scanner->handle, r, yyget_text(scanner->scanner)) != 0)
       break;
   }
 }
@@ -207,34 +186,21 @@ void tokenizer_lex(TOKEN_SCANNER scanner, int * token, const char ** text)
   int r = 0;
   for (;;)
   {
-    /* Each time yylex finds a word, it returns nonzero. It resumes where it
-       left off when we call it again */
+    /* each time yylex finds a word, it returns nonzero, and it resumes
+       where it left off when we call it again */
     r = yylex(scanner->scanner);
-    if (r < 0)
+    if (r <= 0)
     {
-      /* return on error */
+      /* return on EOF or error */
       break;
     }
-    if (r == 0)
+
+    /* bypass space if disabled */
+    if (r != TOKEN_SPACE || scanner->enable_space)
     {
-      /* cleanup current buf */
-      if (scanner->buf != 0)
-        yy_delete_buffer(scanner->buf, scanner->scanner);
-      if ((scanner->buf = tokenizer_buf(scanner)) == 0)
-      {
-        /* return on EOF */
-        break;
-      }
-    }
-    else
-    {
-      /* bypass space */
-      if (r != TOKEN_SPACE || scanner->enable_space)
-      {
-        /* return token */
-        *text = yyget_text(scanner->scanner);
-        break;
-      }
+      /* return token */
+      *text = yyget_text(scanner->scanner);
+      break;
     }
   }
   *token = r;
@@ -248,11 +214,13 @@ int tokenizer_state(TOKEN_SCANNER scanner)
 
 void tokenizer_clear(TOKEN_SCANNER scanner)
 {
-  /* reset scanner state */
+  /* reset start condition stack */
   while (tokenizer_state(scanner) != INITIAL)
   {
     yy_pop_state(scanner->scanner);
   }
+  /* flush internal buffer for reuse on a new stream */
+  yyrestart(NULL, scanner->scanner);
 }
 
 void tokenizer_enable_space(TOKEN_SCANNER scanner)

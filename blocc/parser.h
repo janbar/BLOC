@@ -53,7 +53,6 @@ public:
     Begin      = 0,
     Parsing,
     End,
-    Cleared,
     Aborted,
   };
 
