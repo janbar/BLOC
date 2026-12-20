@@ -15,7 +15,7 @@ using namespace bloc;
 TEST_CASE("tab of tuple CTOR")
 {
   Expression * e;
-  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true))");
+  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true))" EOE);
   e = ctx.parseExpression();
   REQUIRE_NOTHROW( e->value(ctx) );
   Value& v = e->value(ctx);
@@ -26,7 +26,7 @@ TEST_CASE("tab of tuple CTOR")
 TEST_CASE("tab at row@")
 {
   Expression * e;
-  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).at(9)@3");
+  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).at(9)@3" EOE);
   e = ctx.parseExpression();
   Value& v = e->value(ctx); /* value from temporary pool */
   REQUIRE( (v.type() == Type::NUMERIC && *(v.numeric()) == 0.123) );
@@ -36,7 +36,7 @@ TEST_CASE("tab at row@")
 TEST_CASE("tab at row.set@")
 {
   Expression * e;
-  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).at(9).set@1(\"xxxx\")");
+  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).at(9).set@1(\"xxxx\")" EOE);
   e = ctx.parseExpression();
   REQUIRE( *(e->value(ctx).tuple()->at(0).literal()) == "xxxx" );
   delete e;
@@ -45,7 +45,7 @@ TEST_CASE("tab at row.set@")
 TEST_CASE("tab put")
 {
   Expression * e;
-  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).put(2, tup(\"xxxx\", 4567, 3.1415, raw(4, 0x40), true))");
+  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).put(2, tup(\"xxxx\", 4567, 3.1415, raw(4, 0x40), true))" EOE);
   e = ctx.parseExpression();
   Value& v = e->value(ctx); /* value from temporary pool */
   Collection *  c = v.collection();
@@ -56,7 +56,7 @@ TEST_CASE("tab put")
 TEST_CASE("tab put bad type")
 {
   Expression * e;
-  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).put(2, raw(16, 0x20))");
+  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).put(2, raw(16, 0x20))" EOE);
   try { e = ctx.parseExpression(); delete e; FAIL("No throw"); }
   catch(ParseError& pe) { SUCCEED(pe.what()); }
 }
@@ -64,7 +64,7 @@ TEST_CASE("tab put bad type")
 TEST_CASE("tab insert row")
 {
   Expression * e;
-  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).insert(2, tup(\"xxxx\", 4567, 3.1415, raw(4, 0x40), true))");
+  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).insert(2, tup(\"xxxx\", 4567, 3.1415, raw(4, 0x40), true))" EOE);
   e = ctx.parseExpression();
   Value& v = e->value(ctx); /* value from temporary pool */
   Collection * c = v.collection();
@@ -75,7 +75,7 @@ TEST_CASE("tab insert row")
 TEST_CASE("tab insert bad type")
 {
   Expression * e;
-  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).insert(2, 0.123)");
+  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).insert(2, 0.123)" EOE);
   try { e = ctx.parseExpression(); delete e; FAIL("No throw"); }
   catch(ParseError& pe) { SUCCEED(pe.what()); }
 }
@@ -83,7 +83,7 @@ TEST_CASE("tab insert bad type")
 TEST_CASE("tab insert tab")
 {
   Expression * e;
-  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).insert(2, tab(5, tup(\"xxxx\", 1234, 0.123, raw(16, 0x20), true)))");
+  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).insert(2, tab(5, tup(\"xxxx\", 1234, 0.123, raw(16, 0x20), true)))" EOE);
   e = ctx.parseExpression();
   Value& v = e->value(ctx); /* value from temporary pool */
   Collection * c = v.collection();
@@ -94,7 +94,7 @@ TEST_CASE("tab insert tab")
 TEST_CASE("tab insert bad tab")
 {
   Expression * e;
-  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).insert(2, tab(5, raw(16, 0x20)))");
+  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).insert(2, tab(5, raw(16, 0x20)))" EOE);
   try { e = ctx.parseExpression(); delete e; FAIL("No throw"); }
   catch(ParseError& pe) { SUCCEED(pe.what()); }
 }
@@ -102,7 +102,7 @@ TEST_CASE("tab insert bad tab")
 TEST_CASE("tab concat row")
 {
   Expression * e;
-  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).concat(tup(\"xxxx\", 4567, 3.1415, raw(4, 0x40), true))");
+  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).concat(tup(\"xxxx\", 4567, 3.1415, raw(4, 0x40), true))" EOE);
   e = ctx.parseExpression();
   Value& v = e->value(ctx); /* value from temporary pool */
   Collection * c = v.collection();
@@ -113,7 +113,7 @@ TEST_CASE("tab concat row")
 TEST_CASE("tab concat bad type")
 {
   Expression * e;
-  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).concat(1234)");
+  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).concat(1234)" EOE);
   try { e = ctx.parseExpression(); delete e; FAIL("No throw"); }
   catch(ParseError& pe) { SUCCEED(pe.what()); }
 }
@@ -121,7 +121,7 @@ TEST_CASE("tab concat bad type")
 TEST_CASE("tab delete row")
 {
   Expression * e;
-  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).delete(2)");
+  ctx.reset("tab(10, tup(\"abcd\", 1234, 0.123, raw(16, 0x20), true)).delete(2)" EOE);
   e = ctx.parseExpression();
   Value& v = e->value(ctx);
   REQUIRE( v.collection()->size() == 9 );
@@ -131,32 +131,32 @@ TEST_CASE("tab delete row")
 TEST_CASE("table type mixing")
 {
   Expression * e;
-  ctx.reset("tab(1, 1234).put(0, 4.56)");
+  ctx.reset("tab(1, 1234).put(0, 4.56)" EOE);
   e = ctx.parseExpression();
   REQUIRE( *(e->value(ctx).collection()->at(0).integer()) == 4 );
   delete e;
-  ctx.reset("tab(1, 0.123).put(0, 5678)");
+  ctx.reset("tab(1, 0.123).put(0, 5678)" EOE);
   e = ctx.parseExpression();
   REQUIRE( *(e->value(ctx).collection()->at(0).numeric()) == 5678.0 );
   delete e;
 
-  ctx.reset("tab(1, \"abcd\").put(0, null)");
+  ctx.reset("tab(1, \"abcd\").put(0, null)" EOE);
   e = ctx.parseExpression();
   REQUIRE( e->value(ctx).collection()->at(0).literal() == nullptr );
   delete e;
-  ctx.reset("tab(1, 1234).insert(1, null)");
+  ctx.reset("tab(1, 1234).insert(1, null)" EOE);
   e = ctx.parseExpression();
   REQUIRE( e->value(ctx).collection()->at(1).integer() == nullptr );
   delete e;
-  ctx.reset("tab(1, 4.56).insert(1, null)");
+  ctx.reset("tab(1, 4.56).insert(1, null)" EOE);
   e = ctx.parseExpression();
   REQUIRE( e->value(ctx).collection()->at(1).numeric() == nullptr );
   delete e;
-  ctx.reset("tab(1, 1234).concat(null)");
+  ctx.reset("tab(1, 1234).concat(null)" EOE);
   e = ctx.parseExpression();
   REQUIRE( e->value(ctx).collection()->at(1).integer() == nullptr );
   delete e;
-  ctx.reset("tab(1, 4.56).concat(null)");
+  ctx.reset("tab(1, 4.56).concat(null)" EOE);
   e = ctx.parseExpression();
   REQUIRE( e->value(ctx).collection()->at(1).numeric() == nullptr );
   delete e;

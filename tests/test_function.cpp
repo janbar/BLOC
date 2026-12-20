@@ -24,7 +24,7 @@ TEST_CASE("create and replace function")
           "    fn1 = c;\n"
           "  end loop;\n"
           "  return fn1 / fn2;\n"
-          "end;\n"
+          "end;"
   );
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
@@ -40,7 +40,7 @@ TEST_CASE("create and replace function")
           "function func(s) return string is\n"
           "begin\n"
           "  return upper(s);\n"
-          "end;\n"
+          "end;"
   );
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
@@ -60,7 +60,7 @@ TEST_CASE("create and replace function")
           "    r = r + j;\n"
           "  end loop;\n"
           "  return r;\n"
-          "end;\n"
+          "end;"
   );
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
@@ -76,7 +76,7 @@ TEST_CASE("create and replace function")
           "function func(a,b,c) return boolean is\n"
           "begin\n"
           "  return a && b && c;\n"
-          "end;\n"
+          "end;"
   );
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
@@ -104,7 +104,7 @@ TEST_CASE("function returns table")
           "begin\n"
           "  for i in 0 to t.count()-1 loop t.put(i, 1); end loop;\n"
           "  return t;\n"
-          "end;\n"
+          "end;"
   );
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
@@ -112,7 +112,8 @@ TEST_CASE("function returns table")
 
   ctx.reset(
           "a = func(tab(100,0)), b = 0;\n"
-          "for i in 0 to a.count()-1 loop b = b + a.at(i); end loop;");
+          "for i in 0 to a.count()-1 loop b = b + a.at(i); end loop;"
+  );
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
   delete e;
@@ -128,7 +129,7 @@ TEST_CASE("function returns tuple")
           "begin\n"
           "  t.set@1(upper(t@1));\n"
           "  return t;\n"
-          "end;\n"
+          "end;"
   );
   e = ctx.parse();
   REQUIRE( e->run() == 0 );

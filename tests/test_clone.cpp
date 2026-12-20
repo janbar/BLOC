@@ -44,7 +44,7 @@ TEST_CASE("clone with functor")
           "    fn1 = c;\n"
           "  end loop;\n"
           "  return fn1 / fn2;\n"
-          "end;\n"
+          "end;"
   );
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
@@ -98,7 +98,7 @@ TEST_CASE("clone with override and reparse and delete")
           "    fn1 = c;\n"
           "  end loop;\n"
           "  return fn1 / fn2;\n"
-          "end;\n"
+          "end;"
   );
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
@@ -125,7 +125,7 @@ TEST_CASE("clone with override and reparse and delete")
           "    fn1 = c;\n"
           "  end loop;\n"
           "  return fn1/fn2/2.0;\n"
-          "end;\n"
+          "end;"
   );
   e = bloc::Parser::parse(*ctx_clone2, input);
   REQUIRE( e->run() == 0 );

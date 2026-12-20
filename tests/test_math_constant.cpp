@@ -18,7 +18,7 @@ bool fequal(double a, double b)
 TEST_CASE("PI")
 {
   Expression * e;
-  ctx.reset("round( pi, 6 )");
+  ctx.reset("round( pi, 6 )" EOE);
   e = ctx.parseExpression();
   REQUIRE( fequal(*(e->value(ctx).numeric()), 3.141593) );
   delete e;
@@ -27,7 +27,7 @@ TEST_CASE("PI")
 TEST_CASE("EE (e euler)")
 {
   Expression * e;
-  ctx.reset("round( ee, 6 )");
+  ctx.reset("round( ee, 6 )" EOE);
   e = ctx.parseExpression();
   REQUIRE( fequal(*(e->value(ctx).numeric()), 2.718282) );
   delete e;
@@ -36,7 +36,7 @@ TEST_CASE("EE (e euler)")
 TEST_CASE("PHI (gold number)")
 {
   Expression * e;
-  ctx.reset("round( phi , 6 )");
+  ctx.reset("round( phi , 6 )" EOE);
   e = ctx.parseExpression();
   REQUIRE( fequal(*(e->value(ctx).numeric()), 1.618034) );
   delete e;
@@ -45,7 +45,7 @@ TEST_CASE("PHI (gold number)")
 TEST_CASE("TRUE")
 {
   Expression * e;
-  ctx.reset("true");
+  ctx.reset("true" EOE);
   e = ctx.parseExpression();
   REQUIRE( *(e->value(ctx).boolean()) == true );
   delete e;
@@ -54,7 +54,7 @@ TEST_CASE("TRUE")
 TEST_CASE("FALSE")
 {
   Expression * e;
-  ctx.reset("false");
+  ctx.reset("false" EOE);
   e = ctx.parseExpression();
   REQUIRE( *(e->value(ctx).boolean()) == false );
   delete e;

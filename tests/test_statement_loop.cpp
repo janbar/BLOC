@@ -21,7 +21,7 @@ TEST_CASE("for loop")
 {
   ctx.purge();
   Executable * e;
-  ctx.reset("for i in 1 to 10 loop i=i*2; end loop;\n");
+  ctx.reset("for i in 1 to 10 loop i=i*2; end loop;");
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
   delete e;
@@ -29,7 +29,7 @@ TEST_CASE("for loop")
 
   ctx.reset(
     "i=null, t=0;\n"
-    "for i in 10 to 1 desc loop t=t+i; end loop;\n"
+    "for i in 10 to 1 desc loop t=t+i; end loop;"
   );
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
@@ -39,7 +39,7 @@ TEST_CASE("for loop")
 
   ctx.reset(
     "i=null, t=0;\n"
-    "for i in 10 to 1 step 2 loop t=t+i; end loop;\n"
+    "for i in 10 to 1 step 2 loop t=t+i; end loop;"
   );
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
@@ -49,7 +49,7 @@ TEST_CASE("for loop")
 
   ctx.reset(
     "i=null, t=0;\n"
-    "for i in 1 to 10 step 2 loop t=t+i; end loop;\n"
+    "for i in 1 to 10 step 2 loop t=t+i; end loop;"
   );
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
@@ -58,14 +58,14 @@ TEST_CASE("for loop")
   REQUIRE( *(ctx.loadVariable("T")->integer()) == 25 );
 
   ctx.reset(
-    "for i in 10 to 1 desc loop break; end loop;\n"
+    "for i in 10 to 1 desc loop break; end loop;"
   );
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
   delete e;
   REQUIRE( *(ctx.loadVariable("I")->integer()) == 10 );
 
-  ctx.reset("for i in 0 to 1 loop i=true; break; end loop;\n");
+  ctx.reset("for i in 0 to 1 loop i=true; break; end loop;");
   try { e = ctx.parse(); delete e; FAIL("No throw"); }
   catch(ParseError& pe) { SUCCEED(pe.what()); }
 }
@@ -76,7 +76,7 @@ TEST_CASE("Safety reset on broken for loop")
   Executable * e = nullptr;
   ctx.reset(
     "for i in 0 to 1 loop break; end loop;\n"
-    "i=\"OK\";\n"
+    "i=\"OK\";"
   );
   try {
     e = ctx.parse();
@@ -98,7 +98,7 @@ TEST_CASE("forall loop")
 
   ctx.reset(
     "i=null, t=0;\n"
-    "forall i in a loop t=t+i.count(); end loop;\n"
+    "forall i in a loop t=t+i.count(); end loop;"
   );
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
@@ -108,7 +108,7 @@ TEST_CASE("forall loop")
   ctx.reset(
     "i=null, t=0;\n"
     "forall i in a loop i.at(1)@2.concat(\"fghijk\"); end loop;\n"
-    "r=a.at(8).at(1)@2;\n"
+    "r=a.at(8).at(1)@2;"
   );
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
@@ -118,14 +118,14 @@ TEST_CASE("forall loop")
   ctx.reset(
     "a=tab(10, ee), j=0, t=0;\n"
     "forall i in a loop j=j+1; i=i*j; end loop;\n"
-    "forall i in a loop t=t+i; end loop;\n"
+    "forall i in a loop t=t+i; end loop;"
   );
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
   delete e;
   REQUIRE( fequal(*(ctx.loadVariable("T")->numeric()), 149.505501) );
 
-  ctx.reset("forall i in a loop i=true; break; end loop;\n");
+  ctx.reset("forall i in a loop i=true; break; end loop;");
   try { e = ctx.parse(); delete e; FAIL("No throw"); }
   catch(ParseError& pe) { SUCCEED(pe.what()); }
 }
@@ -136,7 +136,7 @@ TEST_CASE("Safety reset on broken forall loop")
   Executable * e = nullptr;
   ctx.reset(
     "forall i in tab(2,0) loop break; end loop;\n"
-    "i=\"OK\";\n"
+    "i=\"OK\";"
   );
   try {
     e = ctx.parse();
@@ -153,7 +153,7 @@ TEST_CASE("Table constness in forall loop")
   Executable * e;
   ctx.reset(
     "a=tab(10, tab(5, tup(pi,\"abcde\",false)));\n"
-    "b=tab(10, tab(5, \"Hello\"));\n"
+    "b=tab(10, tab(5, \"Hello\"));"
   );
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
@@ -161,7 +161,7 @@ TEST_CASE("Table constness in forall loop")
 
   std::cout << "Erase target table:" << std::endl;
   ctx.reset(
-    "forall i in a loop a=tab(); end loop;\n"
+    "forall i in a loop a=tab(); end loop;"
   );
   try {
     e = ctx.parse();
@@ -177,7 +177,7 @@ TEST_CASE("Table constness in forall loop")
   ctx.reset(
     "forall i in a loop forall j in i loop\n"
     "i.delete(0);\n"
-    "end loop; end loop;\n"
+    "end loop; end loop;"
   );
   try {
     e = ctx.parse();
@@ -193,7 +193,7 @@ TEST_CASE("Table constness in forall loop")
   ctx.reset(
     "forall i in a loop forall j in i loop\n"
     "i.concat(tup(0.0,\"nil\",true));\n"
-    "end loop; end loop;\n"
+    "end loop; end loop;"
   );
   try {
     e = ctx.parse();
@@ -209,7 +209,7 @@ TEST_CASE("Table constness in forall loop")
   ctx.reset(
     "forall i in a loop forall j in i loop\n"
     "i.insert(0,tup(0.0,\"nil\",true));\n"
-    "end loop; end loop;\n"
+    "end loop; end loop;"
   );
   try {
     e = ctx.parse();
@@ -225,7 +225,7 @@ TEST_CASE("Table constness in forall loop")
   ctx.reset(
     "forall i in a loop forall j in i loop\n"
     "i.put(0,tup(0.0,\"nil\",true));\n"
-    "end loop; end loop;\n"
+    "end loop; end loop;"
   );
   try {
     e = ctx.parse();
@@ -241,7 +241,7 @@ TEST_CASE("Table constness in forall loop")
   ctx.reset(
     "forall i in b loop forall j in i loop\n"
     "i.at(0).concat(\"World\");\n"
-    "end loop; end loop;\n"
+    "end loop; end loop;"
   );
   try {
     e = ctx.parse();
@@ -257,7 +257,7 @@ TEST_CASE("Table constness in forall loop")
   ctx.reset(
     "forall i in a loop forall j in i loop\n"
     "i.at(0).set@1(0.0);\n"
-    "end loop; end loop;\n"
+    "end loop; end loop;"
   );
   try {
     e = ctx.parse();
@@ -273,7 +273,7 @@ TEST_CASE("Table constness in forall loop")
   ctx.reset(
     "forall i in a loop forall j in i loop\n"
     "i.at(0)@2.concat(\"fghij\");\n"
-    "end loop; end loop;\n"
+    "end loop; end loop;"
   );
   try {
     e = ctx.parse();

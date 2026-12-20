@@ -19,13 +19,13 @@ TEST_CASE("member count")
   ctx.purge();
   Executable * e;
 
-  ctx.reset("b=null.count();\n");
+  ctx.reset("b=null.count();");
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
   delete e;
   REQUIRE( ctx.loadVariable("B")->integer() == nullptr );
 
-  ctx.reset("a=\"abcdef\", b=a.count();\n");
+  ctx.reset("a=\"abcdef\", b=a.count();");
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
   delete e;
@@ -37,19 +37,19 @@ TEST_CASE("member at")
   ctx.purge();
   Executable * e;
 
-  ctx.reset("b=null.at(0);\n");
+  ctx.reset("b=null.at(0);");
   e = ctx.parse();
   try { e->run(); FAIL("No throw"); }
   catch(RuntimeError& re) { SUCCEED(re.what()); }
   delete e;
 
-  ctx.reset("a=\"abcdef\", b=a.at(3);\n");
+  ctx.reset("a=\"abcdef\", b=a.at(3);");
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
   delete e;
   REQUIRE( *(ctx.loadVariable("B")->integer()) == 100 );
 
-  ctx.reset("a=\"abcdef\".at(null);\n");
+  ctx.reset("a=\"abcdef\".at(null);");
   e = ctx.parse();
   try { e->run(); FAIL("No throw"); }
   catch(RuntimeError& re) { SUCCEED(re.what()); }
@@ -61,19 +61,19 @@ TEST_CASE("member delete")
   ctx.purge();
   Executable * e;
 
-  ctx.reset("b=null.delete(0);\n");
+  ctx.reset("b=null.delete(0);");
   e = ctx.parse();
   try { e->run(); FAIL("No throw"); }
   catch(RuntimeError& re) { SUCCEED(re.what()); }
   delete e;
 
-  ctx.reset("a=\"abcdef\", b=a.delete(3).delete(4);\n");
+  ctx.reset("a=\"abcdef\", b=a.delete(3).delete(4);");
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
   delete e;
   REQUIRE( *(ctx.loadVariable("B")->literal()) == "abce" );
 
-  ctx.reset("a=\"abcdef\".delete(null);\n");
+  ctx.reset("a=\"abcdef\".delete(null);");
   e = ctx.parse();
   try { e->run(); FAIL("No throw"); }
   catch(RuntimeError& re) { SUCCEED(re.what()); }
@@ -85,43 +85,43 @@ TEST_CASE("member put")
   ctx.purge();
   Executable * e;
 
-  ctx.reset("b=null.put(0, 65);\n");
+  ctx.reset("b=null.put(0, 65);");
   e = ctx.parse();
   try { e->run(); FAIL("No throw"); }
   catch(RuntimeError& re) { SUCCEED(re.what()); }
   delete e;
 
-  ctx.reset("b=null.put(0, tup(1));\n");
+  ctx.reset("b=null.put(0, tup(1));");
   e = ctx.parse();
   try { e->run(); FAIL("No throw"); }
   catch(RuntimeError& re) { SUCCEED(re.what()); }
   delete e;
 
-  ctx.reset("b=null.put(0, tab(1,1));\n");
+  ctx.reset("b=null.put(0, tab(1,1));");
   e = ctx.parse();
   try { e->run(); FAIL("No throw"); }
   catch(RuntimeError& re) { SUCCEED(re.what()); }
   delete e;
 
-  ctx.reset("a=\"abcdef\", b=a.put(3, 65);\n");
+  ctx.reset("a=\"abcdef\", b=a.put(3, 65);");
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
   delete e;
   REQUIRE( *(ctx.loadVariable("B")->literal()) == "abcAef" );
 
-  ctx.reset("a=\"abcdef\", b=a.put(6, 65);\n");
+  ctx.reset("a=\"abcdef\", b=a.put(6, 65);");
   e = ctx.parse();
   try { e->run(); FAIL("No throw"); }
   catch(RuntimeError& re) { SUCCEED(re.what()); }
   delete e;
 
-  ctx.reset("a=\"abcdef\", b=a.put(null, 65);\n");
+  ctx.reset("a=\"abcdef\", b=a.put(null, 65);");
   e = ctx.parse();
   try { e->run(); FAIL("No throw"); }
   catch(RuntimeError& re) { SUCCEED(re.what()); }
   delete e;
 
-  ctx.reset("a=\"abcdef\", b=a.put(0, null);\n");
+  ctx.reset("a=\"abcdef\", b=a.put(0, null);");
   e = ctx.parse();
   try { e->run(); FAIL("No throw"); }
   catch(RuntimeError& re) { SUCCEED(re.what()); }
@@ -133,19 +133,19 @@ TEST_CASE("member insert")
   ctx.purge();
   Executable * e;
 
-  ctx.reset("b=null.insert(0, 65);\n");
+  ctx.reset("b=null.insert(0, 65);");
   e = ctx.parse();
   try { e->run(); FAIL("No throw"); }
   catch(RuntimeError& re) { SUCCEED(re.what()); }
   delete e;
 
-  ctx.reset("b=null.insert(0, tup(1));\n");
+  ctx.reset("b=null.insert(0, tup(1));");
   e = ctx.parse();
   try { e->run(); FAIL("No throw"); }
   catch(RuntimeError& re) { SUCCEED(re.what()); }
   delete e;
 
-  ctx.reset("b=null.insert(0, tab(1,1));\n");
+  ctx.reset("b=null.insert(0, tab(1,1));");
   e = ctx.parse();
   try { e->run(); FAIL("No throw"); }
   catch(RuntimeError& re) { SUCCEED(re.what()); }
@@ -157,31 +157,31 @@ TEST_CASE("member concat")
   ctx.purge();
   Executable * e;
 
-  ctx.reset("b=null.concat(tup(1));\n");
+  ctx.reset("b=null.concat(tup(1));");
   e = ctx.parse();
   try { e->run(); FAIL("No throw"); }
   catch(RuntimeError& re) { SUCCEED(re.what()); }
   delete e;
 
-  ctx.reset("b=null.concat(tab(1,1));\n");
+  ctx.reset("b=null.concat(tab(1,1));");
   e = ctx.parse();
   try { e->run(); FAIL("No throw"); }
   catch(RuntimeError& re) { SUCCEED(re.what()); }
   delete e;
 
-  ctx.reset("b=null.concat(65);\n");
+  ctx.reset("b=null.concat(65);");
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
   delete e;
   REQUIRE( *(ctx.loadVariable("B")->literal()) == "A" );
 
-  ctx.reset("b=null.concat(0);\n");
+  ctx.reset("b=null.concat(0);");
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
   delete e;
   REQUIRE( ctx.loadVariable("B")->tabchar()->at(0) == (char)0 );
 
-  ctx.reset("b=null.concat(\"abcdef\");\n");
+  ctx.reset("b=null.concat(\"abcdef\");");
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
   delete e;
