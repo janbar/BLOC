@@ -91,7 +91,7 @@ SPACE     {WS}+
   yy_push_state( LITERAL, yyscanner);
   return TOKEN_LITERALBEG;
 }
-<LITERAL>([^\\\"\n]+|{ES}|"\"\"")+      { return TOKEN_LITERALSTR; }
+<LITERAL>([^\\\"\n]+|{ES}|"\"\"")       { return TOKEN_LITERALSTR; }
 <LITERAL>\n                             { return TOKEN_LITERALSTR; }
 <LITERAL>"\""                           {
   yy_pop_state( yyscanner );
