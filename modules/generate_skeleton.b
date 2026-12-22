@@ -9,18 +9,19 @@ if $ARG.count() < 1 then
   raise missing_arguments;
 end if;
 
-PLUGIN = $ARG.at(0);
-STAT = file().stat(PLUGIN)@1;
+PLUGIN = replace(file().basename($ARG.at(0)), " ", "_");
+PATH = file().dirname($ARG.at(0)) + file().separator() + PLUGIN;
+STAT = file().stat(path)@1;
 if STAT == 0 then
-  print "Creating directory " PLUGIN " ...";
-  if not sys().exec("mkdir " + PLUGIN) then
+  print "Creating directory " PATH " ...";
+  if not sys().exec("mkdir " + PATH) then
     raise create_directory_failed;
   end if;
 else
   raise directory_not_empty;
 end if;
 
-root = PLUGIN + file().separator();
+root = PATH + file().separator();
 name = utf8(PLUGIN).tolower().translit().string();
 
 function make_source(tmpl:string, name:string) return string is
