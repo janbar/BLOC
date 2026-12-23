@@ -41,6 +41,8 @@ namespace bloc
   {
     return (c < 64) && ((4294983168ULL >> c) & 1);
   }
+
+  char* long64_to_chars16(int64_t val, char* buf) noexcept;
 }
 
 #endif /* BINARY64_H */

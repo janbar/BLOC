@@ -129,10 +129,13 @@ Integer ParseExpression::parseInteger(const std::string& text, int base)
   return Integer(val);
 }
 
-std::string ParseExpression::unparseInteger(Integer i)
+std::string ParseExpression::unparseInteger(Integer i, int base)
 {
   char buffer[32];
-  (void) long64_to_chars(i, buffer);
+  if (base == 16)
+    (void) long64_to_chars16(i, buffer);
+  else
+    (void) long64_to_chars(i, buffer);
   return buffer;
 }
 
@@ -205,10 +208,10 @@ Expression * ParseExpression::element()
     switch (t->code)
     {
     case TOKEN_INTEGER:
-      return new IntegerExpression(parseInteger(t->text, 10));
+      return new IntegerExpression(parseInteger(t->text, 10), 10);
       break;
     case TOKEN_HEXANUM:
-      return new IntegerExpression(parseInteger(t->text, 16));
+      return new IntegerExpression(parseInteger(t->text, 16), 16);
       break;
     case TOKEN_DOUBLE:
     case TOKEN_FLOAT:

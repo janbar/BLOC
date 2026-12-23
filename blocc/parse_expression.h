@@ -81,7 +81,7 @@ public:
 
   static Integer parseInteger(const std::string& text, int base = 10);
 
-  static std::string unparseInteger(Integer i);
+  static std::string unparseInteger(Integer i, int base = 10);
 
   static Numeric parseNumeric(const std::string& text);
 

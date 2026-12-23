@@ -26,12 +26,12 @@ namespace bloc
 
 std::string IntegerExpression::unparse(Context& ctx) const
 {
-  return ParseExpression::unparseInteger(*v.integer());
+  return ParseExpression::unparseInteger(*v.integer(), b);
 }
 
 IntegerExpression * IntegerExpression::parse(const std::string& text, int base /*= 10*/)
 {
-  return new IntegerExpression(ParseExpression::parseInteger(text, base));
+  return new IntegerExpression(ParseExpression::parseInteger(text, base), base);
 }
 
 }

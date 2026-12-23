@@ -431,3 +431,40 @@ bool bloc::chars_to_long64(const char* beg, const char* end, int64_t& val, const
     val = static_cast<int64_t>(acc);
   return true;
 }
+
+// table of hex digits from "0" to "F"
+static const char HEXA_LUT[16] = {
+  '0','1','2','3','4','5','6','7','8','9','A','B','C','D','E','F' };
+
+char* bloc::long64_to_chars16(int64_t val, char* buf) noexcept
+{
+  char data[24];
+  char *p = data + sizeof(data) - 1;
+  uint64_t uval = static_cast<uint64_t>(val);
+
+  if (val < 0)
+  {
+    *buf++ = '-';
+    uval = 0ULL - uval;
+  }
+  *buf++ = '0';
+  *buf++ = 'x';
+
+  // processing by group of 4 bits, and starting at the end
+  while (uval >= 16)
+  {
+    const unsigned idx = (uval & 0xF);
+    uval = uval >> 4;
+    *--p = HEXA_LUT[idx];
+  }
+
+  // processing the last group
+  *--p = HEXA_LUT[uval];
+
+  // fill the output buffer
+  size_t len = data + sizeof(data) - p - 1;
+  std::memcpy(buf, p, len);
+  buf += len;
+  *buf = '\0';
+  return buf;
+}

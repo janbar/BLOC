@@ -218,12 +218,26 @@ int main()
   }
   auto end_long64str = std::chrono::high_resolution_clock::now();
 
+  // bench 3 : long64
+  auto start_long64str16 = std::chrono::high_resolution_clock::now();
+  for (int iter = 0; iter < ITERATIONS; ++iter)
+  {
+    for (size_t i = 0; i < N; ++i)
+    {
+      char* end = bloc::long64_to_chars16(data_int[i], buffer);
+      sink += (end - buffer);
+    }
+  }
+  auto end_long64str16 = std::chrono::high_resolution_clock::now();
+
   // summaries
   double ns_to_string = std::chrono::duration<double, std::nano>(end_to_string - start_to_string).count() / total_calls;
   double ns_long64str = std::chrono::duration<double, std::nano>(end_long64str - start_long64str).count() / total_calls;
+  double ns_long64str16 = std::chrono::duration<double, std::nano>(end_long64str16 - start_long64str16).count() / total_calls;
 
   std::cout << "  std::to_string(LL): " << ns_to_string << " ns/exec\n";
   std::cout << "  long64_to_chars   : " << ns_long64str << " ns/exec\n";
+  std::cout << "  long64_to_chars16 : " << ns_long64str16 << " ns/exec\n";
   std::cout << "  Speed ratio       : " << (ns_to_string / ns_long64str) << "x\n";
 
   // generate data

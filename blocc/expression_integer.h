@@ -32,6 +32,7 @@ class IntegerExpression : public Expression
 private:
 
   mutable Value v;
+  uint8_t b = 10;
 
 public:
 
@@ -39,6 +40,7 @@ public:
 
   explicit IntegerExpression(Integer a) : v(a) { v.to_lvalue(true); }
   explicit IntegerExpression(Value&& _v) : v(std::move(_v)) { v.to_lvalue(true); }
+  IntegerExpression(Integer a, uint8_t base) : v(a), b(base) { v.to_lvalue(true); }
 
   const Type& type(Context& ctx) const override
   {
