@@ -34,13 +34,13 @@ TEST_CASE("integer")
   ctx.reset("0x0123456789abcdef" EOE);
   e = ctx.parseExpression();
   REQUIRE( *(e->value(ctx).integer()) == 0x0123456789abcdefLL );
-  REQUIRE( e->unparse(ctx) == "81985529216486895" );
+  REQUIRE( e->unparse(ctx) == "0x123456789ABCDEF" );
   delete e;
 
   ctx.reset("0x7fffffffffffffff" EOE);
   e = ctx.parseExpression();
   REQUIRE( *(e->value(ctx).integer()) == 0x7fffffffffffffffLL );
-  REQUIRE( e->unparse(ctx) == "9223372036854775807" );
+  REQUIRE( e->unparse(ctx) == "0x7FFFFFFFFFFFFFFF" );
   delete e;
 
   ctx.reset("0xffffffffffffffffff" EOE);
