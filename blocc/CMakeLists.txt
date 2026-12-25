@@ -17,7 +17,6 @@ file(GLOB blocc_SOURCES
   binary64.cpp
   bloc_capi.cpp
   collection.cpp
-  complex.cpp
   context.cpp
   debug.cpp
   exception_parse.cpp
@@ -25,7 +24,7 @@ file(GLOB blocc_SOURCES
   executable.cpp
   expression_boolean.cpp
   expression_builtin.cpp
-  expression_complex_ctor.cpp
+  expression_object_ctor.cpp
   expression_functor.cpp
   expression_integer.cpp
   expression_item.cpp
@@ -34,8 +33,8 @@ file(GLOB blocc_SOURCES
   expression_numeric.cpp
   expression_variable.cpp
   functor_manager.cpp
+  object.cpp
   operator.cpp
-  plugin.cpp
   plugin_manager.cpp
   parse_expression.cpp
   parser.cpp
@@ -71,7 +70,6 @@ file(GLOB blocc_PUBLIC_HEADERS
   binary64.h
   bloc_capi.h
   collection.h
-  complex.h
   context.h
   debug.h
   declspec.h
@@ -82,6 +80,7 @@ file(GLOB blocc_PUBLIC_HEADERS
   expression.h
   expression_builtin.h
   expression_member.h
+  object.h
   operator.h
   plugin.h
   plugin_interface.h
@@ -104,7 +103,7 @@ file(GLOB blocc_PRIVATE_HEADERS
   parse_expression.h
   parse_statement.h
   expression_boolean.h
-  expression_complex_ctor.h
+  expression_object_ctor.h
   expression_functor.h
   expression_integer.h
   expression_item.h

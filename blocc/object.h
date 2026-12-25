@@ -1,5 +1,5 @@
 /*
- *      Copyright (C) 2022 Jean-Luc Barriere
+ *      Copyright (C) 2022-2026 Jean-Luc Barriere
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -16,8 +16,8 @@
  *
  */
 
-#ifndef COMPLEX_H_
-#define COMPLEX_H_
+#ifndef OBJECT_H_
+#define OBJECT_H_
 
 #include "intrinsic_type.h"
 
@@ -30,44 +30,44 @@ namespace bloc
 class Expression;
 class Context;
 
-class Complex
+class Object
 {
   Type _type;
   void * _instance = nullptr;
   int * _refcount = nullptr;
 
-  Complex(Type::TypeMinor type_id, void * handle);
+  Object(Type::TypeMinor type_id, void * handle);
 
 public:
 
   /**
-   * The complex factory
+   * The object factory
    * @param type_id
    * @param ctor_id
    * @param ctx
    * @param args
-   * @return the complex or nullptr
+   * @return the object or nullptr
    */
-  static Complex * newInstance(
+  static Object * newInstance(
           Type::TypeMinor type_id,
           int ctor_id,
           Context& ctx,
           const std::vector<Expression*>& args);
 
-  bool operator==(const Complex& c) const { return (_refcount && this->_instance == c._instance); }
-  bool operator!=(const Complex& c) const { return !(*this == c); }
+  bool operator==(const Object& c) const { return (_refcount && this->_instance == c._instance); }
+  bool operator!=(const Object& c) const { return !(*this == c); }
 
-  ~Complex();
+  ~Object();
 
-  Complex(const Complex& c);
+  Object(const Object& c);
 
-  Complex(Complex&& c) noexcept;
+  Object(Object&& c) noexcept;
 
-  Complex& operator=(const Complex& c);
+  Object& operator=(const Object& c);
 
-  void swap(Complex& c) noexcept;
+  void swap(Object& c) noexcept;
 
-  void swap(Complex&& c) noexcept;
+  void swap(Object&& c) noexcept;
 
   Type::TypeMinor typeId() const { return _type.minor(); }
 
@@ -75,9 +75,9 @@ public:
 
   void * instance() const { return _instance; }
 
-  const Type& complex_type() const { return _type; }
+  const Type& object_type() const { return _type; }
 };
 
 }
 
-#endif /* COMPLEX_H_ */
+#endif /* OBJECT_H_ */

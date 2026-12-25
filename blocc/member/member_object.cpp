@@ -16,12 +16,13 @@
  *
  */
 
-#include "member_complex.h"
+#include "member_object.h"
 #include <blocc/parse_expression.h>
 #include <blocc/exception_parse.h>
 #include <blocc/context.h>
 #include <blocc/parser.h>
 #include <blocc/debug.h>
+#include <blocc/object.h>
 #include <blocc/plugin_manager.h>
 
 #include <cstring>
@@ -31,37 +32,31 @@ namespace bloc
 {
 
 MemberMETHODExpression::MemberMETHODExpression(const PLUGIN_METHOD& method, unsigned type_id, Expression * e)
-: MemberExpression(BTM_undefined, e), _method(&method), _method_type_id(type_id)
+: MemberExpression(BTM_undefined, e), _method(method), _type_id(type_id)
 {
-  /* the type returned by complex member are defined by the static interface */
-  if (_method)
-    _type_method = plugin::make_type(_method->ret, type_id);
-  else
-    _type_method = Type::NO_TYPE;
+  /* the type returned by object member are defined by the static interface */
+  _type_method = PluginManager::makeType(_method.ret, type_id);
 }
 
 Value& MemberMETHODExpression::value(Context& ctx) const
 {
-  if (!_method)
-    throw RuntimeError(EXC_RT_MEMB_FAILED_S, KEYWORDS[_builtin]);
-
   Value& val = _exp->value(ctx);
   if (val.isNull())
     return val;
-  const PLUGGED_MODULE& plug = PluginManager::instance().plugged(_method_type_id);
-  if (val.type().minor() != _method_type_id)
-    throw RuntimeError(EXC_RT_BAD_COMPLEX_S, plug.interface.name);
+  const PLUGGED_MODULE& plug = PluginManager::instance().plugged(_type_id);
+  if (val.type().minor() != _type_id)
+    throw RuntimeError(EXC_RT_BAD_OBJECT_S, plug.interface.name);
 
-  Value * ret = plug.instance->executeMethod(
-          *val.complex(), _method->id, ctx, _args);
+  Value * ret = plug.plugin->executeMethod(*val.object(), _method.id, ctx, _args);
   if (ret == nullptr)
-    throw RuntimeError(EXC_RT_MEMB_FAILED_S, _method->name);
+    throw RuntimeError(EXC_RT_MEMB_FAILED_S, _method.name);
   if (ret->lvalue())
   {
+    /* the value is owned by the context */
     return *ret;
   }
-  else if (ret->type() == Type::COMPLEX && !ret->isNull() &&
-          ret->complex()->operator==(*val.complex()))
+  else if (ret->type() == Type::OBJECT && !ret->isNull() &&
+          ret->object()->operator==(*val.object()))
   {
     /* do not allocate for a copy */
     delete ret;
@@ -78,10 +73,7 @@ Value& MemberMETHODExpression::value(Context& ctx) const
 std::string MemberMETHODExpression::unparse(Context& ctx) const
 {
   std::string sb(_exp->unparse(ctx).append(1, OPERATOR));
-  if (_method)
-    sb.append(_method->name);
-  else
-    sb.append(KEYWORDS[_builtin]);
+  sb.append(_method.name);
   sb.append("(");
   for (size_t i = 0; i < _args.size(); ++i)
   {
@@ -146,7 +138,7 @@ MemberMETHODExpression * MemberMETHODExpression::parse(Parser& p, Context& ctx, 
         for (unsigned a = 0; found && a < method.args_count; ++a)
         {
           /* the expected type */
-          Type m_arg_type = plugin::make_type(method.args[a].type, type_id);
+          Type m_arg_type = PluginManager::makeType(method.args[a].type, type_id);
           switch (method.args[a].mode)
           {
           case PLUGIN_IN:

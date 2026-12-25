@@ -1,7 +1,7 @@
 BLOC C API
 ==========
 
-2026-12
+2026-12 (3.3.0)
 
 This document summarizes the public C API exposed in `blocc/bloc_capi.h`.
 
@@ -17,22 +17,23 @@ All pointers returned by the API are owned by the caller unless the function doc
 
 - **`bloc_context`** : opaque runtime context
 - **`bloc_expression`** : opaque parsed expression
-- **`bloc_executable`** : opaque parsed executable/script
+- **`bloc_executable`** : opaque parsed executable
 - **`bloc_value`** : opaque typed value container
-- **`bloc_array`** : opaque array/table value
-- **`bloc_row`** : opaque tuple/row value
+- **`bloc_array`** : opaque table value
+- **`bloc_row`** : opaque tuple value
+- **`bloc_object`** : opaque plugin object value
 
 - **`bloc_type_major`** : enum of major types
-  -  NO_TYPE
-  -  BOOLEAN
-  -  INTEGER
-  -  NUMERIC
-  -  POINTER
-  -  LITERAL
-  -  COMPLEX
-  -  TABCHAR
-  -  ROWTYPE
-  -  IMAGINARY
+  -  BLOC_NO_TYPE
+  -  BLOC_BOOLEAN
+  -  BLOC_INTEGER
+  -  BLOC_NUMERIC
+  -  BLOC_POINTER
+  -  BLOC_LITERAL
+  -  BLOC_OBJECT
+  -  BLOC_TABCHAR
+  -  BLOC_ROWTYPE
+  -  BLOC_COMPLEX
 
 - **`bloc_symbol`**  : The symbol representation
 
@@ -185,6 +186,10 @@ All pointers returned by the API are owned by the caller unless the function doc
 
   Create a literal (string) value (caller supplies null-terminated string).
 
+- **`bloc_value* bloc_create_object(bloc_object *v);`**
+
+  Create a new object value for the object.
+
 - **`bloc_value* bloc_create_tabchar(const char *v, unsigned len);`**
 
   Create a tabchar value from a buffer + length.
@@ -192,6 +197,26 @@ All pointers returned by the API are owned by the caller unless the function doc
 - **`bloc_value* bloc_create_imaginary(bloc_pair i);`**
 
   Create an imaginary value.
+
+- **`bloc_value* bloc_create_tuple(bloc_row *v);`**
+
+  Create a new tuple value by copying the content of an existing row.
+
+- **`bloc_value* bloc_create_tuple_move(bloc_row *v);`**
+
+  Create a new tuple value by moving the content of an existing row.
+
+- **`bloc_value* bloc_create_table(bloc_array *v);`**
+
+  Create a new table value by copying the content of an existing array.
+
+- **`bloc_value* bloc_create_tuple_move(bloc_row *v);`**
+
+  Create a new table value by moving the content of an existing array.
+
+- **`bloc_value* bloc_create_value_move(bloc_value *v);`**
+
+  Create a new value by moving the content of an existing value.
 
 - **`bloc_bool bloc_assign_literal(bloc_value *val, const char *v);`**
 
@@ -252,6 +277,24 @@ Each fills an out-parameter with a pointer to the internal data (or NULL for a n
 - **`bloc_bool bloc_imaginary(bloc_value *v, bloc_pair **buf);`**
 
   If `v` is a complex number, sets `*buf` to point to the imaginary data. Returns `bloc_true` if the type matches.
+
+### Plugin Objects
+
+- **`bloc_bool bloc_plugin(bloc_value *v, bloc_object **buf);`**
+
+  If `v` is a object, sets `*buf` to point to the object data. Returns `bloc_true` if the type matches.
+
+- **`void* bloc_plugin_handle(bloc_object *obj);`**
+
+  Returns the handle of the object.
+
+- **`const char* bloc_plugin_name(bloc_object *obj);`**
+
+  Returns the plugin name of the object.
+
+- **`unsigned bloc_plugin_typeid(bloc_object *obj);`**
+
+  Returns the sub-type identifier of the object.
 
 ### Arrays and tuples
 

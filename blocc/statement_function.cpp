@@ -67,7 +67,7 @@ void FUNCTIONStatement::unparse(Context& ctx, FILE * out) const
       /* type declaration */
       if (s.type().level() > 0)
         fputs(":table", out);
-      else if (s.type() == Type::COMPLEX && s.type().minor() != 0)
+      else if (s.type() == Type::OBJECT && s.type().minor() != 0)
       {
         fputs(":", out);
         fputs(PluginManager::instance().plugged(s.type().minor()).interface.name, out);
@@ -93,7 +93,7 @@ void FUNCTIONStatement::unparse(Context& ctx, FILE * out) const
     fputs("table", out);
   else
   {
-    if (_functor->returns.major() == Type::COMPLEX && _functor->returns.minor() != 0)
+    if (_functor->returns.major() == Type::OBJECT && _functor->returns.minor() != 0)
       fputs(PluginManager::instance().plugged(_functor->returns.minor()).interface.name, out);
     else
       fputs(_functor->returns.typeName().c_str(), out);
@@ -156,7 +156,7 @@ FUNCTIONStatement * FUNCTIONStatement::parse(Parser& p, Context& ctx)
             {
               Type::TypeMinor typeId = PluginManager::instance().findModuleTypeId(t->text);
               if (typeId != 0)
-                fct->params.push_back(fct->ctx->registerSymbol(param_name, Type(Type::COMPLEX, typeId)));
+                fct->params.push_back(fct->ctx->registerSymbol(param_name, Type(Type::OBJECT, typeId)));
               else
               {
                 /* typeName returns undefined for unknown type, so check the name back */
@@ -202,7 +202,7 @@ FUNCTIONStatement * FUNCTIONStatement::parse(Parser& p, Context& ctx)
     {
       Type::TypeMinor typeId = PluginManager::instance().findModuleTypeId(t->text);
       if (typeId != 0)
-        fct->returns = Type(Type::COMPLEX, typeId);
+        fct->returns = Type(Type::OBJECT, typeId);
       else
       {
         /* typeName returns undefined for unknown type, so check the name back */

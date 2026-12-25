@@ -16,11 +16,10 @@
  *
  */
 
-#ifndef EXPRESSION_COMPLEX_CTOR_H
-#define EXPRESSION_COMPLEX_CTOR_H
+#ifndef EXPRESSION_OBJECT_CTOR_H
+#define EXPRESSION_OBJECT_CTOR_H
 
 #include "expression.h"
-#include "complex.h"
 #include "plugin_interface.h"
 
 #include <vector>
@@ -32,9 +31,9 @@ class Context;
 class Parser;
 
 /**
- * This class implements the expression that initialize a complex.
+ * This class implements the expression that initialize an object.
  */
-class ComplexCTORExpression : public Expression
+class ObjectCTORExpression : public Expression
 {
 private:
   Type _type;
@@ -43,12 +42,15 @@ private:
 
 public:
 
-  virtual ~ComplexCTORExpression();
+  virtual ~ObjectCTORExpression();
 
-  explicit ComplexCTORExpression(unsigned type_id) : Expression(), _type(Type::COMPLEX, type_id) { }
+  explicit ObjectCTORExpression(unsigned type_id) : Expression(), _type(Type::OBJECT, type_id) { }
 
-  ComplexCTORExpression(unsigned type_id, const PLUGIN_CTOR& ctor, std::vector<Expression*>&& args)
-  : Expression(), _type(Type::COMPLEX, type_id), _ctor(&ctor), _args(std::move(args)) { }
+  ObjectCTORExpression(unsigned type_id, const PLUGIN_CTOR& ctor, std::vector<Expression*>&& args)
+  : Expression(), _type(Type::OBJECT, type_id), _ctor(&ctor), _args(std::move(args))
+  {
+    _args.push_back(nullptr); // finalize array with the sentinel
+  }
 
   const Type& type(Context& ctx) const override
   {
@@ -61,13 +63,13 @@ public:
 
   std::string toString(Context& ctx) const override
   {
-    return "complex_ctor";
+    return "object_ctor";
   }
 
-  static ComplexCTORExpression * parse(Parser& p, Context& ctx, unsigned type_id);
+  static ObjectCTORExpression * parse(Parser& p, Context& ctx, unsigned type_id);
 
 };
 
 }
 
-#endif /* EXPRESSION_COMPLEX_CTOR_H */
+#endif /* EXPRESSION_OBJECT_CTOR_H */

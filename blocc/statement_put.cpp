@@ -68,7 +68,7 @@ const Statement * PUTStatement::doit(Context& ctx) const
           fwrite(v->data(), 1, v->size(), ctx.ctxout());
           break;
         }
-        case Type::COMPLEX:
+        case Type::OBJECT:
         case Type::ROWTYPE:
           break;
         default:

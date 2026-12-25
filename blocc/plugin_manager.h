@@ -1,5 +1,5 @@
 /*
- *      Copyright (C) 2022 Jean-Luc Barriere
+ *      Copyright (C) 2022-2026 Jean-Luc Barriere
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -20,6 +20,7 @@
 #define PLUGIN_MANAGER_H_
 
 #include "plugin.h"
+#include "intrinsic_type.h"
 
 #include <string>
 #include <vector>
@@ -29,9 +30,9 @@ namespace bloc
 
 struct PLUGGED_MODULE
 {
-  PLUGIN_INTERFACE interface;
-  plugin::PluginBase* instance;
   void* dlhandle;
+  plugin::PluginBase* plugin;
+  PLUGIN_INTERFACE interface;
   DLSYM_BRIEF brief;
 };
 
@@ -63,12 +64,14 @@ public:
   void unbanPlugin(const std::string& name);
   bool bannedPlugin(const std::string& name);
 
+  /* type helper */
+  static Type makeType(PLUGIN_TYPE plugin_type, unsigned type_id);
+
 private:
   PluginManager();
 
   static PluginManager * _instance;
   std::vector<PLUGGED_MODULE> _modules;
-  static PLUGIN_INTERFACE _internal;
 
   std::vector<std::string> _trustedPluginNames;
 

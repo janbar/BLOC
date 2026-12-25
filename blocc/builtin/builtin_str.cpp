@@ -78,7 +78,7 @@ STRExpression * STRExpression::parse(Parser& p, Context& ctx)
         throw ParseError(EXC_PARSE_FUNC_ARG_TYPE_S, KEYWORDS[FUNC_STR], t);
       switch (args.back()->type(ctx).major())
       {
-      case Type::COMPLEX:
+      case Type::OBJECT:
       case Type::ROWTYPE:
         throw ParseError(EXC_PARSE_FUNC_ARG_TYPE_S, KEYWORDS[FUNC_STR], t);
       default:

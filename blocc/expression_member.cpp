@@ -24,7 +24,7 @@
 #include "member/member_delete.h"
 #include "member/member_insert.h"
 #include "member/member_set.h"
-#include "member/member_complex.h"
+#include "member/member_object.h"
 
 #include "exception_parse.h"
 #include "expression_variable.h"
@@ -97,7 +97,7 @@ MemberExpression * MemberExpression::parse(Parser& p, Context& ctx, Expression *
       switch (exp_type.major())
       {
         /* builtin member is available for those types */
-      case Type::COMPLEX:
+      case Type::OBJECT:
         return MemberMETHODExpression::parse(p, ctx, exp);
       case Type::LITERAL:
       case Type::TABCHAR:

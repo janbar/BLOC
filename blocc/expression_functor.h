@@ -20,7 +20,6 @@
 #define EXPRESSION_FUNCTOR_H
 
 #include "expression.h"
-#include "complex.h"
 #include "functor_manager.h"
 #include "token.h"
 

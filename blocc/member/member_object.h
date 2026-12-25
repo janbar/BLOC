@@ -16,8 +16,8 @@
  *
  */
 
-#ifndef MEMBER_COMPLEX_H_
-#define MEMBER_COMPLEX_H_
+#ifndef MEMBER_OBJECT_H_
+#define MEMBER_OBJECT_H_
 
 #include <blocc/expression_member.h>
 #include <blocc/plugin_interface.h>
@@ -35,8 +35,8 @@ class MemberMETHODExpression : public MemberExpression
 {
   Type _type_method;
 
-  const PLUGIN_METHOD * _method = nullptr;
-  Type::TypeMinor _method_type_id = 0;
+  const PLUGIN_METHOD& _method;
+  Type::TypeMinor _type_id = 0;
 
 public:
 
@@ -56,7 +56,7 @@ public:
 
   std::string typeName(Context& ctx) const override { return _type_method.typeName(); }
 
-  std::string toString(Context& ctx) const override { return _method->name; }
+  std::string toString(Context& ctx) const override { return _method.name; }
 
   std::string unparse(Context& ctx) const override;
 
@@ -65,5 +65,5 @@ public:
 
 }
 
-#endif /* MEMBER_COMPLEX_H */
+#endif /* MEMBER_OBJECT_H */
 

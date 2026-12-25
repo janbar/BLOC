@@ -1,5 +1,5 @@
 /*
- *      Copyright (C) 2022 Jean-Luc Barriere
+ *      Copyright (C) 2022-2026 Jean-Luc Barriere
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -23,7 +23,7 @@
 #include "declspec.h"
 #include "context.h"
 #include "expression.h"
-#include "complex.h"
+#include "object.h"
 
 #include <vector>
 
@@ -31,15 +31,6 @@ namespace bloc
 {
 namespace plugin
 {
-
-/**
- * Helper function to build a type from a PLUGIN_TYPE.
- * @param type_def the type definition
- * @param type_id the identifier of the this module
- */
-Type
-make_type(PLUGIN_TYPE type_def, Type::TypeMinor type_id);
-
 
 class PluginBase
 {
@@ -92,7 +83,7 @@ public:
    * @return              new value or nullptr
    */
   virtual Value * executeMethod(
-          bloc::Complex& object_this,
+          bloc::Object& object_this,
           int method_id,
           bloc::Context& ctx,
           const std::vector<bloc::Expression*>& args

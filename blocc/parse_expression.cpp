@@ -27,7 +27,7 @@
 #include "expression_literal.h"
 #include "expression_boolean.h"
 #include "expression_variable.h"
-#include "expression_complex_ctor.h"
+#include "expression_object_ctor.h"
 #include "expression_item.h"
 #include "expression_builtin.h"
 #include "expression_member.h"
@@ -233,8 +233,8 @@ Expression * ParseExpression::element()
         unsigned type_id = PluginManager::instance().findModuleTypeId(t->text);
         if (type_id > 0)
         {
-          /* found a CTOR of complex */
-          result = ComplexCTORExpression::parse(p, ctx, type_id);
+          /* found a CTOR of object */
+          result = ObjectCTORExpression::parse(p, ctx, type_id);
           return member(result);
         }
         /* finally it should be a symbol */

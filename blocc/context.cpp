@@ -337,7 +337,7 @@ void Context::dumpFunctors()
       /* type declaration */
       if (p.type().level() > 0)
         fputs(":table", _sout);
-      else if (p.type() == Type::COMPLEX && p.type().minor() != 0)
+      else if (p.type() == Type::OBJECT && p.type().minor() != 0)
       {
         fputs(":", _sout);
         fputs(PluginManager::instance().plugged(p.type().minor()).interface.name, _sout);
@@ -359,7 +359,7 @@ void Context::dumpFunctors()
       fputs("table", _sout);
     else
     {
-      if (e.functor->returns.major() == Type::COMPLEX && e.functor->returns.minor() != 0)
+      if (e.functor->returns.major() == Type::OBJECT && e.functor->returns.minor() != 0)
         fputs(PluginManager::instance().plugged(e.functor->returns.minor()).interface.name, _sout);
       else
         fputs(e.functor->returns.typeName().c_str(), _sout);

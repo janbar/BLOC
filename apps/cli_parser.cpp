@@ -681,7 +681,7 @@ static void describe_module(const std::string& lang, unsigned type_id)
     PRINT("(");
     for (unsigned j = 0; j < plug.interface.ctors[i].args_count; ++j)
     {
-      bloc::Type t = bloc::plugin::make_type(plug.interface.ctors[i].args[j], type_id);
+      bloc::Type t = bloc::PluginManager::makeType(plug.interface.ctors[i].args[j], type_id);
       if (j > 0)
         PRINT(", ");
       PRINT(t.typeName().c_str());
@@ -703,7 +703,7 @@ static void describe_module(const std::string& lang, unsigned type_id)
     PRINT("(");
     for (unsigned j = 0; j < plug.interface.methods[i].args_count; ++j)
     {
-      bloc::Type t = bloc::plugin::make_type(plug.interface.methods[i].args[j].type, type_id);
+      bloc::Type t = bloc::PluginManager::makeType(plug.interface.methods[i].args[j].type, type_id);
       if (j > 0)
         PRINT(", ");
       PRINT(t.typeName().c_str());
@@ -720,7 +720,7 @@ static void describe_module(const std::string& lang, unsigned type_id)
       }
     }
     PRINT(") returns ");
-    bloc::Type t = bloc::plugin::make_type(plug.interface.methods[i].ret, type_id);
+    bloc::Type t = bloc::PluginManager::makeType(plug.interface.methods[i].ret, type_id);
     PRINT(t.typeName().c_str());
     PRINT("\n");
     if (plug.brief && plug.interface.methods[i].brief)

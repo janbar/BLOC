@@ -17,7 +17,7 @@
  */
 
 #include "value.h"
-#include "complex.h"
+#include "object.h"
 #include "tuple.h"
 #include "collection.h"
 #include "plugin_manager.h"
@@ -45,7 +45,7 @@ const Type& Value::type_boolean = Type(Type::BOOLEAN);
 const Type& Value::type_integer = Type(Type::INTEGER);
 const Type& Value::type_numeric = Type(Type::NUMERIC);
 const Type& Value::type_literal = Type(Type::LITERAL);
-const Type& Value::type_complex = Type(Type::COMPLEX);
+const Type& Value::type_object = Type(Type::OBJECT);
 const Type& Value::type_tabchar = Type(Type::TABCHAR);
 const Type& Value::type_rowtype = Type(Type::ROWTYPE);
 const Type& Value::type_pointer = Type(Type::POINTER);
@@ -65,8 +65,8 @@ void Value::_clear() noexcept
     case Type::LITERAL:
       delete _bloc_vcast_1(Literal);
       break;
-    case Type::COMPLEX:
-      delete _bloc_vcast_1(Complex);
+    case Type::OBJECT:
+      delete _bloc_vcast_1(Object);
       break;
     case Type::TABCHAR:
       delete _bloc_vcast_1(TabChar);
@@ -118,7 +118,7 @@ Value::Value(TabChar * v) : _type(Type::TABCHAR)
   }
 }
 
-Value::Value(Complex * v) : _type(Type::COMPLEX)
+Value::Value(Object * v) : _type(Type::OBJECT)
 {
 #ifdef DEBUG_VALUE
   DBG(DBG_DEBUG, "%s line %d\n", __PRETTY_FUNCTION__, __LINE__);
@@ -126,7 +126,7 @@ Value::Value(Complex * v) : _type(Type::COMPLEX)
   if (v)
   {
     _value.p = v;
-    _type = v->complex_type();
+    _type = v->object_type();
     _flags = NOTNULL;
   }
 }
@@ -260,8 +260,8 @@ Value Value::clone() const noexcept
       case Type::LITERAL:
         c._value.p = new Literal(*_bloc_vcast_1(Literal));
         break;
-      case Type::COMPLEX:
-        c._value.p = new Complex(*_bloc_vcast_1(Complex));
+      case Type::OBJECT:
+        c._value.p = new Object(*_bloc_vcast_1(Object));
         break;
       case Type::TABCHAR:
         c._value.p = new TabChar(*_bloc_vcast_1(TabChar));
@@ -323,8 +323,8 @@ std::string Value::toString() const
     return typeName().append(1, '[')
             .append(buffer, ulong64_to_chars(_bloc_vcast_1(Literal)->size(), buffer))
             .append(1, ']');
-  case Type::COMPLEX:
-    return readableComplex(*_bloc_vcast_1(Complex));
+  case Type::OBJECT:
+    return readableObject(*_bloc_vcast_1(Object));
   case Type::TABCHAR:
     return typeName().append(1, '[')
             .append(buffer, ulong64_to_chars(_bloc_vcast_1(TabChar)->size(), buffer))
@@ -346,7 +346,7 @@ std::string Value::typeName() const
 
   switch (_type.major())
   {
-  case Type::COMPLEX:
+  case Type::OBJECT:
     return _type.typeName(PluginManager::instance().plugged(_type.minor()).interface.name);
   default:
     return _type.typeName();
@@ -443,7 +443,7 @@ std::string Value::readableTabchar(TabChar& t)
           .append(1, ']');
 }
 
-std::string Value::readableComplex(Complex& c)
+std::string Value::readableObject(Object& c)
 {
   std::string sb(PluginManager::instance().plugged(c.typeId()).interface.name);
   if (c.typeId())
@@ -492,8 +492,8 @@ std::string Value::readableTuple(Tuple &c)
       case Type::LITERAL:
         sb.append(Value::readableLiteral(*(c[i].literal())));
         break;
-      case Type::COMPLEX:
-        sb.append(Value::readableComplex(*(c[i].complex())));
+      case Type::OBJECT:
+        sb.append(Value::readableObject(*(c[i].object())));
         break;
       case Type::TABCHAR:
         sb.append(Value::readableTabchar(*(c[i].tabchar())));

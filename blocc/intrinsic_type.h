@@ -1,5 +1,5 @@
 /*
- *      Copyright (C) 2022 Jean-Luc Barriere
+ *      Copyright (C) 2022-2026 Jean-Luc Barriere
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -45,7 +45,7 @@ public:
     NUMERIC,
     POINTER,
     LITERAL,
-    COMPLEX,
+    OBJECT,
     TABCHAR,
     ROWTYPE,
     IMAGINARY,
@@ -96,7 +96,7 @@ public:
   constexpr static const char * STR_INTEGER = "integer";
   constexpr static const char * STR_NUMERIC = "decimal";
   constexpr static const char * STR_LITERAL = "string";
-  constexpr static const char * STR_COMPLEX = "object";
+  constexpr static const char * STR_OBJECT = "object";
   constexpr static const char * STR_TABCHAR = "bytes";
   constexpr static const char * STR_ROWTYPE = "tuple";
   constexpr static const char * STR_POINTER = "pointer";
@@ -118,8 +118,8 @@ public:
       return STR_IMAGINARY;
     case LITERAL:
       return STR_LITERAL;
-    case COMPLEX:
-      return STR_COMPLEX;
+    case OBJECT:
+      return STR_OBJECT;
     case TABCHAR:
       return STR_TABCHAR;
     case ROWTYPE:
@@ -142,8 +142,8 @@ public:
       return Type::IMAGINARY;
     if (text == STR_LITERAL)
       return Type::LITERAL;
-    if (text == STR_COMPLEX)
-      return Type::COMPLEX;
+    if (text == STR_OBJECT)
+      return Type::OBJECT;
     if (text == STR_TABCHAR)
       return Type::TABCHAR;
     if (text == STR_ROWTYPE)
@@ -154,7 +154,7 @@ public:
   }
 
 protected:
-  TypeMinor _minor = 0; ///< id of the extended type of COMPLEX or ROWTYPE
+  TypeMinor _minor = 0; ///< id of the extended type of OBJECT
   TypeLevel _level = 0; ///< nb of dimension, zero for the base type
   TypeMajor _major;     ///< the base type
 };

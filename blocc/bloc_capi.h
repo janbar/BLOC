@@ -1,5 +1,5 @@
 /*
- *      Copyright (C) 2022 Jean-Luc Barriere
+ *      Copyright (C) 2022-2026 Jean-Luc Barriere
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -35,6 +35,7 @@ typedef struct bloc_executable  bloc_executable;
 typedef struct bloc_value       bloc_value;
 typedef struct bloc_array       bloc_array;
 typedef struct bloc_row         bloc_row;
+typedef struct bloc_object      bloc_object;
 
 /**
  * The symbol representation
@@ -47,16 +48,16 @@ typedef unsigned int            bloc_symbol;
  */
 typedef enum
 {
-  NO_TYPE   = 0,
-  BOOLEAN   = 1,
-  INTEGER,
-  NUMERIC,
-  POINTER,
-  LITERAL,
-  COMPLEX,
-  TABCHAR,
-  ROWTYPE,
-  IMAGINARY,
+  BLOC_NO_TYPE    = 0,
+  BLOC_BOOLEAN    = 1,
+  BLOC_INTEGER,
+  BLOC_NUMERIC,
+  BLOC_POINTER,
+  BLOC_LITERAL,
+  BLOC_OBJECT,
+  BLOC_TABCHAR,
+  BLOC_ROWTYPE,
+  BLOC_IMAGINARY,
 } bloc_type_major;
 
 /**
@@ -346,6 +347,14 @@ LIBBLOC_API bloc_value*
 bloc_create_literal(const char *v);
 
 /**
+ * Returns new object value for the object.
+ * Returned pointer must be freed using bloc_free_value().
+ * @return pointer to the created object value
+ */
+LIBBLOC_API bloc_value*
+bloc_create_object(bloc_object *v);
+
+/**
  * Returns new tabchar value.
  * Returned pointer must be freed using bloc_free_value().
  * @return pointer to the created tabchar value
@@ -360,6 +369,46 @@ bloc_create_tabchar(const char *v, unsigned len);
  */
 LIBBLOC_API bloc_value*
 bloc_create_imaginary(bloc_pair i);
+
+/**
+ * Returns new tuple value by copying the content of an existing row.
+ * Returned pointer must be freed using bloc_free_value().
+ * @return pointer to the created tuple value
+ */
+LIBBLOC_API bloc_value*
+bloc_create_tuple(bloc_row *v);
+
+/**
+ * Returns new tuple value by moving the content of an existing row.
+ * Returned pointer must be freed using bloc_free_value().
+ * @return pointer to the created tuple value
+ */
+LIBBLOC_API bloc_value*
+bloc_create_tuple_move(bloc_row *v);
+
+/**
+ * Returns new table value by copying the content of an existing array.
+ * Returned pointer must be freed using bloc_free_value().
+ * @return pointer to the created table value
+ */
+LIBBLOC_API bloc_value*
+bloc_create_table(bloc_array *v);
+
+/**
+ * Returns new table value by moving the content of an existing array.
+ * Returned pointer must be freed using bloc_free_value().
+ * @return pointer to the created table value
+ */
+LIBBLOC_API bloc_value*
+bloc_create_table_move(bloc_array *v);
+
+/**
+ * Returns new value by moving the content of an existing value.
+ * Returned pointer must be freed using bloc_free_value().
+ * @return pointer to the created value
+ */
+LIBBLOC_API bloc_value*
+bloc_create_value_move(bloc_value *v);
 
 /**
  * Assign new string to the given literal value.
@@ -515,6 +564,45 @@ bloc_tuple(bloc_value *v, bloc_row **row);
  */
 LIBBLOC_API bloc_bool
 bloc_imaginary(bloc_value *v, bloc_pair **buf);
+
+/*
+About object
+*/
+
+/**
+ * Bind object data from a value.
+ * If the value type is object this stores a pointer to the internal data
+ * into `*buf`. If the value is null, `*buf` will be set to NULL.
+ * @param v the value to access
+ * @param buf out parameter to receive pointer to `bloc_object`
+ * @return `bloc_true` if the value type is object, `bloc_false` otherwise
+ */
+LIBBLOC_API bloc_bool
+bloc_plugin(bloc_value *v, bloc_object **buf);
+
+/**
+ * Returns the handle of the object.
+ * @param obj the object value
+ * @return the handle of the object
+ */
+LIBBLOC_API void*
+bloc_plugin_handle(bloc_object *obj);
+
+/**
+ * Returns the plugin name of the object.
+ * @param obj the object value
+ * @return the plugin name
+ */
+LIBBLOC_API const char*
+bloc_plugin_name(bloc_object *obj);
+
+/**
+ * Returns the sub-type identifier of the object.
+ * @param obj the object value
+ * @return the sub-type
+ */
+LIBBLOC_API unsigned
+bloc_plugin_typeid(bloc_object *obj);
 
 /*
 About array

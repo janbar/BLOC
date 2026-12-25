@@ -1,5 +1,5 @@
 /*
- *      Copyright (C) 2022 Jean-Luc Barriere
+ *      Copyright (C) 2022-2026 Jean-Luc Barriere
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -26,8 +26,9 @@
 #include "parse_statement.h"
 #include "plugin_manager.h"
 #include "string_reader.h"
-#include "collection.h"
+#include "object.h"
 #include "tuple.h"
+#include "collection.h"
 #include "value.h"
 #include "debug.h"
 
@@ -219,23 +220,23 @@ bloc_create_null(bloc_type_major type)
 {
   switch(type)
   {
-  case BOOLEAN:
+  case BLOC_BOOLEAN:
     return reinterpret_cast<bloc_value*>(new bloc::Value(bloc::Value::type_boolean));
-  case INTEGER:
+  case BLOC_INTEGER:
     return reinterpret_cast<bloc_value*>(new bloc::Value(bloc::Value::type_integer));
-  case NUMERIC:
+  case BLOC_NUMERIC:
     return reinterpret_cast<bloc_value*>(new bloc::Value(bloc::Value::type_numeric));
-  case LITERAL:
+  case BLOC_LITERAL:
     return reinterpret_cast<bloc_value*>(new bloc::Value(bloc::Value::type_literal));
-  case COMPLEX:
-    return reinterpret_cast<bloc_value*>(new bloc::Value(bloc::Value::type_complex));
-  case TABCHAR:
+  case BLOC_OBJECT:
+    return reinterpret_cast<bloc_value*>(new bloc::Value(bloc::Value::type_object));
+  case BLOC_TABCHAR:
     return reinterpret_cast<bloc_value*>(new bloc::Value(bloc::Value::type_tabchar));
-  case ROWTYPE:
+  case BLOC_ROWTYPE:
     return reinterpret_cast<bloc_value*>(new bloc::Value(bloc::Value::type_rowtype));
-  case POINTER:
+  case BLOC_POINTER:
     return reinterpret_cast<bloc_value*>(new bloc::Value(bloc::Value::type_pointer));
-  case IMAGINARY:
+  case BLOC_IMAGINARY:
     return reinterpret_cast<bloc_value*>(new bloc::Value(bloc::Value::type_imaginary));
   default:
    return reinterpret_cast<bloc_value*>(new bloc::Value());
@@ -269,6 +270,14 @@ bloc_create_literal(const char *v)
   return reinterpret_cast<bloc_value*>(new bloc::Value(lv));
 }
 
+bloc_value*
+bloc_create_object(bloc_object *v)
+{
+  if (!v)
+    return reinterpret_cast<bloc_value*>(new bloc::Value(bloc::Value::type_object));
+  bloc::Object * o = new bloc::Object(*reinterpret_cast<bloc::Object*>(v));
+  return reinterpret_cast<bloc_value*>(new bloc::Value(o));
+}
 
 bloc_value*
 bloc_create_tabchar(const char *v, unsigned len)
@@ -286,6 +295,50 @@ bloc_create_imaginary(bloc_pair i)
   ii->a = i.a;
   ii->b = i.b;
   return reinterpret_cast<bloc_value*>(new bloc::Value(ii));
+}
+
+bloc_value*
+bloc_create_tuple(bloc_row *v)
+{
+  if (!v)
+    return reinterpret_cast<bloc_value*>(new bloc::Value(bloc::Value::type_rowtype));
+  bloc::Tuple * tup = new bloc::Tuple(*reinterpret_cast<bloc::Tuple*>(v));
+  return reinterpret_cast<bloc_value*>(new bloc::Value(tup));
+}
+
+bloc_value*
+bloc_create_tuple_move(bloc_row *v)
+{
+  if (!v)
+    return reinterpret_cast<bloc_value*>(new bloc::Value(bloc::Value::type_rowtype));
+  bloc::Tuple * tup = new bloc::Tuple(std::move(*reinterpret_cast<bloc::Tuple*>(v)));
+  return reinterpret_cast<bloc_value*>(new bloc::Value(tup));
+}
+
+bloc_value*
+bloc_create_table(bloc_array *v)
+{
+  if (!v)
+    return reinterpret_cast<bloc_value*>(new bloc::Value(bloc::Value::type_no_type.levelUp()));
+  bloc::Collection * tab = new bloc::Collection(*reinterpret_cast<bloc::Collection*>(v));
+  return reinterpret_cast<bloc_value*>(new bloc::Value(tab));
+}
+
+bloc_value*
+bloc_create_table_move(bloc_array *v)
+{
+  if (!v)
+    return reinterpret_cast<bloc_value*>(new bloc::Value(bloc::Value::type_no_type.levelUp()));
+  bloc::Collection * tab = new bloc::Collection(std::move(*reinterpret_cast<bloc::Collection*>(v)));
+  return reinterpret_cast<bloc_value*>(new bloc::Value(tab));
+}
+
+bloc_value*
+bloc_create_value_move(bloc_value *v)
+{
+  if (!v)
+    return reinterpret_cast<bloc_value*>(new bloc::Value());
+  return reinterpret_cast<bloc_value*>(new bloc::Value(std::move(*reinterpret_cast<bloc::Value*>(v))));
 }
 
 bloc_bool
@@ -476,6 +529,47 @@ bloc_imaginary(bloc_value* v, bloc_pair **buf)
     return bloc_false;
   }
 }
+
+bloc_bool
+bloc_plugin(bloc_value* v, bloc_object **buf)
+{
+  try
+  {
+    bloc::Object * ob = reinterpret_cast<bloc::Value*>(v)->object();
+    *buf = reinterpret_cast<bloc_object*>(ob);
+    return bloc_true;
+  }
+  catch (bloc::RuntimeError& re)
+  {
+    bloc_error_set(re.what(), re.no);
+    return bloc_false;
+  }
+}
+
+void*
+bloc_plugin_handle(bloc_object *obj)
+{
+  if (obj)
+    return reinterpret_cast<bloc::Object*>(obj)->instance();
+  return nullptr;
+}
+
+const char*
+bloc_plugin_name(bloc_object *obj)
+{
+  if (obj)
+    return reinterpret_cast<bloc::Object*>(obj)->typeIdName();
+  return nullptr;
+}
+
+unsigned
+bloc_plugin_typeid(bloc_object *obj)
+{
+  if (obj)
+    return reinterpret_cast<bloc::Object*>(obj)->typeId();
+  return 0;
+}
+
 
 unsigned
 bloc_array_size(bloc_array *array)

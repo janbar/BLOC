@@ -73,7 +73,7 @@ TUPExpression * TUPExpression::parse(Parser& p, Context& ctx)
         case Type::NUMERIC:
         case Type::IMAGINARY:
         case Type::LITERAL:
-        case Type::COMPLEX:
+        case Type::OBJECT:
         case Type::TABCHAR:
           break;
         default:

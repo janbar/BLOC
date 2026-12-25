@@ -20,9 +20,6 @@
 #include "exception_parse.h"
 #include "parser.h"
 #include "plugin_manager.h"
-#include "complex.h"
-#include "collection.h"
-#include "tuple.h"
 
 namespace bloc
 {
@@ -46,7 +43,7 @@ std::string VariableExpression::typeName(Context& ctx) const
   const Type& t = type(ctx);
   switch (t.major())
   {
-  case Type::COMPLEX:
+  case Type::OBJECT:
     return t.typeName(PluginManager::instance().plugged(t.minor()).interface.name);
   default:
     return t.typeName();

@@ -1,5 +1,5 @@
 /*
- *      Copyright (C) 2022 Jean-Luc Barriere
+ *      Copyright (C) 2022-2026 Jean-Luc Barriere
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -18,7 +18,6 @@
 
 #include "plugin_manager.h"
 #include "debug.h"
-#include "blocc/debug.h"
 
 #include <cstdlib>
 #include <cstring>
@@ -53,8 +52,6 @@ namespace bloc
 
 PluginManager * PluginManager::_instance = nullptr;
 
-PLUGIN_INTERFACE PluginManager::_internal = { "null", 0, nullptr, 0, nullptr };
-
 PluginManager& PluginManager::instance()
 {
   if (_instance)
@@ -81,10 +78,13 @@ unsigned PluginManager::findModuleTypeId(const std::string & name) const
 
 PluginManager::PluginManager()
 {
+  /* module id 0 is the fake plugin */
+  static const PLUGIN_INTERFACE null_interface = { "null", 0, nullptr, 0, nullptr };
   PLUGGED_MODULE plug;
-  plug.interface = _internal;
-  plug.instance = nullptr;
   plug.dlhandle = nullptr;
+  plug.plugin = nullptr;
+  plug.interface = null_interface;
+  plug.brief = nullptr;
   _modules.emplace_back(plug);
 }
 
@@ -92,8 +92,8 @@ PluginManager::~PluginManager()
 {
   for (PLUGGED_MODULE& m : _modules)
   {
-    if (m.instance)
-      delete m.instance;
+    if (m.plugin)
+      delete m.plugin;
     if (m.dlhandle)
       dlclose(m.dlhandle);
   }
@@ -105,7 +105,7 @@ std::vector<const PLUGIN_INTERFACE*> PluginManager::reportInterfaces() const
   std::vector<const PLUGIN_INTERFACE*> v;
   v.reserve(_modules.size() - 1);
   for (unsigned i = 1; i < _modules.size(); ++i)
-    v.emplace_back(&_modules[i].interface);
+    v.push_back(&_modules[i].interface);
   return v;
 }
 
@@ -163,6 +163,7 @@ unsigned PluginManager::registerModule(void* dlhandle)
       return id;
     }
   }
+
   DLSYM_VERSION version = (DLSYM_VERSION)dlsym(dlhandle, "PLUGIN_version");
   if (!version)
   {
@@ -176,6 +177,7 @@ unsigned PluginManager::registerModule(void* dlhandle)
     dlclose(dlhandle);
     return 0;
   }
+
   DLSYM_CREATE create = (DLSYM_CREATE)dlsym(dlhandle, "PLUGIN_create");
   if (!create)
   {
@@ -183,6 +185,7 @@ unsigned PluginManager::registerModule(void* dlhandle)
     dlclose(dlhandle);
     return 0;
   }
+
   DLSYM_BRIEF brief = (DLSYM_BRIEF)dlsym(dlhandle, "PLUGIN_brief");
   if (!brief)
   {
@@ -190,8 +193,8 @@ unsigned PluginManager::registerModule(void* dlhandle)
     DBG(DBG_DEBUG, "%s: %s\n", __FUNCTION__, dlerror());
   }
 
-  bloc::plugin::PluginBase * instance = static_cast<bloc::plugin::PluginBase*>(create());
-  if (!instance)
+  plugin::PluginBase * plugin = static_cast<plugin::PluginBase*>(create());
+  if (!plugin)
   {
     DBG(DBG_ERROR, "%s: registering import failed\n", __FUNCTION__);
     dlclose(dlhandle);
@@ -199,21 +202,65 @@ unsigned PluginManager::registerModule(void* dlhandle)
   }
 
   PLUGGED_MODULE plug;
-  instance->declareInterface(&plug.interface);
-  plug.instance = instance;
   plug.dlhandle = dlhandle;
+  plug.plugin = plugin;
+  plugin->declareInterface(&plug.interface);
   plug.brief = brief;
+
   /* check for name conflict */
   if (findModuleTypeId(plug.interface.name) > 0)
   {
-    DBG(DBG_ERROR, "%s: module '%s' already imported.\n", __FUNCTION__, plug.interface.name);
-    delete instance;
+    DBG(DBG_INFO, "%s: module '%s' already imported.\n", __FUNCTION__, plug.interface.name);
     dlclose(dlhandle);
     return 0;
   }
   /* register the module */
-  _modules.emplace_back(plug);
+  _modules.push_back(plug);
   return (_modules.size() - 1);
+}
+
+#define NA Type::NO_TYPE
+static const Type::TypeMajor __match_type_code__[] = {
+  NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,
+  NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,
+  NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,
+  NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,
+
+  NA, NA, Type::BOOLEAN, Type::IMAGINARY, NA, NA, NA, NA,
+  NA, Type::INTEGER, NA, NA, Type::LITERAL, NA, Type::NUMERIC,
+  Type::OBJECT, NA, NA, Type::ROWTYPE, NA, NA, NA, NA, NA,
+  Type::TABCHAR, NA, NA, NA, NA, NA, NA, NA,
+
+  NA, NA, Type::BOOLEAN, Type::IMAGINARY, NA, NA, NA, NA,
+  NA, Type::INTEGER, NA, NA, Type::LITERAL, NA, Type::NUMERIC,
+  Type::OBJECT, NA, NA, Type::ROWTYPE, NA, NA, NA, NA, NA,
+  Type::TABCHAR, NA, NA, NA, NA, NA, NA, NA,
+
+  NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,
+  NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,
+  NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,
+  NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,
+  NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,
+  NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,
+  NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,
+  NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,
+};
+#undef NA
+
+Type PluginManager::makeType(PLUGIN_TYPE plugin_type, unsigned type_id)
+{
+  unsigned len = ::strlen(plugin_type.decl);
+  if (len == 0)
+    return Type(Type::NO_TYPE, 0, plugin_type.ndim);
+  if (len == 1)
+  {
+    Type::TypeMajor t = __match_type_code__[(unsigned char) plugin_type.decl[0]];
+    if (t == Type::OBJECT)
+      return Type(t, (Type::TypeMinor) type_id, plugin_type.ndim);
+    else
+      return Type(t, 0, plugin_type.ndim);
+  }
+  return Type(Type::ROWTYPE, 0, plugin_type.ndim);
 }
 
 }

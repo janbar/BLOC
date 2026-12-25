@@ -38,7 +38,7 @@ const char * RuntimeError::RUNTIME_ERROR[] =
   "Invalid or non boolean expression.",
   "Invalid or non object expression.",
   "Invalid or non literal expression.",
-  "Invalid or non complex expression.",
+  "Invalid or non object expression.",
   "Invalid or non bytes expression.",
   "Invalid or non table expression.",
   "Invalid or non tuple expression.",

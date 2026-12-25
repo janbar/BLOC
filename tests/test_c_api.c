@@ -311,7 +311,7 @@ int main(int argc, char** argv)
               bloc_array * tab2 = NULL;
               bloc_value * i2 = NULL;
               if (!bloc_table(i1, &tab2) || !bloc_array_item(tab2, 2, &i2) ||
-                      bloc_value_type(i2).major != ROWTYPE ||
+                      bloc_value_type(i2).major != BLOC_ROWTYPE ||
                       bloc_value_type(i2).ndim > 0)
                 printf("ERROR: A[5][2] is not tuple\n");
               else

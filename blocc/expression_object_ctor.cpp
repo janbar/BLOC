@@ -16,10 +16,11 @@
  *
  */
 
-#include "expression_complex_ctor.h"
+#include "expression_object_ctor.h"
 #include "parse_expression.h"
 #include "exception_parse.h"
 #include "plugin_manager.h"
+#include "object.h"
 #include "parser.h"
 #include "debug.h"
 
@@ -28,23 +29,23 @@
 namespace bloc
 {
 
-ComplexCTORExpression::~ComplexCTORExpression()
+ObjectCTORExpression::~ObjectCTORExpression()
 {
   for (Expression * e : _args)
     delete e;
   _args.clear();
 }
 
-Value& ComplexCTORExpression::value(Context& ctx) const
+Value& ObjectCTORExpression::value(Context& ctx) const
 {
   int ctor_id = (_ctor == nullptr ? (-1) : _ctor->id);
-  Complex * c = Complex::newInstance(_type.minor(), ctor_id, ctx, _args);
+  Object * c = Object::newInstance(_type.minor(), ctor_id, ctx, _args);
   if (c == nullptr)
     throw RuntimeError(EXC_RT_CTOR_FAILED_S, unparse(ctx).c_str());
   return ctx.allocate(Value(c));
 }
 
-std::string ComplexCTORExpression::unparse(Context& ctx) const
+std::string ObjectCTORExpression::unparse(Context& ctx) const
 {
   const PLUGGED_MODULE& plug = PluginManager::instance().plugged(_type.minor());
   std::string sb(plug.interface.name);
@@ -58,14 +59,14 @@ std::string ComplexCTORExpression::unparse(Context& ctx) const
   return sb;
 }
 
-ComplexCTORExpression * ComplexCTORExpression::parse(Parser& p, Context& ctx, unsigned type_id)
+ObjectCTORExpression * ObjectCTORExpression::parse(Parser& p, Context& ctx, unsigned type_id)
 {
   std::vector<Expression*> args;
 
   try
   {
     if (type_id == 0)
-      throw ParseError(EXC_PARSE_NOT_COMPLEX, p.front());
+      throw ParseError(EXC_PARSE_NOT_OBJECT, p.front());
     const PLUGGED_MODULE& plug = PluginManager::instance().plugged(type_id);
 
     /* check permissions */
@@ -80,7 +81,7 @@ ComplexCTORExpression * ComplexCTORExpression::parse(Parser& p, Context& ctx, un
     {
       p.pop();
       /* default constructor */
-      return new ComplexCTORExpression(type_id);
+      return new ObjectCTORExpression(type_id);
     }
     else
     {
@@ -110,7 +111,7 @@ ComplexCTORExpression * ComplexCTORExpression::parse(Parser& p, Context& ctx, un
         while (found && a < ctor.args_count)
         {
           /* the expected type */
-          Type m_arg_type = plugin::make_type(ctor.args[a], type_id);
+          Type m_arg_type = PluginManager::makeType(ctor.args[a], type_id);
           /* check type */
           found = ParseExpression::typeChecking(args[a], m_arg_type, p, ctx);
           ++a;
@@ -118,7 +119,7 @@ ComplexCTORExpression * ComplexCTORExpression::parse(Parser& p, Context& ctx, un
         if (found)
         {
           DBG(DBG_DEBUG, "%s: found ctor id=%d\n", __FUNCTION__, ctor.id);
-          return new ComplexCTORExpression(type_id, ctor, std::move(args));
+          return new ObjectCTORExpression(type_id, ctor, std::move(args));
         }
       }
     }

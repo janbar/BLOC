@@ -69,8 +69,8 @@ const Statement * PRINTStatement::doit(Context& ctx) const
         case Type::IMAGINARY:
           fputs(Value::readableImaginary(*val.imaginary()).c_str(), ctx.ctxout());
           break;
-        case Type::COMPLEX:
-          fputs(Value::readableComplex(*val.complex()).c_str(), ctx.ctxout());
+        case Type::OBJECT:
+          fputs(Value::readableObject(*val.object()).c_str(), ctx.ctxout());
           break;
         case Type::TABCHAR:
           Value::outputTabchar(*val.tabchar(), ctx.ctxout());

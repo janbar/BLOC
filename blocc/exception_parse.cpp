@@ -23,13 +23,14 @@ namespace bloc
 
 const char * ParseError::PARSE_ERROR[] =
 {
-  "EOF", /* EXC_PARSE_EOF */
+  "EOF",  /* EXC_PARSE_EOF */
+  "%s",   /* EXC_PARSE_OTHER_S */
   "Illegal operator in expression.",
   "%s is undefined.",
   "Expected numeric expression.",
   "Expected integer expression.",
   "Expected boolean expression.",
-  "Expected complex expression.",
+  "Expected object expression.",
   "Expected literal expression.",
   "Expected bytes expression.",
   "Expected table expression.",
@@ -56,7 +57,6 @@ const char * ParseError::PARSE_ERROR[] =
   "Failed to include source '%s'.",
   "The OPAQUE expression must be stored in a variable before calling a method or accessing an item.",
   "Variable '%s' is read-only.",
-  "%s", /* EXC_PARSE_MESSAGE_S */
 };
 
 }

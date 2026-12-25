@@ -1,5 +1,5 @@
 /*
- *      Copyright (C) 2022 Jean-Luc Barriere
+ *      Copyright (C) 2022-2026 Jean-Luc Barriere
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -16,7 +16,7 @@
  *
  */
 
-#include "complex.h"
+#include "object.h"
 #include "context.h"
 #include "expression.h"
 #include "plugin_manager.h"
@@ -25,80 +25,80 @@
 #include <string>
 #include <cassert>
 
-//#define DEBUG_COMPLEX
+//#define DEBUG_OBJECT
 
 namespace bloc
 {
 
-Complex::Complex(Type::TypeMinor type_id, void * handle)
-: _type(Type::COMPLEX, type_id)
+Object::Object(Type::TypeMinor type_id, void * handle)
+: _type(Type::OBJECT, type_id)
 , _instance(handle)
 {
-#ifdef DEBUG_COMPLEX
+#ifdef DEBUG_OBJECT
   DBG(DBG_DEBUG, "%s line %d\n", __PRETTY_FUNCTION__, __LINE__);
 #endif
   assert(_instance);
   _refcount = new int(1);
 }
 
-Complex * Complex::newInstance(
+Object * Object::newInstance(
         Type::TypeMinor type_id,
         int ctor_id,
         Context& ctx,
         const std::vector<Expression*>& args)
 {
-#ifdef DEBUG_COMPLEX
+#ifdef DEBUG_OBJECT
   DBG(DBG_DEBUG, "%s line %d\n", __PRETTY_FUNCTION__, __LINE__);
 #endif
   const PLUGGED_MODULE& module = PluginManager::instance().plugged(type_id);
-  if (module.instance)
+  if (module.plugin)
   {
-    void * handle = module.instance->createObject(ctor_id, ctx, args);
+    void * handle = module.plugin->createObject(ctor_id, ctx, args);
     if (handle)
-      return new Complex(type_id, handle);
+      return new Object(type_id, handle);
   }
   return nullptr;
 }
 
-Complex::~Complex()
+Object::~Object()
 {
-#ifdef DEBUG_COMPLEX
+#ifdef DEBUG_OBJECT
   DBG(DBG_DEBUG, "%s line %d\n", __PRETTY_FUNCTION__, __LINE__);
 #endif
   if ((*_refcount -= 1) == 0)
   {
     delete _refcount;
     _refcount = nullptr;
-    PluginManager::instance().plugged(typeId()).instance->destroyObject(_instance);
+    PluginManager::instance().plugged(typeId()).plugin->destroyObject(_instance);
   }
 }
 
-Complex::Complex(const Complex& c)
+Object::Object(const Object& c)
 : _type(c._type)
 , _instance(c._instance)
 , _refcount(c._refcount)
 {
-#ifdef DEBUG_COMPLEX
+#ifdef DEBUG_OBJECT
   DBG(DBG_DEBUG, "%s line %d\n", __PRETTY_FUNCTION__, __LINE__);
 #endif
   *_refcount += 1;
 }
 
-Complex::Complex(Complex&& c) noexcept
+Object::Object(Object&& c) noexcept
 : _type(c._type)
 , _instance(c._instance)
 , _refcount(c._refcount)
 {
-#ifdef DEBUG_COMPLEX
+#ifdef DEBUG_OBJECT
   DBG(DBG_DEBUG, "%s line %d\n", __PRETTY_FUNCTION__, __LINE__);
 #endif
   c._refcount = nullptr;
   c._instance = nullptr;
 }
 
-Complex& Complex::operator=(const Complex& c)
+Object& Object::operator=(const Object& c)
 {
-#ifdef DEBUG_COMPLEX
+#ifdef DEBUG_OBJECT
   DBG(DBG_DEBUG, "%s line %d\n", __PRETTY_FUNCTION__, __LINE__);
 #endif
   if (this == &c)
@@ -108,7 +108,7 @@ Complex& Complex::operator=(const Complex& c)
   {
     delete _refcount;
     _refcount = nullptr;
-    PluginManager::instance().plugged(typeId()).instance->destroyObject(_instance);
+    PluginManager::instance().plugged(typeId()).plugin->destroyObject(_instance);
   }
   /* and set */
   _refcount = c._refcount;
@@ -122,9 +122,9 @@ Complex& Complex::operator=(const Complex& c)
   return *this;
 }
 
-void Complex::swap(Complex& c) noexcept
+void Object::swap(Object& c) noexcept
 {
-#ifdef DEBUG_COMPLEX
+#ifdef DEBUG_OBJECT
   DBG(DBG_DEBUG, "%s line %d\n", __PRETTY_FUNCTION__, __LINE__);
 #endif
   int * tmp_ref = _refcount;
@@ -138,9 +138,9 @@ void Complex::swap(Complex& c) noexcept
   c._type = tmp_typ;
 }
 
-void Complex::swap(Complex&& c) noexcept
+void Object::swap(Object&& c) noexcept
 {
-#ifdef DEBUG_COMPLEX
+#ifdef DEBUG_OBJECT
   DBG(DBG_DEBUG, "%s line %d\n", __PRETTY_FUNCTION__, __LINE__);
 #endif
   /* release handle */
@@ -148,7 +148,7 @@ void Complex::swap(Complex&& c) noexcept
   {
     delete _refcount;
     _refcount = nullptr;
-    PluginManager::instance().plugged(typeId()).instance->destroyObject(_instance);
+    PluginManager::instance().plugged(typeId()).plugin->destroyObject(_instance);
   }
   /*  move handle */
   _refcount = c._refcount;
@@ -158,7 +158,7 @@ void Complex::swap(Complex&& c) noexcept
   c._instance = nullptr;
 }
 
-const char * Complex::typeIdName() const
+const char * Object::typeIdName() const
 {
   return PluginManager::instance().plugged(typeId()).interface.name;
 }

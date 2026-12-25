@@ -65,8 +65,8 @@ void IMPORTStatement::loadModule(Context& ctx)
       throw ParseError(EXC_PARSE_IMPORT_FAILED_S, val.literal()->c_str());
   }
   const PLUGGED_MODULE& plug = PluginManager::instance().plugged(type_id);
-  DBG(DBG_DEBUG, "%s: id=%d name=%s instance=%p dlhandle=%p\n", __FUNCTION__,
-          type_id, plug.interface.name, plug.instance, plug.dlhandle);
+  DBG(DBG_DEBUG, "%s: id=%d name=%s dlhandle=%p\n", __FUNCTION__,
+          type_id, plug.interface.name, plug.dlhandle);
 }
 
 IMPORTStatement * IMPORTStatement::parse(Parser& p, Context& ctx)

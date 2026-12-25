@@ -88,7 +88,7 @@ std::string TABExpression::typeName(Context& ctx) const
 {
   switch (type(ctx).major())
   {
-  case Type::COMPLEX:
+  case Type::OBJECT:
     return type(ctx).typeName(PluginManager::instance().plugged(type(ctx).minor()).interface.name);
   default:
     return type(ctx).typeName();
@@ -122,7 +122,7 @@ TABExpression * TABExpression::parse(Parser& p, Context& ctx)
       case Type::NUMERIC:
       case Type::IMAGINARY:
       case Type::LITERAL:
-      case Type::COMPLEX:
+      case Type::OBJECT:
       case Type::TABCHAR:
       case Type::ROWTYPE:
         break;

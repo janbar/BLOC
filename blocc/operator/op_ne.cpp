@@ -18,7 +18,7 @@
 
 #include "op_ne.h"
 #include <blocc/exception_parse.h>
-#include <blocc/complex.h>
+#include <blocc/object.h>
 #include <blocc/collection.h>
 #include <blocc/tuple.h>
 #include <blocc/context.h>
@@ -134,11 +134,11 @@ Value& OpNEExpression::value(Context& ctx) const
     }
     return ctx.valTrue();
   }
-  case Type::COMPLEX:
+  case Type::OBJECT:
   {
-    if (t2 == Type::COMPLEX)
+    if (t2 == Type::OBJECT)
     {
-      return (*a1.complex() != *a2.complex() ? ctx.valTrue() : ctx.valFalse());
+      return (*a1.object() != *a2.object() ? ctx.valTrue() : ctx.valFalse());
     }
     return ctx.valTrue();
   }

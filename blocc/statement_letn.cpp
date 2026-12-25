@@ -95,7 +95,7 @@ LETNStatement * LETNStatement::parse(Parser& p, Context& ctx)
           Type::TypeMinor typeId = PluginManager::instance().findModuleTypeId(t->text);
           if (typeId != 0)
           {
-            Type tmp = Type(Type::COMPLEX, typeId);
+            Type tmp = Type(Type::OBJECT, typeId);
             return new LETNStatement(VariableExpression(ctx.registerSymbol(name, tmp)), tmp);
           }
           else

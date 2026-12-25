@@ -30,7 +30,7 @@
 namespace bloc
 {
 
-class Complex;
+class Object;
 class Tuple;
 class Collection;
 
@@ -70,7 +70,7 @@ public:
   LIBBLOC_API static const Type& type_numeric;
   LIBBLOC_API static const Type& type_imaginary;
   LIBBLOC_API static const Type& type_literal;
-  LIBBLOC_API static const Type& type_complex;
+  LIBBLOC_API static const Type& type_object;
   LIBBLOC_API static const Type& type_tabchar;
   LIBBLOC_API static const Type& type_rowtype;
   LIBBLOC_API static const Type& type_pointer;
@@ -86,7 +86,7 @@ public:
   explicit Value(Imaginary * v);
   explicit Value(Literal * v);
   explicit Value(TabChar * v);
-  explicit Value(Complex * v);
+  explicit Value(Object * v);
   explicit Value(Tuple * v);
   explicit Value(Collection * v);
   explicit Value(Value * v);
@@ -190,11 +190,11 @@ public:
     return _bloc_vcast_null(Tuple);
   }
 
-  Complex * complex()
+  Object * object()
   {
-    if (_type != Type::COMPLEX || _type.level())
-      throw RuntimeError(EXC_RT_NOT_COMPLEX);
-    return _bloc_vcast_null(Complex);
+    if (_type != Type::OBJECT || _type.level())
+      throw RuntimeError(EXC_RT_NOT_OBJECT);
+    return _bloc_vcast_null(Object);
   }
 
   Value * value()
@@ -232,7 +232,7 @@ public:
   static std::string readableImaginary(Imaginary& i);
   static std::string readableLiteral(Literal& s);
   static std::string readableTabchar(TabChar& t);
-  static std::string readableComplex(Complex& c);
+  static std::string readableObject(Object& c);
   static std::string readableTuple(Tuple& c);
 
   static void outputTabchar(const TabChar& v, FILE * _stdout, unsigned max_lines = (-1));
