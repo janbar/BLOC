@@ -272,7 +272,7 @@ void * DatePlugin::createObject(int ctor_id, bloc::Context& ctx, const std::vect
       /* the complex handle to copy */
       date::Handle * h = nullptr;
       bloc::Value& a0 = args[0]->value(ctx);
-      if (a0.isNull() || (h = static_cast<date::Handle*>(a0.complex()->instance())) == nullptr)
+      if (a0.isNull() || (h = static_cast<date::Handle*>(a0.object()->instance())) == nullptr)
         throw RuntimeError(EXC_RT_OTHER_S, "Invalid arguments.");
       *dd = *h;
       break;
@@ -331,7 +331,7 @@ void DatePlugin::destroyObject(void * object)
 }
 
 bloc::Value * DatePlugin::executeMethod(
-          bloc::Complex& object_this,
+          bloc::Object& object_this,
           int method_id,
           bloc::Context& ctx,
           const std::vector<bloc::Expression*>& args
@@ -356,7 +356,7 @@ bloc::Value * DatePlugin::executeMethod(
   {
     if (dd->_is_null)
       return new bloc::Value(bloc::Value::type_integer);
-    return new Value(Integer(dd->unixtime()));
+    return new bloc::Value(Integer(dd->unixtime()));
   }
 
   case date::Iso8601:
@@ -394,7 +394,7 @@ bloc::Value * DatePlugin::executeMethod(
     bloc::Value& a0 = args[0]->value(ctx);
     if (a0.isNull())
       throw RuntimeError(EXC_RT_OTHER_S, "Invalid arguments.");
-    date::Handle * dd0 = static_cast<date::Handle*>(a0.complex()->instance());
+    date::Handle * dd0 = static_cast<date::Handle*>(a0.object()->instance());
     if (dd0 == nullptr)
       throw RuntimeError(EXC_RT_MEMB_ARG_TYPE_S, date::methods[date::Difftime].name);
     if (dd->_is_null || dd0->_is_null)
@@ -429,7 +429,7 @@ bloc::Value * DatePlugin::executeMethod(
         throw RuntimeError(EXC_RT_OTHER_S, "The system does not support this date range.");
       dd->_tm = _tm;
     }
-    return new bloc::Value(new bloc::Complex(object_this));
+    return new bloc::Value(new bloc::Object(object_this));
   }
 
   case date::Add_unit:
@@ -474,7 +474,7 @@ bloc::Value * DatePlugin::executeMethod(
         throw RuntimeError(EXC_RT_OTHER_S, "The system does not support this date range.");
       dd->_tm = _tm;
     }
-    return new bloc::Value(new bloc::Complex(object_this));
+    return new bloc::Value(new bloc::Object(object_this));
   }
 
   case date::Second:
@@ -523,7 +523,7 @@ bloc::Value * DatePlugin::executeMethod(
       dd->_tm.tm_hour = 0;
       mktime(&dd->_tm);
     }
-    return new bloc::Value(new bloc::Complex(object_this));
+    return new bloc::Value(new bloc::Object(object_this));
   }
 
   case date::Trunc_unit:
@@ -560,7 +560,7 @@ bloc::Value * DatePlugin::executeMethod(
 
       mktime(&dd->_tm);
     }
-    return new bloc::Value(new bloc::Complex(object_this));
+    return new bloc::Value(new bloc::Object(object_this));
   }
 
   case date::String:
@@ -588,5 +588,5 @@ bloc::Value * DatePlugin::executeMethod(
   return nullptr;
 }
 
-} /* namespace import */
+} /* namespace plugin */
 } /* namespace bloc */

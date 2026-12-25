@@ -199,7 +199,7 @@ void CSVPlugin::destroyObject(void * object)
 }
 
 bloc::Value * CSVPlugin::executeMethod(
-          bloc::Complex& object_this,
+          bloc::Object& object_this,
           int method_id,
           bloc::Context& ctx,
           const std::vector<bloc::Expression*>& args
@@ -301,8 +301,8 @@ bloc::Value * CSVPlugin::executeMethod(
         case bloc::Type::IMAGINARY:
           data.push_back(bloc::Value::readableImaginary(*v.imaginary()));
           break;
-        case bloc::Type::COMPLEX:
-          data.push_back(bloc::Value::readableComplex(*v.complex()));
+        case bloc::Type::OBJECT:
+          data.push_back(bloc::Value::readableObject(*v.object()));
           break;
         case bloc::Type::TABCHAR:
           data.push_back(bloc::Value::readableTabchar(*v.tabchar()));
@@ -384,5 +384,5 @@ bool csv::Handle::deserialize_next(CSVParser::container& out, const std::string&
   return _parser.deserialize_next(out, line);
 }
 
-} /* namespace import */
+} /* namespace plugin */
 } /* namespace bloc */

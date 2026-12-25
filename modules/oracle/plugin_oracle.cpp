@@ -283,7 +283,7 @@ void * OraclePlugin::createObject(int ctor_id, bloc::Context& ctx, const std::ve
   {
     Oracle::Handle * h = nullptr;
     bloc::Value& a0 = args[0]->value(ctx);
-    if (a0.isNull() || (h = static_cast<Oracle::Handle*>(a0.complex()->instance())) == nullptr)
+    if (a0.isNull() || (h = static_cast<Oracle::Handle*>(a0.object()->instance())) == nullptr)
        throw RuntimeError(EXC_RT_OTHER_S, "Invalid arguments.");
     Oracle::Handle * n = new Oracle::Handle();
     if (n->initContext())
@@ -361,7 +361,7 @@ void OraclePlugin::destroyObject(void * object)
 }
 
 bloc::Value * OraclePlugin::executeMethod(
-          bloc::Complex& object_this,
+          bloc::Object& object_this,
           int method_id,
           bloc::Context& ctx,
           const std::vector<bloc::Expression*>& args
@@ -935,8 +935,8 @@ int Oracle::Handle::fetchMetadata(unsigned numcol)
       decl = bloc::Type::TABCHAR;
       break;
     default:
-      /* use complex for unsupported datatype */
-      decl = bloc::Type::COMPLEX;
+      /* use object for unsupported datatype */
+      decl = bloc::Type::OBJECT;
     }
   }
   return 1;
@@ -970,8 +970,8 @@ int Oracle::Handle::header(bloc::Collection ** hd)
       t.push_back(bloc::Value(new bloc::Literal(bloc::Type::STR_TABCHAR)));
       break;
     default:
-      /* use complex for unsupported datatype */
-      t.push_back(bloc::Value(new bloc::Literal(bloc::Type::STR_COMPLEX)));
+      /* use object for unsupported datatype */
+      t.push_back(bloc::Value(new bloc::Literal(bloc::Type::STR_OBJECT)));
     }
     if (*hd)
       (*hd)->push_back(bloc::Value(new bloc::Tuple(std::move(t))));
@@ -1220,5 +1220,5 @@ int Oracle::Handle::read_clob(dpiLob * lob, bloc::Literal ** str)
   return 1;
 }
 
-} /* namespace import */
+} /* namespace plugin */
 } /* namespace bloc */

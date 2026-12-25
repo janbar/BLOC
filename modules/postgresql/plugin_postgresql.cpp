@@ -294,7 +294,7 @@ void * PostgreSQLPlugin::createObject(int ctor_id, bloc::Context& ctx, const std
   {
     PostgreSQL::Handle * h = nullptr;
     bloc::Value& a0 = args[0]->value(ctx);
-    if (a0.isNull() || (h = static_cast<PostgreSQL::Handle*>(a0.complex()->instance())) == nullptr)
+    if (a0.isNull() || (h = static_cast<PostgreSQL::Handle*>(a0.object()->instance())) == nullptr)
        throw RuntimeError(EXC_RT_OTHER_S, "Invalid arguments.");
     PostgreSQL::Handle * n = new PostgreSQL::Handle();
     if (h->isOpen())
@@ -338,7 +338,7 @@ void PostgreSQLPlugin::destroyObject(void * object)
 }
 
 bloc::Value * PostgreSQLPlugin::executeMethod(
-          bloc::Complex& object_this,
+          bloc::Object& object_this,
           int method_id,
           bloc::Context& ctx,
           const std::vector<bloc::Expression*>& args
@@ -727,8 +727,8 @@ int PostgreSQL::Handle::fetchall(PGresult * res, bloc::Collection ** rs)
           t.push_back(bloc::Value(new bloc::Literal(vdata)));
         break;
       default:
-        /* use complex for unsupported datatype */
-        t.push_back(bloc::Value(bloc::Value::type_complex));
+        /* use object for unsupported datatype */
+        t.push_back(bloc::Value(bloc::Value::type_object));
       }
       ++i;
     }
@@ -1001,8 +1001,8 @@ int PostgreSQL::Handle::header(bloc::Collection ** hd)
       t.push_back(bloc::Value(new bloc::Literal(bloc::Type::STR_LITERAL)));
       break;
     default:
-      /* use complex for unsupported datatype */
-      t.push_back(bloc::Value(new bloc::Literal(bloc::Type::STR_COMPLEX)));
+      /* use object for unsupported datatype */
+      t.push_back(bloc::Value(new bloc::Literal(bloc::Type::STR_OBJECT)));
     }
     if (*hd)
       (*hd)->push_back(bloc::Value(new bloc::Tuple(std::move(t))));
@@ -1156,8 +1156,8 @@ int PostgreSQL::Handle::fetch(bloc::Tuple ** row)
         t.push_back(bloc::Value(new bloc::Literal(vdata)));
       break;
     default:
-      /* use complex for unsupported datatype */
-      t.push_back(bloc::Value(bloc::Value::type_complex));
+      /* use object for unsupported datatype */
+      t.push_back(bloc::Value(bloc::Value::type_object));
     }
     ++i;
   }
@@ -1197,5 +1197,5 @@ void PostgreSQL::Handle::cancel()
     PQclear(res);
 }
 
-} /* namespace import */
+} /* namespace plugin */
 } /* namespace bloc */

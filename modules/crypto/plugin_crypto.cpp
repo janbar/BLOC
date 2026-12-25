@@ -172,7 +172,7 @@ void * CRYPTOPlugin::createObject(int ctor_id, bloc::Context& ctx, const std::ve
   {
     crypto::Handle * h = nullptr;
     bloc::Value& a0 = args[0]->value(ctx);
-    if (a0.isNull() || (h = static_cast<crypto::Handle*>(a0.complex()->instance())) == nullptr)
+    if (a0.isNull() || (h = static_cast<crypto::Handle*>(a0.object()->instance())) == nullptr)
        throw RuntimeError(EXC_RT_OTHER_S, "Invalid arguments.");
     crypto::Handle * n = new crypto::Handle(*h);
     return n;
@@ -211,7 +211,7 @@ void CRYPTOPlugin::destroyObject(void * object)
 }
 
 bloc::Value * CRYPTOPlugin::executeMethod(
-          bloc::Complex& object_this,
+          bloc::Object& object_this,
           int method_id,
           bloc::Context& ctx,
           const std::vector<bloc::Expression*>& args

@@ -364,7 +364,7 @@ void FilePlugin::destroyObject(void * object)
 }
 
 bloc::Value * FilePlugin::executeMethod(
-          bloc::Complex& object_this,
+          bloc::Object& object_this,
           int method_id,
           bloc::Context& ctx,
           const std::vector<bloc::Expression*>& args
@@ -374,7 +374,7 @@ bloc::Value * FilePlugin::executeMethod(
   switch (method_id)
   {
   case file::Close:
-    return new Value(bloc::Bool(file->close() == 0 ? true : false));
+    return new bloc::Value(bloc::Bool(file->close() == 0 ? true : false));
 
   case file::Open:
   {
@@ -608,12 +608,12 @@ bloc::Value * FilePlugin::executeMethod(
       throw RuntimeError(EXC_RT_OTHER_S, "Invalid arguments.");
     Collection * c = nullptr;
     file::_dir(*a0.literal(), &c);
-    return new Value(c);
+    return new bloc::Value(c);
   }
 
   case file::Separator:
   {
-    return new Value(new bloc::Literal(1, FILE_SEPARATOR));
+    return new bloc::Value(new bloc::Literal(1, FILE_SEPARATOR));
   }
 
   case file::Dirname:
@@ -621,7 +621,7 @@ bloc::Value * FilePlugin::executeMethod(
     bloc::Value& a0 = args[0]->value(ctx);
     if (a0.isNull())
       throw RuntimeError(EXC_RT_OTHER_S, "Invalid arguments.");
-    return new Value(new bloc::Literal(file::_dirName(*a0.literal())));
+    return new bloc::Value(new bloc::Literal(file::_dirName(*a0.literal())));
   }
 
   case file::Basename:
@@ -629,7 +629,7 @@ bloc::Value * FilePlugin::executeMethod(
     bloc::Value& a0 = args[0]->value(ctx);
     if (a0.isNull())
       throw RuntimeError(EXC_RT_OTHER_S, "Invalid arguments.");
-    return new Value(new bloc::Literal(file::_baseName(*a0.literal())));
+    return new bloc::Value(new bloc::Literal(file::_baseName(*a0.literal())));
   }
 
   }
@@ -721,5 +721,5 @@ int file::Handle::readln(char * buf, int n)
   return (c < 0 ? c : r);
 }
 
-} /* namespace import */
+} /* namespace plugin */
 } /* namespace bloc */

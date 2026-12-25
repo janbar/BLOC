@@ -38,7 +38,7 @@ public:
   void destroyObject(void * object) override;
 
   Value * executeMethod(
-          bloc::Complex& object_this,
+          bloc::Object& object_this,
           int method_id,
           bloc::Context& ctx,
           const std::vector<bloc::Expression*>& args

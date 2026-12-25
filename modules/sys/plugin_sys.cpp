@@ -201,7 +201,7 @@ void SYSPlugin::destroyObject(void * object)
 }
 
 bloc::Value * SYSPlugin::executeMethod(
-          bloc::Complex& object_this,
+          bloc::Object& object_this,
           int method_id,
           bloc::Context& ctx,
           const std::vector<bloc::Expression*>& args

@@ -62,7 +62,7 @@ public:
   void destroyObject(void * object) override;
 
   Value * executeMethod(
-          bloc::Complex& object_this,
+          bloc::Object& object_this,
           int method_id,
           bloc::Context& ctx,
           const std::vector<bloc::Expression*>& args
@@ -176,7 +176,7 @@ void * $3Plugin::createObject(int ctor_id, bloc::Context& ctx, const std::vector
       /* the complex handle to copy */
       $2::Handle * o = nullptr;
       bloc::Value& a0 = args[0]->value(ctx);
-      if (a0.isNull() || (o = static_cast<$2::Handle*>(a0.complex()->instance())) == nullptr)
+      if (a0.isNull() || (o = static_cast<$2::Handle*>(a0.object()->instance())) == nullptr)
         throw RuntimeError(EXC_RT_OTHER_S, \"Invalid arguments.\");
       *h = *o;
       break;
@@ -201,7 +201,7 @@ void $3Plugin::destroyObject(void * object)
 }
 
 bloc::Value * $3Plugin::executeMethod(
-          bloc::Complex& object_this,
+          bloc::Object& object_this,
           int method_id,
           bloc::Context& ctx,
           const std::vector<bloc::Expression*>& args
@@ -223,7 +223,7 @@ bloc::Value * $3Plugin::executeMethod(
     {
       h->_val.append(*a0.literal());
     }
-    return new bloc::Value(new bloc::Complex(object_this));
+    return new bloc::Value(new bloc::Object(object_this));
   }
 
   default:

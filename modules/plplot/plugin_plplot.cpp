@@ -839,7 +839,7 @@ void PLPLOTPlugin::destroyObject(void * object)
 }
 
 bloc::Value * PLPLOTPlugin::executeMethod(
-          bloc::Complex& object_this,
+          bloc::Object& object_this,
           int method_id,
           bloc::Context& ctx,
           const std::vector<bloc::Expression*>& args
@@ -2142,5 +2142,5 @@ bool PLPLOT::Handle::pat(int nlin, const int * inc, const int * del)
   return true;
 }
 
-} /* namespace import */
+} /* namespace plugin */
 } /* namespace bloc */

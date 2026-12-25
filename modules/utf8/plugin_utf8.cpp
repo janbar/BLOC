@@ -176,7 +176,7 @@ void * UTF8Plugin::createObject(int ctor_id, bloc::Context& ctx, const std::vect
   {
     utf8helper::UTF8String * u = nullptr;
     bloc::Value& a0 = args[0]->value(ctx);
-    if (a0.isNull() || (u = static_cast<utf8helper::UTF8String*>(a0.complex()->instance())) == nullptr)
+    if (a0.isNull() || (u = static_cast<utf8helper::UTF8String*>(a0.object()->instance())) == nullptr)
       throw RuntimeError(EXC_RT_OTHER_S, "Invalid arguments.");
     return new utf8helper::UTF8String(*u);
   }
@@ -194,7 +194,7 @@ void UTF8Plugin::destroyObject(void * object)
 }
 
 bloc::Value * UTF8Plugin::executeMethod(
-          bloc::Complex& object_this,
+          bloc::Object& object_this,
           int method_id,
           bloc::Context& ctx,
           const std::vector<bloc::Expression*>& args
@@ -230,7 +230,7 @@ bloc::Value * UTF8Plugin::executeMethod(
     bloc::Value& a0 = args[0]->value(ctx);
     if (!a0.isNull())
       u->Append(*a0.integer());
-    return new bloc::Value(new bloc::Complex(object_this));
+    return new bloc::Value(new bloc::Object(object_this));
   }
 
   case utf8::AppendL:
@@ -241,7 +241,7 @@ bloc::Value * UTF8Plugin::executeMethod(
       for (auto& c : *a0.literal())
         u->WriteByte(c);
     }
-    return new bloc::Value(new bloc::Complex(object_this));
+    return new bloc::Value(new bloc::Object(object_this));
   }
 
   case utf8::ConcatC:
@@ -249,10 +249,10 @@ bloc::Value * UTF8Plugin::executeMethod(
     bloc::Value& a0 = args[0]->value(ctx);
     if (!a0.isNull())
     {
-      utf8helper::UTF8String * u0 = static_cast<utf8helper::UTF8String*>(a0.complex()->instance());
+      utf8helper::UTF8String * u0 = static_cast<utf8helper::UTF8String*>(a0.object()->instance());
       u->Append(u0->Data());
     }
-    return new bloc::Value(new bloc::Complex(object_this));
+    return new bloc::Value(new bloc::Object(object_this));
   }
 
   case utf8::Tostring:
@@ -294,7 +294,7 @@ bloc::Value * UTF8Plugin::executeMethod(
       throw RuntimeError(EXC_RT_OTHER_S, "Invalid arguments.");
     if (!a1.isNull())
     {
-      utf8helper::UTF8String * u1 = static_cast<utf8helper::UTF8String*>(a1.complex()->instance());
+      utf8helper::UTF8String * u1 = static_cast<utf8helper::UTF8String*>(a1.object()->instance());
       return new bloc::Value(bloc::Integer(u->Insert((size_t)*a0.integer(), u1->Data())));
     }
     return new bloc::Value(bloc::Integer(0));
@@ -319,27 +319,27 @@ bloc::Value * UTF8Plugin::executeMethod(
 
   case utf8::Tolower:
     u->Transform(utf8helper::TransformLower);
-    return new bloc::Value(new bloc::Complex(object_this));
+    return new bloc::Value(new bloc::Object(object_this));
 
   case utf8::Toupper:
     u->Transform(utf8helper::TransformUpper);
-    return new bloc::Value(new bloc::Complex(object_this));
+    return new bloc::Value(new bloc::Object(object_this));
 
   case utf8::Normaliz:
     u->Transform(utf8helper::TransformNormalize);
-    return new bloc::Value(new bloc::Complex(object_this));
+    return new bloc::Value(new bloc::Object(object_this));
 
   case utf8::Capital:
     u->Transform(utf8helper::TransformCapitalize);
-    return new bloc::Value(new bloc::Complex(object_this));
+    return new bloc::Value(new bloc::Object(object_this));
 
   case utf8::Translit:
     u->Transform(utf8helper::TransformTransliterate);
-    return new bloc::Value(new bloc::Complex(object_this));
+    return new bloc::Value(new bloc::Object(object_this));
 
   }
   return nullptr;
 }
 
-} /* namespace import */
+} /* namespace plugin */
 } /* namespace bloc */

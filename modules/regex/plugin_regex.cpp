@@ -158,7 +158,7 @@ void * REGEXPlugin::createObject(int ctor_id, bloc::Context& ctx, const std::vec
       /* the complex handle to copy */
       regex::Handle * h = nullptr;
       bloc::Value& a0 = args[0]->value(ctx);
-      if (a0.isNull() || (h = static_cast<regex::Handle*>(a0.complex()->instance())) == nullptr)
+      if (a0.isNull() || (h = static_cast<regex::Handle*>(a0.object()->instance())) == nullptr)
         throw RuntimeError(EXC_RT_OTHER_S, "Invalid arguments.");
       regx = new regex::Handle(*h);
       break;
@@ -186,7 +186,7 @@ void REGEXPlugin::destroyObject(void * object)
 }
 
 bloc::Value * REGEXPlugin::executeMethod(
-          bloc::Complex& object_this,
+          bloc::Object& object_this,
           int method_id,
           bloc::Context& ctx,
           const std::vector<bloc::Expression*>& args
@@ -267,5 +267,5 @@ void regex::Handle::replace(const std::string& str, const std::string& format, s
   NSRE::regex_replace(std::back_inserter(out), str.begin(), str.end(), _regex, format);
 }
 
-} /* namespace import */
+} /* namespace plugin */
 } /* namespace bloc */

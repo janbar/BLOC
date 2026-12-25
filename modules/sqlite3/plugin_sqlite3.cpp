@@ -176,7 +176,7 @@ void * SQLITE3Plugin::createObject(int ctor_id, bloc::Context& ctx, const std::v
   {
     SQLITE3::Handle * h = nullptr;
     bloc::Value& a0 = args[0]->value(ctx);
-    if (a0.isNull() || (h = static_cast<SQLITE3::Handle*>(a0.complex()->instance())) == nullptr)
+    if (a0.isNull() || (h = static_cast<SQLITE3::Handle*>(a0.object()->instance())) == nullptr)
        throw RuntimeError(EXC_RT_OTHER_S, "Invalid arguments.");
     SQLITE3::Handle * n = new SQLITE3::Handle();
     if (!h->_path.empty())
@@ -216,7 +216,7 @@ void SQLITE3Plugin::destroyObject(void * object)
 }
 
 bloc::Value * SQLITE3Plugin::executeMethod(
-          bloc::Complex& object_this,
+          bloc::Object& object_this,
           int method_id,
           bloc::Context& ctx,
           const std::vector<bloc::Expression*>& args
@@ -405,7 +405,7 @@ int SQLITE3::Handle::fetchall(struct sqlite3_stmt * stmt, bloc::Collection ** rs
           t.push_back(bloc::Value(bloc::Value::type_no_type));
           break;
         default:
-          t.push_back(bloc::Value(bloc::Value::type_complex));
+          t.push_back(bloc::Value(bloc::Value::type_object));
           break;
         }
       }
@@ -666,8 +666,8 @@ int SQLITE3::Handle::header(bloc::Collection ** hd)
       t.push_back(bloc::Value(new bloc::Literal(bloc::Type::STR_NO_TYPE)));
       break;
     default:
-      /* use complex for unsupported datatype */
-      t.push_back(bloc::Value(new bloc::Literal(bloc::Type::STR_COMPLEX)));
+      /* use object for unsupported datatype */
+      t.push_back(bloc::Value(new bloc::Literal(bloc::Type::STR_OBJECT)));
       break;
     }
     if (*hd)
@@ -713,7 +713,7 @@ int SQLITE3::Handle::fetch(bloc::Tuple ** row)
         t.push_back(bloc::Value(bloc::Value::type_no_type));
         break;
       default:
-        t.push_back(bloc::Value(bloc::Value::type_complex));
+        t.push_back(bloc::Value(bloc::Value::type_object));
         break;
       }
     }
@@ -737,5 +737,5 @@ int SQLITE3::Handle::finalize()
   return 0;
 }
 
-} /* namespace import */
+} /* namespace plugin */
 } /* namespace bloc */
