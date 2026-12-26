@@ -34,6 +34,11 @@ struct PLUGGED_MODULE
   plugin::PluginBase* plugin;
   PLUGIN_INTERFACE interface;
   DLSYM_BRIEF brief;
+
+  PLUGGED_MODULE();
+  ~PLUGGED_MODULE();
+  PLUGGED_MODULE(const PLUGGED_MODULE&) = delete;
+  PLUGGED_MODULE& operator=(const PLUGGED_MODULE&) = delete;
 };
 
 class PluginManager
@@ -43,7 +48,7 @@ public:
   ~PluginManager();
 
   static PluginManager& instance();
-  
+
   static void destroy();
 
   std::vector<const PLUGIN_INTERFACE*> reportInterfaces() const;
@@ -53,12 +58,30 @@ public:
   const PLUGGED_MODULE& plugged(unsigned type_id) const
   {
     if (type_id < _modules.size())
-        return _modules[type_id];
-    return _modules[0];
+        return *_modules[type_id];
+    return *_modules[0];
   }
 
+  /**
+   * Load and plug a module by name
+   * @param name the plugin name
+   * @return the registered type id, else 0
+   */
   unsigned importModuleByName(const std::string& name);
+
+  /**
+   * Load and plug a module by path
+   * @param libpath the path of the library
+   * @return the registered type id, else 0
+   */
   unsigned importModuleByPath(const std::string& libpath);
+
+  /**
+   * Plug an embedded module (local or preloaded)
+   * @param plugin the plugin instance
+   * @return the registered type id, else 0
+   */
+  unsigned plugModuleHandle(plugin::PluginBase* plugin);
 
   void clearPermissions() { _trustedPluginNames.clear(); }
   void unbanPlugin(const std::string& name);
@@ -71,7 +94,7 @@ private:
   PluginManager();
 
   static PluginManager * _instance;
-  std::vector<PLUGGED_MODULE> _modules;
+  std::vector<PLUGGED_MODULE*> _modules;
 
   std::vector<std::string> _trustedPluginNames;
 

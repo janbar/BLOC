@@ -50,6 +50,22 @@
 namespace bloc
 {
 
+PLUGGED_MODULE::PLUGGED_MODULE()
+{
+  dlhandle = nullptr;
+  plugin = nullptr;
+  interface = {};
+  brief = nullptr;
+}
+
+PLUGGED_MODULE::~PLUGGED_MODULE()
+{
+  if (plugin)
+    delete plugin;
+  if (dlhandle)
+    dlclose(dlhandle);
+}
+
 PluginManager * PluginManager::_instance = nullptr;
 
 PluginManager& PluginManager::instance()
@@ -68,10 +84,11 @@ void PluginManager::destroy()
 
 unsigned PluginManager::findModuleTypeId(const std::string & name) const
 {
-  for (unsigned i = _modules.size() - 1; i > 0; --i)
+  auto it = _modules.cend();
+  while (it != _modules.cbegin())
   {
-    if (name == _modules[i].interface.name)
-      return i;
+    if (name == (*--it)->interface.name)
+      return std::distance(_modules.cbegin(), it);
   }
   return 0;
 }
@@ -79,24 +96,15 @@ unsigned PluginManager::findModuleTypeId(const std::string & name) const
 PluginManager::PluginManager()
 {
   /* module id 0 is the fake plugin */
-  static const PLUGIN_INTERFACE null_interface = { "null", 0, nullptr, 0, nullptr };
-  PLUGGED_MODULE plug;
-  plug.dlhandle = nullptr;
-  plug.plugin = nullptr;
-  plug.interface = null_interface;
-  plug.brief = nullptr;
-  _modules.emplace_back(plug);
+  PLUGGED_MODULE * pm = new PLUGGED_MODULE();
+  pm->interface.name = "null";
+  _modules.push_back(pm);
 }
 
 PluginManager::~PluginManager()
 {
-  for (PLUGGED_MODULE& m : _modules)
-  {
-    if (m.plugin)
-      delete m.plugin;
-    if (m.dlhandle)
-      dlclose(m.dlhandle);
-  }
+  for (PLUGGED_MODULE* pm : _modules)
+    delete pm;
   _modules.clear();
 }
 
@@ -105,7 +113,7 @@ std::vector<const PLUGIN_INTERFACE*> PluginManager::reportInterfaces() const
   std::vector<const PLUGIN_INTERFACE*> v;
   v.reserve(_modules.size() - 1);
   for (unsigned i = 1; i < _modules.size(); ++i)
-    v.push_back(&_modules[i].interface);
+    v.push_back(&(_modules[i]->interface));
   return v;
 }
 
@@ -136,6 +144,26 @@ unsigned PluginManager::importModuleByPath(const std::string& libpath)
   return registerModule(dlhandle);
 }
 
+unsigned PluginManager::plugModuleHandle(plugin::PluginBase* plugin)
+{
+  PLUGIN_INTERFACE pi;
+  plugin->declareInterface(&pi);
+  /* check for name conflict */
+  if (findModuleTypeId(pi.name) > 0)
+  {
+    DBG(DBG_WARN, "%s: module '%s' already imported.\n", __FUNCTION__, pi.name);
+    return 0;
+  }
+
+  PLUGGED_MODULE * pm = new PLUGGED_MODULE();
+  pm->plugin = plugin;
+  pm->interface = pi;
+
+  /* register the module */
+  _modules.push_back(pm);
+  return (_modules.size() - 1);
+}
+
 void PluginManager::unbanPlugin(const std::string& name)
 {
   if (bannedPlugin(name))
@@ -155,12 +183,12 @@ bool PluginManager::bannedPlugin(const std::string& name)
 unsigned PluginManager::registerModule(void* dlhandle)
 {
   /* check for already registered dlhandle */
-  for (size_t id = 0; id < _modules.size(); ++id)
+  for (auto it = _modules.cbegin(); it != _modules.cend(); ++it)
   {
-    if (_modules[id].dlhandle == dlhandle)
+    if ((*it)->dlhandle == dlhandle)
     {
-      DBG(DBG_DEBUG, "%s: module '%s' already imported.\n", __FUNCTION__, _modules[id].interface.name);
-      return id;
+      DBG(DBG_WARN, "%s: module '%s' already imported.\n", __FUNCTION__, (*it)->interface.name);
+      return std::distance(_modules.cbegin(), it);
     }
   }
 
@@ -201,21 +229,24 @@ unsigned PluginManager::registerModule(void* dlhandle)
     return 0;
   }
 
-  PLUGGED_MODULE plug;
-  plug.dlhandle = dlhandle;
-  plug.plugin = plugin;
-  plugin->declareInterface(&plug.interface);
-  plug.brief = brief;
-
+  PLUGIN_INTERFACE pi;
+  plugin->declareInterface(&pi);
   /* check for name conflict */
-  if (findModuleTypeId(plug.interface.name) > 0)
+  if (findModuleTypeId(pi.name) > 0)
   {
-    DBG(DBG_INFO, "%s: module '%s' already imported.\n", __FUNCTION__, plug.interface.name);
+    DBG(DBG_WARN, "%s: module '%s' already imported.\n", __FUNCTION__, pi.name);
     dlclose(dlhandle);
     return 0;
   }
+
+  PLUGGED_MODULE * pm = new PLUGGED_MODULE();
+  pm->dlhandle = dlhandle;
+  pm->plugin = plugin;
+  pm->interface = pi;
+  pm->brief = brief;
+
   /* register the module */
-  _modules.push_back(plug);
+  _modules.push_back(pm);
   return (_modules.size() - 1);
 }
 
