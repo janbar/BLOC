@@ -1,4 +1,4 @@
 
-$$chr$$ returns a character from the specified ASCII value x.
+$$chr$$ returns one-byte string from the specified 8 bits value x.
 
 chr( x )
