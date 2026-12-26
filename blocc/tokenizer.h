@@ -39,6 +39,8 @@ extern "C"
 #define TOKEN_AND         336
 #define TOKEN_OR          337
 
+#define TOKEN_ERROR (-1)
+
 /*
  * The handle of token scanner
  */

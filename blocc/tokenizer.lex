@@ -19,7 +19,6 @@
 struct _token_scanner {
   void * handle;
   yyscan_t scanner;
-  YY_BUFFER_STATE buf;
   TOKEN_READER reader;
   int enable_space;
 };
@@ -57,7 +56,8 @@ FLOAT     ({INTEGER}|{DOUBLE})([eE][+-]?{DIGIT}+)
 HEXANUM   [0][xX][0-9a-fA-F]+
 
 SP        (u8|u|U|L)
-ES        (\\(['"\?\\abfnrtv]|[0-7]{1,3}|x[a-fA-F0-9]+))
+/* Escape sequences: simple, octal, hex, universal character names */
+ES        (\\(['"\?\\abfnrtv]|[0-7]{1,3}|x[a-fA-F0-9]+|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8}))
 
 SPACE     {WS}+
 
@@ -79,6 +79,11 @@ SPACE     {WS}+
   yy_pop_state( yyscanner );
   return TOKEN_COMMENTEND;
 }
+ /* unterminated comment: report an end token and leave COMMENT */
+<COMMENT><<EOF>>                        {
+  yy_pop_state( yyscanner );
+  yyterminate();
+}
 
  /* attempting to match and capture an entire multi-line
     string could strain lex's buffers, so we match the
@@ -92,12 +97,23 @@ SPACE     {WS}+
   return TOKEN_LITERALBEG;
 }
 <LITERAL>([^\\\"\n]+|{ES}|"\"\"")       { return TOKEN_LITERALSTR; }
+ /* backslash + newline (line continuation): absorb silently,
+    push no token, resume scanning at the next character */
+<LITERAL>\\\n                           { }
+ /* backslash + any other char: absorb both as literal content */
+<LITERAL>\\.                            { return TOKEN_LITERALSTR; }
+ /* safety net: lone backslash at end of buffer */
+<LITERAL>\\                             { return TOKEN_LITERALSTR; }
 <LITERAL>\n                             { return TOKEN_LITERALSTR; }
 <LITERAL>"\""                           {
   yy_pop_state( yyscanner );
   return TOKEN_LITERALEND;
 }
-<LITERAL>\\                             { return TOKEN_LITERALSTR; }
+ /* unterminated string: report an end token and leave LITERAL */
+<LITERAL><<EOF>>                        {
+  yy_pop_state( yyscanner );
+  yyterminate();
+}
 
  /* single-line comments can be handled the default way.
     The yytext variable is provided by lex and points
@@ -109,10 +125,10 @@ SPACE     {WS}+
 ^[ \t]*#[^\r\n]*                        { return TOKEN_DIRECTIVE; }
 
  /* Numbers, whitespace, operators and keywords */
-{INTEGER}                               { return TOKEN_INTEGER; }
 {HEXANUM}                               { return TOKEN_HEXANUM; }
-{DOUBLE}                                { return TOKEN_DOUBLE; }
 {FLOAT}                                 { return TOKEN_FLOAT; }
+{DOUBLE}                                { return TOKEN_DOUBLE; }
+{INTEGER}                               { return TOKEN_INTEGER; }
 {SPACE}                                 { return TOKEN_SPACE; }
 "=="                                    { return TOKEN_ISEQUAL; }
 ">="                                    { return TOKEN_ISEQMORE; }
@@ -129,10 +145,11 @@ SPACE     {WS}+
 "||"                                    { return TOKEN_OR; }
 {KEYWORD}                               { return TOKEN_KEYWORD; }
 
- /* Fallback for single characters and newlines */
+ /* Fallback for single characters and newlines.
+    A NUL byte must not be silently treated as EOF by the caller:
+    report it as TOKEN_ERROR instead. */
 .|\n                                    {
-  if (yytext[0] != 0)
-    return (unsigned char) yytext[0];
+  return (yytext[0] != 0 ? (unsigned char) yytext[0] : TOKEN_ERROR);
 }
 %%
 
