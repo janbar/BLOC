@@ -1,4 +1,4 @@
-BLOC 3.2 Reference Manual
+BLOC 3.3 Reference Manual
 =========================
 
 2026-12

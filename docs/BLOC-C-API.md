@@ -1,7 +1,7 @@
-BLOC C API
-==========
+BLOC 3.3 C API
+==============
 
-2026-12 (3.3.0)
+2026-12
 
 This document summarizes the public C API exposed in `blocc/bloc_capi.h`.
 
