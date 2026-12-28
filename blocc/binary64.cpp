@@ -31,23 +31,6 @@
 
 namespace
 {
-  inline char* write_uint64(uint64_t val, char* buf)
-  {
-    char temp[24];
-    int len = 0;
-    do
-    {
-      temp[len++] = '0' + (val % 10);
-      val /= 10;
-    }
-    while (val > 0);
-    for (int i = len - 1; i >= 0; --i)
-    {
-      *buf++ = temp[i];
-    }
-    return buf;
-  }
-
   inline int digit_ascii(unsigned char c)
   {
     if (c >= '0' && c <= '9') return (c - '0');
@@ -100,7 +83,7 @@ char* bloc::double_to_chars(double val, char* buf, bool with_dot /*= false*/) no
 
   // Converting the mantissa to raw numbers
   char digits[24];
-  char* digits_end = write_uint64(dec.significand, digits);
+  char* digits_end = ulong64_to_chars(dec.significand, digits);
   unsigned num_digits = static_cast<unsigned>(digits_end - digits);
 
   // scientific exponent : 8.142 => { 8142 , -3 } => sci_exp = 0
@@ -168,7 +151,7 @@ char* bloc::double_to_chars(double val, char* buf, bool with_dot /*= false*/) no
       *buf++ = '-';
       sci_exp = -sci_exp;
     }
-    buf = write_uint64(static_cast<uint64_t>(sci_exp), buf);
+    buf = ulong64_to_chars(static_cast<uint64_t>(sci_exp), buf);
   }
 
   *buf = '\0';
