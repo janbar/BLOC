@@ -29,7 +29,6 @@ class Parser;
 
 class MemberINSERTExpression : public MemberExpression
 {
-  Type _type_volatile;
 
 public:
 
