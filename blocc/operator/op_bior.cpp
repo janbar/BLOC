@@ -63,11 +63,12 @@ Value& OpBIORExpression::value(Context& ctx) const
         switch (a2.type().major())
         {
         case Type::NO_TYPE:
-          return LVAL2(Value(Value::type_boolean), a1, a2); /* null */
+          return LVAL2(Value(Value::type_boolean), a1, a2);   /* null */
         case Type::BOOLEAN:
           if (!a2.isNull() && *a2.boolean() == true)
-            return LVAL2(Value(Bool(true)), a1, a2);        /* true */
-          return LVAL2(Value(Value::type_boolean), a1, a2); /* null */
+            return LVAL2(Value(Bool(true)), a1, a2);          /* true */
+          else
+            return LVAL2(Value(Value::type_boolean), a1, a2); /* null */
         default:
           break;
         }
@@ -77,7 +78,7 @@ Value& OpBIORExpression::value(Context& ctx) const
     case Type::BOOLEAN:
     {
       if (!a1.isNull() && *a1.boolean() == true)
-        return LVAL1(Value(Bool(true)), a1);                /* true */
+        return LVAL1(Value(Bool(true)), a1);                  /* true */
       // a1 is null or false
       Value& a2 = arg2->value(ctx);
       if (a2.type().level() == 0)
@@ -88,9 +89,14 @@ Value& OpBIORExpression::value(Context& ctx) const
           return LVAL2(Value(Value::type_boolean), a1, a2);   /* null */
         case Type::BOOLEAN:
         {
-          if (!a2.isNull())
-            return LVAL2(Value(Bool(*a2.boolean())), a1, a2);
-          return LVAL2(Value(Value::type_boolean), a1, a2);   /* null */
+          if (a2.isNull())
+            return LVAL2(Value(Value::type_boolean), a1, a2); /* null */
+          if (*a2.boolean() == true)
+            return LVAL2(Value(Bool(true)), a1, a2);          /* true */
+          if (!a1.isNull())
+            return LVAL2(Value(Bool(false)), a1, a2);         /* false */
+          else
+            return LVAL2(Value(Value::type_boolean), a1, a2); /* null */
         }
         default:
           break;

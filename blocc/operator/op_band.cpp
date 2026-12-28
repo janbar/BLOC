@@ -68,7 +68,8 @@ Value& OpBANDExpression::value(Context& ctx) const
         {
           if (!a2.isNull() && *a2.boolean() == false)
             return LVAL2(Value(Bool(false)), a1, a2);         /* false */
-          return LVAL2(Value(Value::type_boolean), a1, a2);   /* null */
+          else
+            return LVAL2(Value(Value::type_boolean), a1, a2); /* null */
         }
         default:
           break;
@@ -90,14 +91,14 @@ Value& OpBANDExpression::value(Context& ctx) const
           return LVAL2(Value(Value::type_boolean), a1, a2);   /* null */
         case Type::BOOLEAN:
         {
-          if (!a2.isNull())
-          {
-            if (*a2.boolean() == false)
-              return LVAL2(Value(Bool(false)), a1, a2);       /* false */
-            if (!a1.isNull())
-              return LVAL2(Value(Bool(true)), a1, a2);        /* true */
-          }
-          return LVAL2(Value(Value::type_boolean), a1, a2);   /* null */
+          if (a2.isNull())
+            return LVAL2(Value(Value::type_boolean), a1, a2); /* null */
+          if (*a2.boolean() == false)
+            return LVAL2(Value(Bool(false)), a1, a2);         /* false */
+          if (!a1.isNull())
+            return LVAL2(Value(Bool(true)), a1, a2);          /* true */
+          else
+            return LVAL2(Value(Value::type_boolean), a1, a2); /* null */
         }
         default:
           break;
