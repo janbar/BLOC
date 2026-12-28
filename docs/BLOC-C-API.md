@@ -33,7 +33,7 @@ All pointers returned by the API are owned by the caller unless the function doc
   -  BLOC_OBJECT
   -  BLOC_TABCHAR
   -  BLOC_ROWTYPE
-  -  BLOC_COMPLEX
+  -  BLOC_IMAGINARY
 
 - **`bloc_symbol`**  : The symbol representation
 
