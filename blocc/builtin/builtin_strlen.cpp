@@ -29,7 +29,7 @@ namespace bloc
 Value& STRLENExpression::value(Context & ctx) const
 {
   Value& val = _args[0]->value(ctx);
-  Value v(Value::type_integer);
+  Value v(Integer(0));
 
   switch (val.type().major())
   {

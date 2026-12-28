@@ -23,7 +23,7 @@ TEST_CASE("member count")
   e = ctx.parse();
   REQUIRE( e->run() == 0 );
   delete e;
-  REQUIRE( ctx.loadVariable("B")->integer() == nullptr );
+  REQUIRE( *ctx.loadVariable("B")->integer() == 0 );
 
   ctx.reset("a=\"abcdef\", b=a.count();");
   e = ctx.parse();

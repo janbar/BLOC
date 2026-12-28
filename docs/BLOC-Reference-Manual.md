@@ -1,4 +1,4 @@
-BLOC 3.1 Reference Manual
+BLOC 3.2 Reference Manual
 =========================
 
 2026-12
@@ -768,7 +768,7 @@ BLOC provides some constructors for basic types. They are useful for initializin
 
 **\* string**
 
-**str()** returns the null string. The character count is null.
+**str()** returns the null string. The character count is 0.
 
 **str( expr:integer )** returns the string representation of integer.
 
@@ -802,7 +802,7 @@ BLOC provides some constructors for basic types. They are useful for initializin
 
 Bytes constructor is the built-in function **raw** that create byte array. Every time a constructor is evaluated, a new bytes is created. The constructor can be used to create a null bytes or to create a bytes and initialize a sequence. The general syntax for constructors is the function call syntax.
 
-**raw()** returns the null bytes. The byte count is null.
+**raw()** returns the null bytes. The byte count is 0.
 
 **raw( expr:integer , expr:integer )** return the byte array filled with n byte(s) of the given value. The value can be null or integer in the range 0 to 255. The returned bytes is not null, therefore the byte count is 0 or more.
 
@@ -824,7 +824,7 @@ Finally the bytes can be updated using the type methods (see [Type Methods](#typ
 
 Tuple constructor is the built-in function **tup** that create tuples. Every time a constructor is evaluated, a new tuple is created. The constructor can be used to create a null tuple or to create a tuple and initialize its elements. The general syntax for constructors is the function call syntax.
 
-**tup()** returns the null tuple without structure. The element count is null.
+**tup()** returns the null tuple without structure. The element count is 0.
 
 **tup( expr {, expr} )** returns the tuple for the given expressions. Expressions can be of any type except *tuple*. They can be null, provided they are typed (using built-in functions such as *bool()*, *str()*, *int()*, *num()*, *raw()*, *tab()*, or an object constructor). The returned tuple is non-null, therefore the element count is 1 or more.
 
@@ -842,7 +842,7 @@ Finally the tuple can be updated using the type methods (see [Type Methods](#typ
 
 Table constructor is the built-in function **tab** that create tables. Every time a constructor is evaluated, a new table is created. The constructor can be used to create an empty table or to create a table and initialize some of its elements. The general syntax for constructors is the function call syntax.
 
-**tab()** returns the null table with undefined type. The element count is null.
+**tab()** returns the null table with undefined type. The element count is 0.
 
 **tab( expr:integer , expr )** returns the table of n element(s) of the given expression. The expression can be null, but it must be typed. The built-in function *bool()*, *str()*, *int()*, *num()*, *raw()*, and *tup()* provide a null typed value. The null table *tab()*, cannot be used here, because not null table has a defined type. The returned table is not null, therefore the element count is 0 or more.
 

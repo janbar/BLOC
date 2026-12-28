@@ -34,7 +34,7 @@ namespace bloc
 Value& MemberCOUNTExpression::value(Context& ctx) const
 {
   Value& val = _exp->value(ctx);
-  Value v = Value(Value::type_integer);
+  Value v = Value(Integer(0));
 
   if (!val.isNull())
   {
