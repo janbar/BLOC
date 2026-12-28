@@ -34,7 +34,7 @@ A = tab(0, tup(str(), 0));            >>> A is empty table of tuple
 A.concat(tup("Hello", 1));            >>> A is table[1] of tuple
 A.concat(A).concat(A);                >>> A is table[4] of tuple
 A.insert(0, tup("world", 2));         >>> A is table[5] of tuple
-A.insert(0, tup(2, "dummy"));         >>> ERROR
+A.insert(0, "dummy"));                >>> ERROR
 A.insert(2, A);                       >>> A is table[10] of tuple
 B = tab(2, A);                        >>> B is table[2] of [tuple]
 B.at(1).delete(0);                    >>> B is table[2] of [tuple]
