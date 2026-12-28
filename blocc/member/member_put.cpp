@@ -297,8 +297,18 @@ MemberPUTExpression * MemberPUTExpression::parse(Parser& p, Context& ctx, Expres
       /* test known types are compatible */
       if (!exp_opaque && !arg_opaque)
       {
-        if (!ParseExpression::typeChecking(args.back(), exp_type.levelDown(), p, ctx))
+        if (arg_type.level() != exp_type.levelDown().level())
           throw ParseError(EXC_PARSE_TYPE_MISMATCH_S, exp->typeName(ctx).c_str(), t);
+        else if (arg_type.level() == 0)
+        {
+          if (!ParseExpression::typeChecking(args.back(), exp_type.levelDown(), p, ctx))
+            throw ParseError(EXC_PARSE_TYPE_MISMATCH_S, exp->typeName(ctx).c_str(), t);
+        }
+        else
+        {
+          if (arg_type.major() != exp_type.major() || arg_type.minor() != exp_type.minor())
+            throw ParseError(EXC_PARSE_TYPE_MISMATCH_S, exp->typeName(ctx).c_str(), t);
+        }
       }
     }
     assertClosedMember(p, ctx, KEYWORDS[BTM_PUT]);

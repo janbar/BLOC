@@ -300,16 +300,20 @@ MemberINSERTExpression * MemberINSERTExpression::parse(Parser& p, Context& ctx, 
       bool exp_opaque = (exp_type == Type::NO_TYPE);
       bool arg_opaque = (arg_type == Type::NO_TYPE);
 
-      /* test levels of known type or tuple opaque */
+      /* test known types are compatible */
       if (!exp_opaque && !arg_opaque)
       {
-        if (arg_type.level() != exp_type.level() &&
-              arg_type.level() != exp_type.levelDown().level())
-          throw ParseError(EXC_PARSE_TYPE_MISMATCH_S, exp->typeName(ctx).c_str(), t);
-
-        /* test known types are compatible */
-        if (!ParseExpression::typeChecking(args.back(), exp_type, p, ctx) &&
-                !ParseExpression::typeChecking(args.back(), exp_type.levelDown(), p, ctx))
+        if (arg_type.level() == 0)
+        {
+          if (!ParseExpression::typeChecking(args.back(), exp_type.levelDown(), p, ctx))
+            throw ParseError(EXC_PARSE_TYPE_MISMATCH_S, exp->typeName(ctx).c_str(), t);
+        }
+        else if (arg_type.level() == exp_type.levelDown().level())
+        {
+          if (arg_type.major() != exp_type.major() || arg_type.minor() != exp_type.minor())
+            throw ParseError(EXC_PARSE_TYPE_MISMATCH_S, exp->typeName(ctx).c_str(), t);
+        }
+        else if (arg_type != exp_type)
           throw ParseError(EXC_PARSE_TYPE_MISMATCH_S, exp->typeName(ctx).c_str(), t);
       }
     }
