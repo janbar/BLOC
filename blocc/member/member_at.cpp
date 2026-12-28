@@ -31,29 +31,9 @@
 namespace bloc
 {
 
-const Type& MemberATExpression::type(Context& ctx) const
-{
-  const Type& exp_type = _exp->type(ctx);
-  if (exp_type.level() == 0)
-  {
-    switch (exp_type.major())
-    {
-    case Type::LITERAL:
-    case Type::TABCHAR:
-      return Value::type_integer;
-    case Type::NO_TYPE: /* opaque */
-      return exp_type;
-    default:
-      return Value::type_no_type;
-    }
-  }
-  else
-  {
-    /* return lower level of volatile level */
-    _type_volatile = exp_type.levelDown();
-    return _type_volatile;
-  }
-}
+MemberATExpression::MemberATExpression(Expression * e, std::vector<Expression*>&& args, const Type& type)
+: MemberExpression(BTM_AT, e, std::move(args)), _type(type)
+{ }
 
 Value& MemberATExpression::value(Context& ctx) const
 {
@@ -114,6 +94,7 @@ MemberATExpression * MemberATExpression::parse(Parser& p, Context& ctx, Expressi
     throw ParseError(EXC_PARSE_BAD_MEMB_CALL_S, KEYWORDS[BTM_AT], t);
   try
   {
+    Type item_type;
     args.push_back(ParseExpression::expression(p, ctx));
     if (!ParseExpression::typeChecking(args.back(), Type::INTEGER, p, ctx))
       throw ParseError(EXC_PARSE_MEMB_ARG_TYPE_S, KEYWORDS[BTM_AT], t);
@@ -125,17 +106,26 @@ MemberATExpression * MemberATExpression::parse(Parser& p, Context& ctx, Expressi
       switch (exp_type.major())
       {
       case Type::NO_TYPE: /* opaque */
+        break;
       case Type::LITERAL:
+        item_type = Value::type_integer;
+        break;
       case Type::TABCHAR:
+        item_type = Value::type_integer;
+        break;
       case Type::ROWTYPE:
         break;
       default:
         throw ParseError(EXC_PARSE_MEMB_NOT_IMPL_S, KEYWORDS[BTM_AT], t);
       }
     }
+    else
+    {
+      item_type = exp_type.levelDown();
+    }
 
     assertClosedMember(p, ctx, KEYWORDS[BTM_AT]);
-    return new MemberATExpression(exp, std::move(args));
+    return new MemberATExpression(exp, std::move(args), item_type);
   }
   catch (ParseError& pe)
   {

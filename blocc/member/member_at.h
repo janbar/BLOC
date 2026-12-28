@@ -29,16 +29,15 @@ class Parser;
 
 class MemberATExpression : public MemberExpression
 {
-  mutable Type _type_volatile;
+  mutable Type _type;
 
 public:
 
   virtual ~MemberATExpression() { }
 
-  MemberATExpression(Expression * e, std::vector<Expression*>&& args)
-  : MemberExpression(BTM_AT, e, std::move(args)) { }
+  explicit MemberATExpression(Expression * e, std::vector<Expression*>&& args, const Type& type);
 
-  const Type& type(Context& ctx) const override;
+  const Type& type(Context& ctx) const override { return _type; }
 
   Value& value(Context& ctx) const override;
 

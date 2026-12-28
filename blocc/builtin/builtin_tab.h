@@ -29,20 +29,15 @@ class Parser;
 
 class TABExpression : public BuiltinExpression {
 
-  mutable Type _type_volatile;
+  mutable Type _type;
 
 public:
 
   virtual ~TABExpression() { }
 
-  explicit TABExpression(std::vector<Expression*>&& args) : BuiltinExpression(FUNC_TAB, std::move(args)) { }
+  explicit TABExpression(std::vector<Expression*>&& args, const Type& type);
 
-  const Type& type(Context& ctx) const override
-  {
-    /* return upper level of volatile level */
-    _type_volatile = (_args.empty() ? Value::type_no_type.levelUp() : _args[1]->type(ctx).levelUp());
-    return _type_volatile;
-  }
+  const Type& type(Context& ctx) const override { return _type; }
 
   Value& value(Context& ctx) const override;
 

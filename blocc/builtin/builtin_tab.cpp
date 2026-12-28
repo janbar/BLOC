@@ -29,7 +29,11 @@
 namespace bloc
 {
 
-Value& TABExpression::value(Context & ctx) const
+ TABExpression::TABExpression(std::vector<Expression*>&& args, const Type& type)
+ : BuiltinExpression(FUNC_TAB, std::move(args)), _type(type)
+ { }
+
+  Value& TABExpression::value(Context & ctx) const
 {
   if (_args.empty())
     return ctx.allocate(Value(Value::type_no_type.levelUp()));
@@ -104,6 +108,7 @@ TABExpression * TABExpression::parse(Parser& p, Context& ctx)
     TokenPtr t = p.pop();
     if (t->code != '(')
       throw ParseError(EXC_PARSE_FUNC_ARG_NUM_S, KEYWORDS[FUNC_TAB], t);
+    Type item_type;
     if (p.front()->code != ')')
     {
       args.push_back(ParseExpression::expression(p, ctx));
@@ -113,8 +118,8 @@ TABExpression * TABExpression::parse(Parser& p, Context& ctx)
       if (t->code != Parser::Chain)
         throw ParseError(EXC_PARSE_FUNC_ARG_NUM_S, KEYWORDS[FUNC_TAB], t);
       args.push_back(ParseExpression::expression(p, ctx));
-      Type b_type = args.back()->type(ctx);
-      switch (b_type.major())
+      item_type = args.back()->type(ctx);
+      switch (item_type.major())
       {
       case Type::NO_TYPE: /* opaque */
       case Type::BOOLEAN:
@@ -129,11 +134,11 @@ TABExpression * TABExpression::parse(Parser& p, Context& ctx)
       default:
         throw ParseError(EXC_PARSE_MEMB_ARG_TYPE_S, KEYWORDS[FUNC_TAB], t);
       }
-      if (b_type.level() == TYPE_LEVEL_MAX)
+      if (item_type.level() == TYPE_LEVEL_MAX)
         throw ParseError(EXC_PARSE_OUT_OF_DIMENSION, t);
     }
     assertClosedFunction(p, ctx, FUNC_TAB);
-    return new TABExpression(std::move(args));
+    return new TABExpression(std::move(args), item_type.levelUp());
   }
   catch (ParseError& pe)
   {
