@@ -1309,20 +1309,6 @@ sinh( x )
 
 sqrt( x )
 
-## Strlen Function
-
-'**strlen**' returns the size of string x.
-
-strlen( x )
-
-See *count* in section [Type Methods](#type-methods) for type *string*.
-
-## Strpos Function
-
-'**strpos**' finds the position of the first occurrence of the string y starting at position z, inside the string x. If none then null is returned.
-
-strpos( x , y [, z] )
-
 ## Str Function
 
 '**str**' returns the string representation of x, or the null string.
@@ -1331,6 +1317,30 @@ str( [ x ] )
 
 String has the method *at*, *put*, *insert*, *delete*, *count*,
 and *concat( string | integer )*.
+
+## Strlen Function
+
+'**strlen**' returns the size of string x.
+
+strlen( x )
+
+See *count* in section [Type Methods](#type-methods) for type *string*.
+
+## Strnum Function
+
+'**strnum**' returns a formatted string of the numerical value x. The argument y specifies the width of the returned string, padded with spaces on the left, and the argument z specifies the width of the fractional part.
+
+strnum( x , y , z )
+
+If the value exceeds the limit allowed by the format, the returned string will be filled with the '#' character, i.e *'+#######.###'*. Finally it returns a blank padded string for the special value *NaN*.
+
+See *str* to obtain a generic representation of numerical values, including in scientific notation.
+
+## Strpos Function
+
+'**strpos**' finds the position of the first occurrence of the string y starting at position z, inside the string x. If none then null is returned.
+
+strpos( x , y [, z] )
 
 ## Subraw Function
 
@@ -1547,6 +1557,8 @@ upper( x )
 [str](#str-function)
 
 [strlen](#strlen-function)
+
+[strnum](#strnum-function)
 
 [strpos](#strpos-function)
 

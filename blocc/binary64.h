@@ -43,6 +43,8 @@ namespace bloc
   }
 
   char* long64_to_chars16(int64_t val, char* buf) noexcept;
+
+  char* format_double(double val, char* buf, unsigned width, unsigned ndec) noexcept;
 }
 
 #endif /* BINARY64_H */

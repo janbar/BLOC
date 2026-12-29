@@ -451,3 +451,159 @@ char* bloc::long64_to_chars16(int64_t val, char* buf) noexcept
   *buf = '\0';
   return buf;
 }
+
+char* bloc::format_double(double val, char* buf, unsigned width, unsigned ndec) noexcept
+{
+  char* beg = buf;
+
+  int fint = static_cast<int>(width) - 1;
+  if (ndec)
+    fint -= static_cast<int>(ndec) + 1;
+
+  // is format valid ?
+  if (fint < 1)
+  {
+    *buf = '\0';
+    return buf;
+  }
+
+  // processing special cases (NaN, Inf, Zero)
+  if (std::isinf(val))
+  {
+    if (std::signbit(val))
+      *buf++ = '-';
+    else
+      *buf++ = '+';
+    std::memset(buf, '#', fint);
+    buf += fint;
+    if (ndec)
+    {
+      *buf++ = '.';
+      std::memset(buf, '#', ndec);
+      buf += ndec;
+    }
+    *buf = '\0';
+    return buf;
+  }
+  if (std::isnan(val))
+  {
+    std::memset(buf, ' ', width);
+    buf += width;
+    *buf = '\0';
+    return buf;
+  }
+  if (val == 0.0)
+  {
+    std::memset(buf, ' ', width);
+    buf += width - (ndec ? ndec + 3 : 2);
+    if (std::signbit(val))
+      *buf = '-';
+    ++buf;
+    *buf++ = '0';
+    if (ndec)
+    {
+      *buf++ = '.';
+      std::memset(buf, '0', ndec);
+      buf += ndec;
+    }
+    *buf = '\0';
+    return buf;
+  }
+
+  // fill with blank
+  std::memset(buf, ' ', width);
+
+  // extract sign of val
+  bool neg = std::signbit(val);
+
+  if (neg)
+    val = -val;
+  auto dec = jkj::dragonbox::to_decimal(val);
+
+  // Converting the mantissa to raw numbers
+  char digits[24];
+  char* digits_end = ulong64_to_chars(dec.significand, digits);
+  int num_digits = static_cast<int>(digits_end - digits);
+  int num_int = num_digits + dec.exponent;
+
+  if (num_int > fint)
+  {
+    /* overflow */
+    if (neg)
+      *buf++ = '-';
+    else
+      *buf++ = '+';
+    std::memset(buf, '#', fint);
+    buf += fint;
+    if (ndec)
+    {
+      *buf++ = '.';
+      std::memset(buf, '#', ndec);
+      buf += ndec;
+    }
+    *buf = '\0';
+    return buf;
+  }
+
+  if (num_int < 0)
+    buf += width - (ndec ? ndec + 3 : 2);
+  else
+    buf += width - num_int - (ndec ? ndec + 2 : 1);
+
+  if (neg)
+    *buf = '-';
+  ++buf;
+
+  if (num_int <= 0)
+  {
+    *buf++ = '0';
+    if (ndec)
+    {
+      *buf++ = '.';
+      std::memset(buf, '0', ndec);
+      unsigned c = (-num_int);
+      if (c >= ndec)
+        buf += ndec;
+      else
+      {
+        buf += c;
+        c = ndec - c;
+        std::memcpy(buf, digits, (c > num_digits ? num_digits : c));
+        buf += c;
+      }
+    }
+  }
+  else
+  {
+    if (num_int >= num_digits)
+    {
+      unsigned c = num_int - num_digits;
+      std::memcpy(buf, digits, num_digits);
+      buf += num_digits;
+      std::memset(buf, '0', c);
+      buf += c;
+      if (ndec)
+      {
+        *buf++ = '.';
+        std::memset(buf, '0', ndec);
+        buf += ndec;
+      }
+    }
+    else
+    {
+      std::memcpy(buf, digits, num_int);
+      buf += num_int;
+      if (ndec)
+      {
+        *buf++ = '.';
+        std::memset(buf, '0', ndec);
+        unsigned c = num_digits - num_int;
+        std::memcpy(buf, digits + num_int, (c > ndec ? ndec : c));
+        buf += ndec;
+      }
+    }
+  }
+
+  *buf = '\0';
+  return buf;
+}

@@ -1,0 +1,13 @@
+
+$$strnum$$ returns a formatted string of the numerical value x. The argument
+y specifies the width of the returned string, padded with spaces on the left,
+and the argument z specifies the width of the fractional part.
+
+strnum( x , y , z )
+
+If the value exceeds the limit allowed by the format, the returned string
+will be filled with the '#' character, i.e '+#######.###'. Finally it returns
+a blank padded string for the special value NaN.
+
+See $$str$$ to obtain a generic representation of numerical values, including
+in scientific notation.

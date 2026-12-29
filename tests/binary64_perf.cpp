@@ -98,6 +98,46 @@ int main()
   }
 
   // cache warm-up
+  for (double v : data_dbl)
+  {
+    char* end = bloc::format_double(v, buffer, 24, 6);
+    sink += (end - buffer);
+  }
+  sink = 0; // reset sink
+
+  // bench 3 : snprintf("%24.6f")
+  auto start_snprintf2 = std::chrono::high_resolution_clock::now();
+  for (int iter = 0; iter < ITERATIONS; ++iter)
+  {
+    for (size_t i = 0; i < N; ++i)
+    {
+      int len = std::snprintf(buffer, sizeof (buffer), "%24.6f", data_dbl[i]);
+      sink += len;
+    }
+  }
+  auto end_snprintf2 = std::chrono::high_resolution_clock::now();
+
+  // bench 4 : Dragonbox
+  auto start_dragon2 = std::chrono::high_resolution_clock::now();
+  for (int iter = 0; iter < ITERATIONS; ++iter)
+  {
+    for (size_t i = 0; i < N; ++i)
+    {
+      char* end = bloc::format_double(data_dbl[i], buffer, 24, 6);
+      sink += (end - buffer);
+    }
+  }
+  auto end_dragon2 = std::chrono::high_resolution_clock::now();
+
+  // summaries
+  double ns_snprintf2 = std::chrono::duration<double, std::nano>(end_snprintf2 - start_snprintf2).count() / total_calls;
+  double ns_dragon2 = std::chrono::duration<double, std::nano>(end_dragon2 - start_dragon2).count() / total_calls;
+
+  std::cout << "  snprintf(\"%24.6f\"): " << ns_snprintf2 << " ns/exec\n";
+  std::cout << "  Dragonbox Format  : " << ns_dragon2 << " ns/exec\n";
+  std::cout << "  Speed ratio       : " << (ns_snprintf2 / ns_dragon2) << "x\n";
+
+  // cache warm-up
   for (const std::string& v : data_dbl_str)
   {
     double val = 0.0;
