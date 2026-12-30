@@ -499,7 +499,7 @@ Context * Context::createChildShell(Context& root) const
 
 /**
  * Make a runtime context from this with the given recursion level.
- * The table of symbol is duplicated with empty values.
+ * The table of symbol is duplicated.
  * @param root        the instance root
  * @param recursion   level of recursion (>=1)
  */
