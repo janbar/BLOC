@@ -651,7 +651,13 @@ bloc_evaluate_expression(bloc_context *ctx, bloc_expression *e)
   try
   {
     bloc::Value& v = reinterpret_cast<bloc::Expression*>(e)->value(*reinterpret_cast<bloc::Context*>(ctx));
-    return reinterpret_cast<bloc_value*>(&v);
+    /* Do not expose LVALUE to the API client, as it could be a constant that
+     * must not be modified; such a modification would corrupt the context.
+     */
+    if (v.lvalue())
+      return reinterpret_cast<bloc_value*>(&(reinterpret_cast<bloc::Context*>(ctx)->allocate(v.clone())));
+    else
+      return reinterpret_cast<bloc_value*>(&v);
   }
   catch (bloc::RuntimeError& re)
   {
