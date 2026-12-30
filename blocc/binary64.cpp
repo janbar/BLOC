@@ -98,7 +98,7 @@ char* bloc::double_to_chars(double val, char* buf, bool with_dot /*= false*/) no
       unsigned pp = -(sci_exp + 1);
       *buf++ = '0';
       *buf++ = '.';
-      std::memset(buf, '0', pp);
+      std::memset(buf, 0x30, pp);
       buf += pp;
       std::memcpy(buf, digits, num_digits);
       buf += num_digits;
@@ -112,7 +112,7 @@ char* bloc::double_to_chars(double val, char* buf, bool with_dot /*= false*/) no
         std::memcpy(buf, digits, num_digits);
         buf += num_digits;
         int zeros = sci_exp + 1 - num_digits;
-        std::memset(buf, '0', zeros);
+        std::memset(buf, 0x30, zeros);
         buf += zeros;
         if (with_dot)
         {
@@ -503,7 +503,7 @@ char* bloc::format_double(double val, char* buf, unsigned width, unsigned ndec) 
     if (ndec)
     {
       *buf++ = '.';
-      std::memset(buf, '0', ndec);
+      std::memset(buf, 0x30, ndec);
       buf += ndec;
     }
     *buf = '\0';
@@ -560,7 +560,7 @@ char* bloc::format_double(double val, char* buf, unsigned width, unsigned ndec) 
     if (ndec)
     {
       *buf++ = '.';
-      std::memset(buf, '0', ndec);
+      std::memset(buf, 0x30, ndec);
       unsigned c = (-num_int);
       if (c >= ndec)
         buf += ndec;
@@ -580,12 +580,12 @@ char* bloc::format_double(double val, char* buf, unsigned width, unsigned ndec) 
       unsigned c = num_int - num_digits;
       std::memcpy(buf, digits, num_digits);
       buf += num_digits;
-      std::memset(buf, '0', c);
+      std::memset(buf, 0x30, c);
       buf += c;
       if (ndec)
       {
         *buf++ = '.';
-        std::memset(buf, '0', ndec);
+        std::memset(buf, 0x30, ndec);
         buf += ndec;
       }
     }
@@ -596,7 +596,7 @@ char* bloc::format_double(double val, char* buf, unsigned width, unsigned ndec) 
       if (ndec)
       {
         *buf++ = '.';
-        std::memset(buf, '0', ndec);
+        std::memset(buf, 0x30, ndec);
         unsigned c = num_digits - num_int;
         std::memcpy(buf, digits + num_int, (c > ndec ? ndec : c));
         buf += ndec;
