@@ -210,7 +210,7 @@ All pointers returned by the API are owned by the caller unless the function doc
 
   Create a new table value by copying the content of an existing array.
 
-- **`bloc_value* bloc_create_tuple_move(bloc_row *v);`**
+- **`bloc_value* bloc_create_table_move(bloc_array *v);`**
 
   Create a new table value by moving the content of an existing array.
 
