@@ -57,11 +57,17 @@ public:
   virtual bool enclosed() const { return true; }
 
   /**
-   * Returns the reference to the expression type
+   * Returns the reference to the expression type.
    */
   virtual const Type& type(Context& ctx) const = 0;
 
 
+  /**
+   * Evaluate the expression and return the resulting value.
+   * Note that the returned value <b>MUST NOT</b> be modified if it is
+   * an <b>LVALUE</b>; Such a modification would corrupt the context.
+   * @See Value::lvalue() , Value::clone()
+   */
   virtual Value& value(Context& ctx) const = 0;
 
   /**
