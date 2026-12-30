@@ -403,7 +403,7 @@ private:
 
     explicit MemorySlot(Symbol&& s)
     : value(s.type())
-    , symbol(s) { }
+    , symbol(std::move(s)) { }
 
     explicit MemorySlot(const MemorySlot& m)
     : value(std::move(m.value.clone().to_lvalue(true)))
